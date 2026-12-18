@@ -7,6 +7,8 @@ import io.github.thomaswening.skipthefluff.bridge.APP_CHANNEL_NAME
 import io.github.thomaswening.skipthefluff.bridge.ENGINE_ORIGINS
 import io.github.thomaswening.skipthefluff.bridge.EngineMessage
 import io.github.thomaswening.skipthefluff.bridge.EXERCISE_MARKERS_FILE
+import io.github.thomaswening.skipthefluff.bridge.LESSON_MARKERS_FILE
+import io.github.thomaswening.skipthefluff.bridge.MARKER_FILES
 import io.github.thomaswening.skipthefluff.bridge.fixEngineScript
 import io.github.thomaswening.skipthefluff.bridge.parseEngineMessage
 
@@ -37,9 +39,9 @@ fun registerFixEngine(webView: WebView, script: String, onMessage: (EngineMessag
 fun fixEngineScriptFromAssets(assets: AssetManager): String {
     val engineSource = assets.readText(ENGINE_ASSET)
     val fileNames = assets.list(FIXES_ASSET_FOLDER).orEmpty().filter { it.endsWith(".json") }
-    val exerciseMarkers = if (EXERCISE_MARKERS_FILE in fileNames) assets.readText("$FIXES_ASSET_FOLDER/$EXERCISE_MARKERS_FILE") else null
-    val fixFiles = fileNames.filter { it != EXERCISE_MARKERS_FILE }.associateWith { assets.readText("$FIXES_ASSET_FOLDER/$it") }
-    return fixEngineScript(engineSource, exerciseMarkers, fixFiles)
+    fun readIfShipped(fileName: String) = if (fileName in fileNames) assets.readText("$FIXES_ASSET_FOLDER/$fileName") else null
+    val fixFiles = fileNames.filter { it !in MARKER_FILES }.associateWith { assets.readText("$FIXES_ASSET_FOLDER/$it") }
+    return fixEngineScript(engineSource, readIfShipped(EXERCISE_MARKERS_FILE), readIfShipped(LESSON_MARKERS_FILE), fixFiles)
 }
 
 private fun AssetManager.readText(path: String): String = open(path).bufferedReader().use { it.readText() }

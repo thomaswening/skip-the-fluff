@@ -33,6 +33,7 @@
  * What the app passes to the engine when it registers it.
  * @typedef {object} EngineConfiguration
  * @property {Marker[]} exerciseMarkers from fixes/exercise-markers.json; any visible match stops every fix
+ * @property {Marker[]} lessonMarkers from fixes/lesson-markers.json; a lesson is shown while any of them matches a visible element
  * @property {NamedFix[]} fixes the switched-on fixes
  */
 
@@ -49,10 +50,12 @@ const APP_CHANNEL_NAME = "skipTheFluffApp";
 /** The attribute that marks an element hidden by a fix. Its value is the fix's name. */
 const HIDDEN_ATTRIBUTE = "data-skip-the-fluff-hidden";
 
-/** The message types the engine sends. Lesson started and lesson ended come with the lesson state. */
+/** The message types the engine sends ([ADR-0002](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/adr/0002-fix-engine.md), point 6). */
 const MessageType = Object.freeze({
   FIX_TOOK_EFFECT: "fixTookEffect",
   FIX_FAILED: "fixFailed",
+  LESSON_STARTED: "lessonStarted",
+  LESSON_ENDED: "lessonEnded",
 });
 
 /** The kind of error reported for a value thrown that is not an Error. */
@@ -65,11 +68,38 @@ const UNKNOWN_ERROR_KIND = "unknown";
 function startFixEngine(configuration) {
   const appChannel = findAppChannel();
   const activeFixes = [...configuration.fixes];
+  const lessonState = { isShown: false };
 
   addHidingStyleSheet();
   // Tagging an element is a change too. It starts one more round, which finds nothing new to tag.
-  const observer = new MutationObserver(() => applyFixes(configuration.exerciseMarkers, activeFixes, appChannel));
+  const observer = new MutationObserver(() => {
+    reportLessonChange(configuration.lessonMarkers, lessonState, appChannel);
+    applyFixes(configuration.exerciseMarkers, activeFixes, appChannel);
+  });
   observer.observe(document, { childList: true, subtree: true, attributes: true, characterData: true });
+}
+
+/**
+ * Tells the app when a lesson starts or ends, for the system bars and the back gesture
+ * ([REQ-013](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-013),
+ * [REQ-037](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-037)).
+ * The page starts without a lesson. IF the check itself fails, THEN the state stays as it was.
+ * @param {Marker[]} lessonMarkers
+ * @param {{ isShown: boolean }} lessonState changed when a lesson starts or ends
+ * @param {AppChannel | undefined} appChannel
+ */
+function reportLessonChange(lessonMarkers, lessonState, appChannel) {
+  let isShown;
+  try {
+    isShown = lessonMarkers.some((marker) => matchingElements(marker).some(isVisible));
+  } catch {
+    return;
+  }
+  if (isShown === lessonState.isShown) {
+    return;
+  }
+  lessonState.isShown = isShown;
+  sendToApp(appChannel, { type: isShown ? MessageType.LESSON_STARTED : MessageType.LESSON_ENDED });
 }
 
 /**

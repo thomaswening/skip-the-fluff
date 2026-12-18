@@ -18,6 +18,9 @@ const RECORDED_MESSAGES = "recordedMessagesForTest";
 /** The made-up exercise marker of the engine test pages. */
 const MADE_UP_EXERCISE_MARKERS = [{ selector: "[data-test^='challenge']" }];
 
+/** The made-up lesson marker of the engine test pages. */
+const MADE_UP_LESSON_MARKERS = [{ selector: "[data-test='made-up-lesson-close']" }];
+
 /** The attribute the engine tags hidden elements with; the same as HIDDEN_ATTRIBUTE in fix-engine.js. */
 const HIDDEN_ATTRIBUTE = "data-skip-the-fluff-hidden";
 
@@ -54,9 +57,14 @@ function installRecordingChannel([channelName, recordName]) {
  * @param {import("@playwright/test").Page} page
  * @param {string} pageName file name in test/pages, e.g. `engine-prompt.html`
  * @param {object[]} fixes the switched-on fixes
+ * @param {{ lessonMarkers?: object[] }} [options] `lessonMarkers` replaces the made-up lesson marker
  */
-async function openWithEngine(page, pageName, fixes) {
-  const configuration = { exerciseMarkers: MADE_UP_EXERCISE_MARKERS, fixes };
+async function openWithEngine(page, pageName, fixes, options = {}) {
+  const configuration = {
+    exerciseMarkers: MADE_UP_EXERCISE_MARKERS,
+    lessonMarkers: options.lessonMarkers ?? MADE_UP_LESSON_MARKERS,
+    fixes,
+  };
   await page.addInitScript(installRecordingChannel, [APP_CHANNEL_NAME, RECORDED_MESSAGES]);
   await page.addInitScript(engineScript(configuration));
   await page.goto(pathToFileURL(path.join(PAGES_DIRECTORY, pageName)).href);

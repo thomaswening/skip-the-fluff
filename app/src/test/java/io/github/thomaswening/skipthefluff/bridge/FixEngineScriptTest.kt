@@ -25,11 +25,11 @@ class FixEngineScriptTest {
     @Test
     fun `the engine is wrapped in a function and started with its configuration`() {
         // Act
-        val script = fixEngineScript(ENGINE_SOURCE, EXERCISE_MARKERS, emptyMap())
+        val script = fixEngineScript(ENGINE_SOURCE, EXERCISE_MARKERS, LESSON_MARKERS, emptyMap())
 
         // Assert
         assertEquals(
-            "(function () {\n$ENGINE_SOURCE\nstartFixEngine({\"exerciseMarkers\":$EXERCISE_MARKERS,\"fixes\":[]});\n})();",
+            "(function () {\n$ENGINE_SOURCE\nstartFixEngine({\"exerciseMarkers\":$EXERCISE_MARKERS,\"lessonMarkers\":$LESSON_MARKERS,\"fixes\":[]});\n})();",
             script,
         )
     }
@@ -37,42 +37,47 @@ class FixEngineScriptTest {
     @Test
     fun `each fix is passed with its file name without json as its name`() {
         // Act
-        val configuration = engineConfigurationJson(EXERCISE_MARKERS, mapOf("req-005-app-prompt.json" to FIX))
+        val configuration = engineConfigurationJson(EXERCISE_MARKERS, null, mapOf("req-005-app-prompt.json" to FIX))
 
         // Assert
         assertTrue(configuration.contains("""{"requirement":"REQ-005","action":"hide","name":"req-005-app-prompt"}"""))
     }
 
     @Test
-    fun `the exercise markers are not passed as a fix`() {
+    fun `the exercise and lesson markers are not passed as fixes`() {
         // Act
-        val configuration = engineConfigurationJson(EXERCISE_MARKERS, mapOf(EXERCISE_MARKERS_FILE to EXERCISE_MARKERS))
+        val configuration = engineConfigurationJson(
+            EXERCISE_MARKERS,
+            LESSON_MARKERS,
+            mapOf(EXERCISE_MARKERS_FILE to EXERCISE_MARKERS, LESSON_MARKERS_FILE to LESSON_MARKERS),
+        )
 
         // Assert
-        assertEquals("""{"exerciseMarkers":$EXERCISE_MARKERS,"fixes":[]}""", configuration)
+        assertEquals("""{"exerciseMarkers":$EXERCISE_MARKERS,"lessonMarkers":$LESSON_MARKERS,"fixes":[]}""", configuration)
     }
 
     @Test
     fun `without exercise markers no fix is passed`() {
         // Act
-        val configuration = engineConfigurationJson(null, mapOf("req-005-app-prompt.json" to FIX))
+        val configuration = engineConfigurationJson(null, null, mapOf("req-005-app-prompt.json" to FIX))
 
         // Assert
-        assertEquals("""{"exerciseMarkers":[],"fixes":[]}""", configuration)
+        assertEquals("""{"exerciseMarkers":[],"lessonMarkers":[],"fixes":[]}""", configuration)
     }
 
     @Test
     fun `with an empty list of exercise markers no fix is passed`() {
         // Act
-        val configuration = engineConfigurationJson("[]", mapOf("req-005-app-prompt.json" to FIX))
+        val configuration = engineConfigurationJson("[]", null, mapOf("req-005-app-prompt.json" to FIX))
 
         // Assert
-        assertEquals("""{"exerciseMarkers":[],"fixes":[]}""", configuration)
+        assertEquals("""{"exerciseMarkers":[],"lessonMarkers":[],"fixes":[]}""", configuration)
     }
 
     private companion object {
         const val ENGINE_SOURCE = "function startFixEngine(configuration) {}"
         const val EXERCISE_MARKERS = """[{"selector":"[data-test^='challenge']"}]"""
+        const val LESSON_MARKERS = """[{"selector":"[data-test='quit-button']"}]"""
         const val FIX = """{"requirement":"REQ-005","action":"hide"}"""
     }
 }

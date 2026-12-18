@@ -8,7 +8,6 @@ import kotlinx.serialization.json.JsonPrimitive
  * A message from the fix engine to the app ([ADR-0002](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/adr/0002-fix-engine.md), point 6).
  * A closed type: only [parseEngineMessage] creates one, so nothing of the page's content reaches the app
  * ([ADR-0006](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/adr/0006-structure-and-build.md), point 4).
- * Lesson started and lesson ended come with the lesson state.
  */
 sealed interface EngineMessage {
     /** A fix hid at least one element it had not hidden before. */
@@ -20,11 +19,22 @@ sealed interface EngineMessage {
      * @property errorKind the name of the error's type, e.g. `SyntaxError`, never its message.
      */
     data class FixFailed internal constructor(val fixName: String, val errorKind: String) : EngineMessage
+
+    /**
+     * A lesson is now on screen ([REQ-013](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-013),
+     * [REQ-037](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-037)).
+     */
+    data object LessonStarted : EngineMessage
+
+    /** The lesson is no longer on screen. */
+    data object LessonEnded : EngineMessage
 }
 
 /** The message types, as the engine's MessageType names them. */
 private const val TYPE_FIX_TOOK_EFFECT = "fixTookEffect"
 private const val TYPE_FIX_FAILED = "fixFailed"
+private const val TYPE_LESSON_STARTED = "lessonStarted"
+private const val TYPE_LESSON_ENDED = "lessonEnded"
 
 private const val FIELD_TYPE = "type"
 private const val FIELD_FIX = "fix"
@@ -47,6 +57,7 @@ private const val MAX_NAME_LENGTH = 64
 fun parseEngineMessage(text: String): EngineMessage? {
     val fields = runCatching { Json.parseToJsonElement(text) }.getOrNull() as? JsonObject ?: return null
     val type = fields.stringField(FIELD_TYPE)
+    if (type == TYPE_LESSON_STARTED || type == TYPE_LESSON_ENDED) return lessonMessage(type, fields)
     val fixName = fields.stringField(FIELD_FIX)?.takeIf(::isFixName) ?: return null
     return when (type) {
         TYPE_FIX_TOOK_EFFECT -> fields.takeIf { it.keys == setOf(FIELD_TYPE, FIELD_FIX) }
@@ -58,6 +69,13 @@ fun parseEngineMessage(text: String): EngineMessage? {
         }
         else -> null
     }
+}
+
+/** A lesson message carries its type and nothing else. */
+private fun lessonMessage(type: String, fields: JsonObject): EngineMessage? = when {
+    fields.keys != setOf(FIELD_TYPE) -> null
+    type == TYPE_LESSON_STARTED -> EngineMessage.LessonStarted
+    else -> EngineMessage.LessonEnded
 }
 
 private fun JsonObject.stringField(name: String): String? =
