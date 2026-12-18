@@ -84,6 +84,7 @@ What to read in a pull request: `app/build.gradle.kts`, `AndroidManifest.xml`, t
 | `app/src/main/res/` | resources: texts, the backup rules | `.resx` files |
 | `app/src/test/` | unit tests, run on the computer, not on a phone, with JUnit 4 | a separate xUnit test project |
 | `app/src/androidTest/` | [instrumented tests](glossary.md#instrumented-test), run inside the app on an emulator ([Instrumented test](#instrumented-test)) | a UI test project that drives the real WebView2 control |
+| `buildSrc/` | build logic Gradle compiles before the app's build: the [fix-file check](#fix-file-check), with its own tests | an MSBuild task assembly in the same repository |
 | `app/src/debug/` | code and manifest entries in the debug build only, e.g. the screen demo of [The debug build](#the-debug-build) | code under `#if DEBUG` |
 | `engine/fix-engine.js` | the fix engine, shipped as written | a script in `wwwroot` |
 | `engine/package.json`, `engine/tsconfig.json` | the engine's type check, in CI only | a Roslyn analyser's configuration |
@@ -203,7 +204,7 @@ When the release PR is merged, the same workflow creates the tag and the GitHub 
 
 ```mermaid
 flowchart LR
-  pr["pull request or<br/>push to main"] --> app["job app:<br/>gradlew assembleDebug testDebugUnitTest"]
+  pr["pull request or<br/>push to main"] --> app["job app:<br/>gradlew assembleDebug testDebugUnitTest,<br/>gradlew -p buildSrc test"]
   pr --> types["job engine-types:<br/>npm ci, npm run typecheck"]
   pr --> engineTests["job engine-tests:<br/>npm ci, npm test"]
   engineTests -->|"on failure"| engineResults["artifact engine-test-results"]
@@ -211,7 +212,7 @@ flowchart LR
   app -->|"on failure"| reports["artifact test-reports"]
 ```
 
-The job `app` sets up Microsoft OpenJDK 21 and Gradle, which caches the libraries between runs. It keeps the debug APK as the artifact `debug-apk` for 90 days. When it fails, it keeps the test reports as `test-reports`.
+The job `app` sets up Microsoft OpenJDK 21 and Gradle, which caches the libraries between runs. Its build runs the [fix-file check](#fix-file-check). A second step, "Test the fix-file check", runs that check's own tests. It keeps the debug APK as the artifact `debug-apk` for 90 days. When it fails, it keeps the test reports as `test-reports`.
 
 **Rule: the debug APK builds.** Kotlin that does not compile, a missing resource or a broken build file fails the job.
 
@@ -235,6 +236,44 @@ The job `app` sets up Microsoft OpenJDK 21 and Gradle, which caches the librarie
 **When it fails:** the log of the step "Build the debug APK and run the tests" names the file and line of a compile error. A failed test is named above `> Task :app:testDebugUnitTest FAILED`. An architecture test also names the rule and the files that break it, e.g. `Assert 'only the update package imports java_net or an HTTP library' was violated`. Download `test-reports` for the full report. Fix the code, not the test. A test changes only when its rule changed, which needs the ADR or the [architecture](architecture.md#dependency-rules) changed first.
 
 **Running it locally:** see [Building and running the tests](#building-and-running-the-tests).
+
+### Fix-file check
+
+The task `checkFixFiles` in `app/build.gradle.kts` checks every file in `fixes/` before `collectWebAssets` copies it into the [APK](glossary.md#apk), as [ADR-0002](adr/0002-fix-engine.md) (point 5) decided: a malformed [fix](glossary.md#fix) fails the build, not the phone. It runs in every build, locally and in the job `app` of the [build workflow](#build-workflow), and needs no Node ([ADR-0006](adr/0006-structure-and-build.md), point 2). The rules are in `buildSrc/src/main/kotlin/FixFileCheck.kt`, its tests in `buildSrc/src/test/kotlin/FixFileCheckTest.kt`.
+
+What it cannot check: whether a selector is valid CSS, and whether a fix matches [the website](glossary.md#the-website). The [engine tests](#engine-tests) check the first in a browser. Only the [reference device](glossary.md#reference-device) checks the second ([REQ-034](requirements.md#req-034)).
+
+**Rule: every fix file has the fields of [ADR-0002](adr/0002-fix-engine.md) (point 3), with values the engine can use.**
+
+| File | Result | Why |
+|---|---|---|
+| `req-005-app-prompt.json` with `requirement`, `disputed`, `markers`, `action` and `possiblyBrokenAfterLessons`, well-formed | accepted | |
+| text that is not JSON, e.g. a missing closing brace | reported | `not valid JSON` |
+| `"marker"` instead of `"markers"` | reported | `unknown fields: marker` and `missing fields: markers` |
+| `"requirement": "REQ-099"` | reported | the requirement is not defined in `docs/requirements.md` |
+| `req-006-app-prompt.json` with `"requirement": "REQ-005"` | reported | the file name must start with the requirement's number |
+| `app-prompt.json` | reported | the file name must look like `req-005-app-prompt.json` |
+| `"action": "press"` | reported | the engine has built `hide` only |
+| `"markers": []`, or a [marker](glossary.md#marker) with an empty `selector` or `text` | reported | a fix needs at least one marker, each with a selector |
+| `"disputed": "false"` | reported | must be `true` or `false`, not text |
+| `"possiblyBrokenAfterLessons": 0` | reported | must be a whole number of at least 1 |
+
+**Rule: where there is a fix, there are [exercise](glossary.md#exercise) markers.**
+
+| `fixes/` holds | Result | Why |
+|---|---|---|
+| no files | accepted | |
+| a fix and `exercise-markers.json` with at least one marker | accepted | |
+| a fix without `exercise-markers.json` | reported | without exercise markers no fix may act ([REQ-012](requirements.md#req-012)) |
+| `exercise-markers.json` holding `[]` | reported | the guard would see no exercise |
+
+**When it fails:** the build stops at `> Task :app:checkFixFiles FAILED` with one line per problem, each naming the file, e.g. `req-005-app-prompt.json: action must be one of: hide`. Correct the fix file. A rule changes only when [ADR-0002](adr/0002-fix-engine.md) changes first. When `./gradlew -p buildSrc test` fails, the check's own code is broken: its log names the failed test.
+
+**Running it locally:** every `./gradlew assembleDebug` runs it. Its tests:
+
+```bash
+./gradlew -p buildSrc test
+```
 
 ### Engine type check
 
@@ -290,7 +329,20 @@ Each test loads a [test page](glossary.md#test-page) from `engine/test/pages/`. 
 | a marker with an invalid selector | nothing of it is hidden; "fix failed" is sent once, with `SyntaxError` and no page content | the fix is switched off for the page |
 | a failing fix beside a working one | the working one still acts | each fix runs in its own error handler |
 
-The fix files in `fixes/` get the four generated cases of [ADR-0007](adr/0007-testing-fixes.md) (point 3) with the first fix. `press` and its test come with the first fix that needs one ([roadmap](roadmap.md#phase-2-fix-engine-and-first-fix)).
+**Rule: every [fix](glossary.md#fix) has a [test page](glossary.md#test-page) and passes the four generated cases** ([ADR-0007](adr/0007-testing-fixes.md), point 3). `engine/test/fixes.spec.js` reads every file in `fixes/` and runs, on `engine/test/pages/<fix>.html`, with the real exercise markers from `fixes/exercise-markers.json`:
+
+| Case | Expected | Why |
+|---|---|---|
+| no page `engine/test/pages/<fix>.html` | reported | a fix without a test page cannot merge |
+| the fix switched on | every element its first [marker](glossary.md#marker) matches is hidden; "fix took effect" is sent | the fix acts |
+| the same page with the exercise of `engine/test/pages/exercise-markers.html` added | nothing hidden, nothing sent | [REQ-012](requirements.md#req-012) |
+| the page without what one marker matches, for each marker in turn | nothing hidden, nothing sent | all markers must match ([REQ-025](requirements.md#req-025)) |
+| the fix switched off | nothing hidden, nothing sent | [REQ-018](requirements.md#req-018) |
+| `exercise-markers.html` | every exercise marker matches in it | keeps the exercise page and the markers in step |
+
+A fix with a special situation adds hand-written tests in a file of its own, e.g. `engine/test/req-005-app-prompt.spec.js`. `press` and its test come with the first fix that needs one ([roadmap](roadmap.md#phase-2-fix-engine-and-first-fix)).
+
+Each test page starts with a comment saying which screen it stands for, when it was observed and how: in the WebView's DevTools on the [reference device](glossary.md#reference-device) (`chrome://inspect`). It holds only the elements, attributes and marker texts the fix reads, plus decoys. Never Duolingo's styles, scripts or other text ([ADR-0007](adr/0007-testing-fixes.md), point 2).
 
 **When it fails:** the log of the step "Run the engine tests" names each failed test with its title, e.g. `REQ-012: no fix acts while an exercise is visible`, and the assertion that failed, e.g. `expect(locator).toBeVisible() failed`. Download `engine-test-results` for the details. Fix the engine, not the test. A test changes only when its rule changed, which needs [ADR-0002](adr/0002-fix-engine.md) or [ADR-0007](adr/0007-testing-fixes.md) changed first.
 
@@ -342,7 +394,7 @@ A glossary word used in its everyday sense is exempted where it occurs: `<!-- gl
 **Running it locally** needs Python 3. Node's `npx` is needed for the Mermaid check. Without it, the check is skipped locally with a note.
 
 ```bash
-python tools/check_docs.py . --base origin/main --source "*.kts" "app/*.kts" "gradle/*.toml" "app/src/main/**/*.kt" "app/src/main/**/*.xml" "app/src/debug/**/*.kt" "app/src/debug/**/*.xml" "engine/*.js" "tools/*.mjs" --tests "app/src/test/**/*.kt" "app/src/androidTest/**/*.kt" "engine/test/*.js" --markdown "fixes/*.md" --repo-url https://github.com/thomaswening/skip-the-fluff
+python tools/check_docs.py . --base origin/main --source "*.kts" "app/*.kts" "gradle/*.toml" "app/src/main/**/*.kt" "app/src/main/**/*.xml" "app/src/debug/**/*.kt" "app/src/debug/**/*.xml" "buildSrc/*.kts" "buildSrc/src/main/**/*.kt" "engine/*.js" "tools/*.mjs" --tests "app/src/test/**/*.kt" "app/src/androidTest/**/*.kt" "buildSrc/src/test/**/*.kt" "engine/test/*.js" --markdown "fixes/*.md" --repo-url https://github.com/thomaswening/skip-the-fluff
 ```
 
 The globs are the same as in `docs-check.yml`. `--source` and `--tests` name the code whose links into `docs/` and whose requirement and ADR IDs are checked. A test that names a requirement ID that does not exist fails the check, e.g. `names REQ-099, which is not defined`. An ID in a code comment without a link to its definition is a warning.
