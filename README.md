@@ -34,6 +34,8 @@ Duolingo can change its website at any time. A distraction can then come back, o
 
 How changes are made and checked is in [docs/development.md](docs/development.md).
 
+This project is worked in client mode. Thomas reviews the requirements, the Decision section of each [ADR](docs/glossary.md#adr) and each slice's behaviour, not the [Kotlin](docs/glossary.md#kotlin) or JavaScript code. Continuous integration is the gate for the code. Thomas decided this on 18 December 2026.
+
 ## Credit
 
 The idea of wrapping the Duolingo website follows [DL: language lessons](https://github.com/hmlendea/dl-desktop) by hmlendea, a desktop wrapper on Flathub. Skip the Fluff contains none of its code.
