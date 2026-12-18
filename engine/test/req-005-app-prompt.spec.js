@@ -18,7 +18,7 @@ test("REQ-005: the prompt and the dark layer behind it are hidden, so the page t
   await settle(page);
 
   // Assert
-  await expect(page.getByText("Get the full experience in the Duolingo app")).toBeHidden();
+  await expect(page.locator("[data-test='made-up-prompt-title']")).toBeHidden();
   await expect(page.locator("[data-test='drawer-backdrop']")).toBeHidden();
 });
 

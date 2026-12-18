@@ -3,8 +3,7 @@
   "disputed": false,
   "markers": [
     { "selector": "#overlays > div:has(a[href*='mobile_web_to_app']), [data-test='drawer-backdrop']" },
-    { "selector": "#overlays a[href*='mobile_web_to_app']" },
-    { "selector": "#overlays > div", "text": "Get the full experience in the Duolingo app" }
+    { "selector": "#overlays a[href*='mobile_web_to_app']" }
   ],
   "action": "hide",
   "possiblyBrokenAfterLessons": 5
