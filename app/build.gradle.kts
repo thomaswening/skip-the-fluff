@@ -82,13 +82,47 @@ dependencies {
 
 // The fix engine and the fix files go into the APK's assets as they are, as engine/ and fixes/
 // ([ADR-0006](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/adr/0006-structure-and-build.md), points 2 and 3). Only the shipped files are copied, not the type check's configuration.
+// A malformed fix file fails the build before it is copied ([ADR-0002](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/adr/0002-fix-engine.md), point 5;
+// https://github.com/thomaswening/skip-the-fluff/blob/main/docs/development.md#fix-file-check).
+val checkFixFiles = tasks.register<CheckFixFiles>("checkFixFiles") {
+    fixFiles.from(rootProject.fileTree("fixes") { include("*.json") })
+    requirements.set(rootProject.file("docs/requirements.md"))
+    report.set(layout.buildDirectory.file("fix-file-check/passed.txt"))
+}
 val collectWebAssets = tasks.register<CollectWebAssets>("collectWebAssets") {
+    dependsOn(checkFixFiles)
     engineFiles.from(rootProject.fileTree("engine") { include("*.js") })
     fixFiles.from(rootProject.fileTree("fixes") { include("*.json") })
 }
 androidComponents {
     onVariants { variant ->
         variant.sources.assets?.addGeneratedSourceDirectory(collectWebAssets, CollectWebAssets::outputDir)
+    }
+}
+
+/** Fails the build with one line per problem when a file in fixes/ is malformed (fixFileProblems in buildSrc). */
+abstract class CheckFixFiles : DefaultTask() {
+    @get:InputFiles
+    abstract val fixFiles: ConfigurableFileCollection
+
+    @get:InputFile
+    abstract val requirements: RegularFileProperty
+
+    // Written when the check passes, so Gradle skips the check until a fix file or the requirements change.
+    @get:OutputFile
+    abstract val report: RegularFileProperty
+
+    @TaskAction
+    fun check() {
+        val files = fixFiles.files.associate { it.name to it.readText() }
+        val requirementIds = Regex("""<a id="req-(\d{3})"></a>""").findAll(requirements.get().asFile.readText())
+            .map { "REQ-" + it.groupValues[1] }
+            .toSet()
+        val problems = fixFileProblems(files, requirementIds)
+        if (problems.isNotEmpty()) {
+            throw GradleException("Malformed fix files (see docs/development.md#fix-file-check):\n" + problems.joinToString("\n"))
+        }
+        report.get().asFile.writeText("${files.size} fix files checked\n")
     }
 }
 
