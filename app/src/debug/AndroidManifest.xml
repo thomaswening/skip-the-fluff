@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+        Debug build only: shows the app's own screens without the situation that brings them up, for the
+        screenshots of a pull request's demo report. Exported, so that adb can start it; a release has none of this.
+    -->
+    <application>
+        <activity
+            android:name=".screens.ScreenDemoActivity"
+            android:exported="true" />
+    </application>
+</manifest>

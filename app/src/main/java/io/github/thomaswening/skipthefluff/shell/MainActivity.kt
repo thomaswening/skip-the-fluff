@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
+import android.util.Log
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.PermissionRequest
@@ -49,7 +50,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import io.github.thomaswening.skipthefluff.R
+import io.github.thomaswening.skipthefluff.bridge.EngineMessage
 import io.github.thomaswening.skipthefluff.navigation.START_URL
 import io.github.thomaswening.skipthefluff.navigation.isWebsiteAddress
 import io.github.thomaswening.skipthefluff.navigation.opensInDefaultBrowser
@@ -57,9 +61,17 @@ import io.github.thomaswening.skipthefluff.permissions.DeviceAnswer
 import io.github.thomaswening.skipthefluff.permissions.answerAfterDialog
 import io.github.thomaswening.skipthefluff.permissions.answerDeviceRequest
 import io.github.thomaswening.skipthefluff.permissions.tellsWhereToSwitchMicrophoneOn
+import io.github.thomaswening.skipthefluff.screens.MissingWebViewFeature
 import io.github.thomaswening.skipthefluff.screens.NoConnectionScreen
 import io.github.thomaswening.skipthefluff.screens.NoConnectionState
 import io.github.thomaswening.skipthefluff.screens.PageAddress
+import io.github.thomaswening.skipthefluff.screens.UnsupportedWebViewScreen
+
+/** The tag of the app's lines in Android's log (Logcat). */
+private const val LOG_TAG = "SkipTheFluff"
+
+/** The WebView's app in the Play Store when the phone does not name its own. */
+private const val DEFAULT_WEBVIEW_PACKAGE = "com.google.android.webview"
 
 /**
  * The app's one window. It shows the website full screen in one WebView that lives as long as the
@@ -70,12 +82,17 @@ import io.github.thomaswening.skipthefluff.screens.PageAddress
  * If Android ends the WebView's renderer process anyway, the window replaces the WebView (point 4).
  * If a page of the website cannot be loaded, the window shows its own screen over the WebView
  * ([REQ-044](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-044)).
+ * Every WebView gets the fix engine before its first page. A WebView that cannot run it is never shown:
+ * the window shows its own screen instead ([REQ-048](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-048)).
  */
 class MainActivity : ComponentActivity() {
 
     // The WebView that shows the website, or null between the loss of its renderer process and the
     // recovery. Compose state, so the screen swaps in the new WebView when it changes.
     private var webView by mutableStateOf<WebView?>(null)
+
+    // The fix engine with its configuration, read from the APK's assets once, when the first WebView needs it.
+    private val engineScript by lazy { fixEngineScriptFromAssets(assets) }
 
     // The last page of the website the WebView showed, kept outside it so that it survives the WebView's loss.
     private var lastWebsiteAddress: String? = null
@@ -132,6 +149,11 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // The website is drawn behind the system bars, and the padding in WebsiteScreen leaves room for them.
         enableEdgeToEdge()
+        val missingFeatures = missingWebViewFeatures(WebViewFeature::isFeatureSupported)
+        if (missingFeatures.isNotEmpty()) {
+            setContent { UnsupportedWebViewWindow(missingFeatures, ::openWebViewInStore) }
+            return
+        }
         onBackPressedDispatcher.addCallback(this, backInWebsite)
         showWebsite(savedInstanceState)
         setContent { WebsiteScreen(webView, noConnectionState, ::reloadFailedPage, showsMicrophoneHint, ::onMicrophoneHintClosed) }
@@ -232,6 +254,7 @@ class MainActivity : ComponentActivity() {
         view.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
         view.webViewClient = WebsiteClient()
         view.webChromeClient = DeviceRequestClient()
+        registerFixEngine(view, engineScript, ::onEngineMessage)
         return view
     }
 
@@ -344,6 +367,24 @@ class MainActivity : ComponentActivity() {
         startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
     }
 
+    // Lesson state, fix status and its record come with the lesson state and the store
+    // ([REQ-042](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-042)).
+    // Until then each message goes to Android's log, where a debug build shows that the engine runs.
+    private fun onEngineMessage(message: EngineMessage) {
+        Log.i(LOG_TAG, message.toString())
+    }
+
+    // The Play Store's page of the WebView the phone uses, in the Play Store app if there is one, else in the
+    // browser ([REQ-048](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-048)).
+    private fun openWebViewInStore() {
+        val webViewPackage = WebViewCompat.getCurrentWebViewPackage(this)?.packageName ?: DEFAULT_WEBVIEW_PACKAGE
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$webViewPackage")))
+        } catch (noStore: ActivityNotFoundException) {
+            openInDefaultBrowser(Uri.parse("https://play.google.com/store/apps/details?id=$webViewPackage"))
+        }
+    }
+
     private fun openInDefaultBrowser(url: Uri) {
         try {
             startActivity(Intent(Intent.ACTION_VIEW, url))
@@ -351,6 +392,17 @@ class MainActivity : ComponentActivity() {
             // No app on the phone opens web pages. The learner stays on the current page and is told
             // why nothing opened and what to do.
             Toast.makeText(this, R.string.no_browser, Toast.LENGTH_LONG).show()
+        }
+    }
+}
+
+/** The screen of [REQ-048](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-048) inside the system bars, in the system's colours. */
+@Composable
+private fun UnsupportedWebViewWindow(missing: List<MissingWebViewFeature>, onOpenStore: () -> Unit) {
+    val colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
+    MaterialTheme(colorScheme = colorScheme) {
+        Surface(modifier = Modifier.fillMaxSize()) {
+            UnsupportedWebViewScreen(missing, onOpenStore, Modifier.safeDrawingPadding())
         }
     }
 }

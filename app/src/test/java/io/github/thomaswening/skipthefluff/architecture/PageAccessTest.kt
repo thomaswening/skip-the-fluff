@@ -11,8 +11,8 @@ import org.junit.Test
  * to call. It searches the text of each production file, comments included, so a comment naming
  * one of these calls fails it too.
  *
- * Phase 2 registers the fix engine and the message bridge; that pull request names the one package
- * allowed to do so here.
+ * The fix engine and the listener for its messages are registered in one file only,
+ * shell/FixEngineRegistration.kt ([ADR-0002](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/adr/0002-fix-engine.md), points 1 and 6).
  */
 class PageAccessTest {
     @Test
@@ -24,7 +24,23 @@ class PageAccessTest {
             }
     }
 
+    @Test
+    fun `only the fix engine's registration puts a script or a listener into the page`() {
+        Konsist.scopeFromProduction()
+            .files
+            .filterNot { file -> file.packagee?.name == REGISTRATION_PACKAGE && file.name == REGISTRATION_FILE }
+            .assertFalse(additionalMessage = "Only $REGISTRATION_FILE registers the fix engine and its message listener.") { file ->
+                ENGINE_REGISTRATION.any(file.text::contains)
+            }
+    }
+
     private companion object {
+        const val REGISTRATION_PACKAGE = "io.github.thomaswening.skipthefluff.shell"
+        const val REGISTRATION_FILE = "FixEngineRegistration"
+        val ENGINE_REGISTRATION = listOf(
+            "addDocumentStartJavaScript", // runs a script in every page before the page's own
+            "addWebMessageListener", // lets the page send messages to the app
+        )
         val PAGE_ACCESS = listOf(
             "evaluateJavascript", // runs a script in the page and returns its result
             "addJavascriptInterface", // lets the page's scripts call a native object

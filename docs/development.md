@@ -83,6 +83,8 @@ What to read in a pull request: `app/build.gradle.kts`, `AndroidManifest.xml`, t
 | `app/src/main/java/` | the Kotlin code, one package per building block of the [architecture](architecture.md#5-building-blocks) | the project's source folders, one namespace per folder |
 | `app/src/main/res/` | resources: texts, the backup rules | `.resx` files |
 | `app/src/test/` | unit tests, run on the computer, not on a phone, with JUnit 4 | a separate xUnit test project |
+| `app/src/androidTest/` | [instrumented tests](glossary.md#instrumented-test), run inside the app on an emulator ([Instrumented test](#instrumented-test)) | a UI test project that drives the real WebView2 control |
+| `app/src/debug/` | code and manifest entries in the debug build only, e.g. the screen demo of [The debug build](#the-debug-build) | code under `#if DEBUG` |
 | `engine/fix-engine.js` | the fix engine, shipped as written | a script in `wwwroot` |
 | `engine/package.json`, `engine/tsconfig.json` | the engine's type check, in CI only | a Roslyn analyser's configuration |
 | `engine/package-lock.json` | *generated* by `npm install`: the exact versions of TypeScript and what it needs | `packages.lock.json` |
@@ -132,6 +134,8 @@ Every computer and every CI run signs with the same committed debug key. Android
 | signed with the committed key | from any pull request or computer | installs over it; sign-in and settings stay |
 | signed with an earlier key (before 10 November 2026) | signed with the committed key | refused as an update: uninstall the old one first, once |
 | any | a release | installs next to it, because the IDs differ |
+
+The debug build alone has `ScreenDemoActivity`, which shows the screen of [REQ-048](requirements.md#req-048) without an old [WebView](glossary.md#webview), for the screenshots of a demo report. Start it on a running emulator with `adb shell am start -n io.github.thomaswening.skipthefluff.debug/io.github.thomaswening.skipthefluff.screens.ScreenDemoActivity`. A release has none of it.
 
 To install it on the phone, download the APK from a [build workflow](#build-workflow) run (the run's page, then Artifacts, then `debug-apk`, a zip that holds the APK) or build it locally. Then copy it to the phone and open it there, as for any [sideloaded](glossary.md#sideloading) app.
 
@@ -224,6 +228,8 @@ The job `app` sets up Microsoft OpenJDK 21 and Gradle, which caches the librarie
 |---|---|---|
 | a file in `update` that imports `java.net.URL` | accepted | the network rule allows it there |
 | a file in `shell` that imports `java.net.URL` | reported | `NetworkAccessTest`: only `update` may talk to the network |
+| `addWebMessageListener` in `shell/FixEngineRegistration.kt` | accepted | `PageAccessTest`: the one file that registers the [fix engine](glossary.md#fix-engine) and its listener |
+| `addDocumentStartJavaScript` in any other file, even in a comment | reported | `PageAccessTest`: only the fix engine acts on the page |
 | a unit test whose assertion fails | reported | |
 
 **When it fails:** the log of the step "Build the debug APK and run the tests" names the file and line of a compile error. A failed test is named above `> Task :app:testDebugUnitTest FAILED`. An architecture test also names the rule and the files that break it, e.g. `Assert 'only the update package imports java_net or an HTTP library' was violated`. Download `test-reports` for the full report. Fix the code, not the test. A test changes only when its rule changed, which needs the ADR or the [architecture](architecture.md#dependency-rules) changed first.
@@ -336,7 +342,7 @@ A glossary word used in its everyday sense is exempted where it occurs: `<!-- gl
 **Running it locally** needs Python 3. Node's `npx` is needed for the Mermaid check. Without it, the check is skipped locally with a note.
 
 ```bash
-python tools/check_docs.py . --base origin/main --source "*.kts" "app/*.kts" "gradle/*.toml" "app/src/main/**/*.kt" "app/src/main/**/*.xml" "engine/*.js" "tools/*.mjs" --tests "app/src/test/**/*.kt" "engine/test/*.js" --markdown "fixes/*.md" --repo-url https://github.com/thomaswening/skip-the-fluff
+python tools/check_docs.py . --base origin/main --source "*.kts" "app/*.kts" "gradle/*.toml" "app/src/main/**/*.kt" "app/src/main/**/*.xml" "app/src/debug/**/*.kt" "app/src/debug/**/*.xml" "engine/*.js" "tools/*.mjs" --tests "app/src/test/**/*.kt" "app/src/androidTest/**/*.kt" "engine/test/*.js" --markdown "fixes/*.md" --repo-url https://github.com/thomaswening/skip-the-fluff
 ```
 
 The globs are the same as in `docs-check.yml`. `--source` and `--tests` name the code whose links into `docs/` and whose requirement and ADR IDs are checked. A test that names a requirement ID that does not exist fails the check, e.g. `names REQ-099, which is not defined`. An ID in a code comment without a link to its definition is a warning.
@@ -416,3 +422,50 @@ adb shell input tap 540 1485
 ```
 
 **When it fails:** `cannot run: nothing answers on http://127.0.0.1:9222/json/list` means the app is not running or the forward points at an old process ID. Start the app and repeat the `adb forward` line. `no answer within 120 s` means Android's dialog stayed open. A `NotAllowedError` where `granted` was expected means the permission was not reset or not allowed: run the reset above.
+
+### Instrumented test
+
+`app/src/androidTest/.../shell/FixEngineWiringTest.kt` checks the wiring between the app and the [fix engine](glossary.md#fix-engine) in the real [WebView](glossary.md#webview), as [ADR-0007](adr/0007-testing-fixes.md) (point 5) decided. It is an [instrumented test](glossary.md#instrumented-test): Gradle installs the app and a test APK on an emulator and runs the test inside the app, as a UI test drives the real WebView2 control. It is run by hand. No workflow runs it, so it blocks nothing by itself.
+
+```mermaid
+flowchart LR
+  test["FixEngineWiringTest"] -->|"registerFixEngine,<br/>the app's own code"| webView["real WebView<br/>on the emulator"]
+  test -->|"serves the test page<br/>from inside the test"| webView
+  webView --> engine["fix-engine.js<br/>from the APK's assets"]
+  engine -->|"fixTookEffect,<br/>through the message listener"| test
+```
+
+The test registers the engine shipped in the APK with one made-up [fix](glossary.md#fix), exactly as the app does. It answers the page's address with a small page of its own from inside the test, so it touches no network. The unit tests check the rest on every pull request: the origins, how a message becomes an event or is dropped, and the feature check of [REQ-048](requirements.md#req-048).
+
+**When to run it:** before merging a pull request that changes the wiring. The test is due when a pull request changes one of these:
+
+- `shell/FixEngineRegistration.kt`, or the call to it in `MainActivity.kt`;
+- `bridge/FixEngineScript.kt` or `bridge/EngineMessage.kt`;
+- how `fix-engine.js` finds its channel or sends a message;
+- `androidx-webkit` in `gradle/libs.versions.toml`;
+- `compileSdk`, `targetSdk` or `minSdk` in `app/build.gradle.kts`.
+
+A new fix, a change to the engine's guard or actions, navigation or documents do not need it. The [engine tests](#engine-tests) cover those.
+
+**Rule: the engine runs on the website's origins and its messages reach the app.**
+
+| Page | Expected | Why |
+|---|---|---|
+| a page at `https://www.duolingo.com/…` whose element the test fix hides | "fix took effect" for the test fix arrives within 20 seconds | the engine and the listener are registered for `https://*.duolingo.com` |
+| the same page at `https://example.com/…` | no message within 5 seconds | the engine runs on the website's origins only |
+
+**When it fails:** Gradle names the failed test above `> Task :app:connectedDebugAndroidTest FAILED`. The report is in `app/build/reports/androidTests/connected/debug/index.html`. A missing message on the website's page means the engine did not run, or its message was dropped: check the origins in `bridge/FixEngineScript.kt` and `parseEngineMessage` against what `fix-engine.js` sends. A message on the other site means the origins are too wide. `No connected devices!` means the emulator is not running.
+
+**Running it** needs the Android SDK's emulator with the virtual device `stf-test` and `adb` from `platform-tools`. Start the emulator first and wait until it shows its home screen:
+
+```bash
+"$ANDROID_HOME/emulator/emulator" -avd stf-test
+```
+
+Then, in a second shell:
+
+```bash
+ANDROID_SERIAL=emulator-5554 ./gradlew connectedDebugAndroidTest
+```
+
+`ANDROID_SERIAL` picks the emulator. Without it, Gradle runs the test on every connected device, a phone plugged in for DevTools included, and installs the test APK there. `adb devices` lists the serial numbers. In PowerShell, set `$env:ANDROID_SERIAL = "emulator-5554"` first and run `.\gradlew.bat connectedDebugAndroidTest`.
