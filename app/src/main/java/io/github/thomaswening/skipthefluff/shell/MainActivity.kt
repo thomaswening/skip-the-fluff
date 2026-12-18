@@ -30,11 +30,14 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -49,6 +52,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
@@ -107,10 +113,26 @@ class MainActivity : ComponentActivity() {
     // What to do about a lost renderer process once the window is visible again; null when nothing was lost.
     private var pendingRecovery: RendererRecovery? = null
 
-    // Enabled while the back gesture goes back in the website; disabled, Android closes the app.
+    // Whether the fix engine reported a lesson on screen. While it is, the system bars are hidden
+    // ([REQ-013](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-013)) and the
+    // back gesture asks before it ends the lesson ([REQ-037](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-037)).
+    private var lessonShown = false
+
+    // The path of the website's page shown, e.g. /learn, for the back gesture.
+    private var currentPath: String? = null
+
+    // Whether the question before ending a lesson is on screen. Compose state.
+    private var asksBeforeEndingLesson by mutableStateOf(false)
+
+    // Enabled while the back gesture goes back in the website or asks before ending a lesson; disabled,
+    // Android closes the app.
     private val backInWebsite = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
-            webView?.goBack()
+            when (currentBackAction()) {
+                BackAction.ASK_BEFORE_ENDING_LESSON -> asksBeforeEndingLesson = true
+                BackAction.GO_BACK -> webView?.goBack()
+                BackAction.CLOSE_APP -> Unit
+            }
         }
     }
 
@@ -156,7 +178,10 @@ class MainActivity : ComponentActivity() {
         }
         onBackPressedDispatcher.addCallback(this, backInWebsite)
         showWebsite(savedInstanceState)
-        setContent { WebsiteScreen(webView, noConnectionState, ::reloadFailedPage, showsMicrophoneHint, ::onMicrophoneHintClosed) }
+        setContent {
+            WebsiteScreen(webView, noConnectionState, ::reloadFailedPage, showsMicrophoneHint, ::onMicrophoneHintClosed)
+            EndLessonQuestion(asksBeforeEndingLesson, onAnswer = ::onEndLessonAnswered)
+        }
     }
 
     // On a restart after Android ended the whole app in the background, the WebView's page history comes
@@ -209,6 +234,8 @@ class MainActivity : ComponentActivity() {
         deadView.destroy()
         webView = null
         backInWebsite.isEnabled = false
+        // The new WebView loads its page afresh, so no lesson is shown until the engine reports one.
+        onLessonStateChanged(isShown = false)
         rendererLossesInARow = lossesInARow(rendererLossesInARow, SystemClock.elapsedRealtime() - pageStartedAtMillis)
         val recovery = recoveryAfterLoss(rendererLossesInARow, lastWebsiteAddress)
         pendingRecovery = recovery
@@ -267,8 +294,8 @@ class MainActivity : ComponentActivity() {
         override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
             val uri = url?.let(Uri::parse)
             if (uri != null && isWebsiteAddress(uri.scheme, uri.host)) lastWebsiteAddress = url
-            val path = uri?.path
-            backInWebsite.isEnabled = goesBackInWebsite(path, view.canGoBack())
+            currentPath = uri?.path
+            updateBackGesture()
         }
 
         // Called for each navigation the page starts, including window.open, which the website's
@@ -285,6 +312,8 @@ class MainActivity : ComponentActivity() {
         // address without a new load as the learner moves around, so most taps start none.
         override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
             noConnectionState = noConnectionState.afterLoadStarted()
+            // A new page starts without a lesson. The engine starts anew in it and reports the next one.
+            onLessonStateChanged(isShown = false)
         }
 
         override fun onPageFinished(view: WebView, url: String?) {
@@ -367,11 +396,44 @@ class MainActivity : ComponentActivity() {
         startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
     }
 
-    // Lesson state, fix status and its record come with the lesson state and the store
+    // The fix status and its record come with the store
     // ([REQ-042](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-042)).
-    // Until then each message goes to Android's log, where a debug build shows that the engine runs.
+    // Until then every message also goes to Android's log, where a debug build shows that the engine runs.
     private fun onEngineMessage(message: EngineMessage) {
         Log.i(LOG_TAG, message.toString())
+        when (message) {
+            EngineMessage.LessonStarted -> onLessonStateChanged(isShown = true)
+            EngineMessage.LessonEnded -> onLessonStateChanged(isShown = false)
+            is EngineMessage.FixTookEffect, is EngineMessage.FixFailed -> Unit
+        }
+    }
+
+    // Hides the system bars during a lesson and shows them outside one
+    // ([REQ-013](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-013)).
+    // While they are hidden, a swipe from the screen's edge shows them for a moment, as in a full-screen video.
+    private fun onLessonStateChanged(isShown: Boolean) {
+        lessonShown = isShown
+        if (!isShown) asksBeforeEndingLesson = false
+        val bars = WindowCompat.getInsetsController(window, window.decorView)
+        bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        if (isShown) bars.hide(WindowInsetsCompat.Type.systemBars()) else bars.show(WindowInsetsCompat.Type.systemBars())
+        updateBackGesture()
+    }
+
+    private fun currentBackAction(): BackAction =
+        backGestureAction(currentPath, webView?.canGoBack() == true, lessonShown)
+
+    private fun updateBackGesture() {
+        backInWebsite.isEnabled = currentBackAction() != BackAction.CLOSE_APP
+    }
+
+    // The learner answered the question before ending a lesson. Ending goes back to the page before the
+    // lesson, as the website's own close control does; without one, to the learning path.
+    private fun onEndLessonAnswered(endsLesson: Boolean) {
+        asksBeforeEndingLesson = false
+        if (!endsLesson) return
+        val view = webView ?: return
+        if (view.canGoBack()) view.goBack() else view.loadUrl(START_URL)
     }
 
     // The Play Store's page of the WebView the phone uses, in the Play Store app if there is one, else in the
@@ -439,6 +501,28 @@ private fun WebsiteScreen(
                 MicrophoneHint(showsMicrophoneHint, onMicrophoneHintClosed, Modifier.align(Alignment.BottomCenter))
             }
         }
+    }
+}
+
+/**
+ * The question before the back gesture ends a lesson
+ * ([REQ-037](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-037)).
+ * The buttons name what they do. Tapping outside the dialog or the back gesture again keeps the lesson.
+ *
+ * @param onAnswer called with true when the learner chose to end the lesson, false otherwise.
+ */
+@Composable
+private fun EndLessonQuestion(isShown: Boolean, onAnswer: (endsLesson: Boolean) -> Unit) {
+    if (!isShown) return
+    val colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
+    MaterialTheme(colorScheme = colorScheme) {
+        AlertDialog(
+            onDismissRequest = { onAnswer(false) },
+            title = { Text(stringResource(R.string.end_lesson_title)) },
+            text = { Text(stringResource(R.string.end_lesson_text)) },
+            confirmButton = { TextButton(onClick = { onAnswer(true) }) { Text(stringResource(R.string.end_lesson_end)) } },
+            dismissButton = { TextButton(onClick = { onAnswer(false) }) { Text(stringResource(R.string.end_lesson_keep)) } },
+        )
     }
 }
 

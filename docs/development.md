@@ -266,6 +266,8 @@ What it cannot check: whether a selector is valid CSS, and whether a fix matches
 | a fix and `exercise-markers.json` with at least one marker | accepted | |
 | a fix without `exercise-markers.json` | reported | without exercise markers no fix may act ([REQ-012](requirements.md#req-012)) |
 | `exercise-markers.json` holding `[]` | reported | the guard would see no exercise |
+| `lesson-markers.json` with at least one marker | accepted | it is no fix, so it needs no [test page](glossary.md#test-page) and no requirement |
+| `lesson-markers.json` holding `[]` | reported | no lesson would ever be seen ([REQ-013](requirements.md#req-013)) |
 
 **When it fails:** the build stops at `> Task :app:checkFixFiles FAILED` with one line per problem, each naming the file, e.g. `req-005-app-prompt.json: action must be one of: hide`. Correct the fix file. A rule changes only when [ADR-0002](adr/0002-fix-engine.md) changes first. When `./gradlew -p buildSrc test` fails, the check's own code is broken: its log names the failed test.
 
@@ -328,6 +330,19 @@ Each test loads a [test page](glossary.md#test-page) from `engine/test/pages/`. 
 | one marker matches nothing | nothing is hidden | all markers must match |
 | a marker with an invalid selector | nothing of it is hidden; "fix failed" is sent once, with `SyntaxError` and no page content | the fix is switched off for the page |
 | a failing fix beside a working one | the working one still acts | each fix runs in its own error handler |
+
+**Rule: the engine tells the app when a lesson starts and ends** ([REQ-013](requirements.md#req-013), [REQ-037](requirements.md#req-037)). A lesson is shown while any marker of `fixes/lesson-markers.json` matches a visible element. The tests are in `engine/test/lesson-state.spec.js`.
+
+| Page | Messages | Why |
+|---|---|---|
+| a visible lesson marker from the start | "lesson started", once | |
+| no lesson marker | none | |
+| a lesson marker inside an ancestor with `display: none` | none | a hidden marker is no lesson |
+| the lesson marker removed | "lesson started", then "lesson ended" | |
+| a new exercise while the lesson marker stays | "lesson started", once | the state did not change |
+| a lesson marker added after the page loaded | "lesson started" | |
+| `lesson-markers.html` with the real `fixes/lesson-markers.json` | "lesson started" | keeps the test page and the markers in step |
+
 
 **Rule: every [fix](glossary.md#fix) has a [test page](glossary.md#test-page) and passes the four generated cases** ([ADR-0007](adr/0007-testing-fixes.md), point 3). `engine/test/fixes.spec.js` reads every file in `fixes/` and runs, on `engine/test/pages/<fix>.html`, with the real exercise markers from `fixes/exercise-markers.json`:
 
@@ -492,7 +507,7 @@ The test registers the engine shipped in the APK with one made-up [fix](glossary
 **When to run it:** before merging a pull request that changes the wiring. The test is due when a pull request changes one of these:
 
 - `shell/FixEngineRegistration.kt`, or the call to it in `MainActivity.kt`;
-- `bridge/FixEngineScript.kt` or `bridge/EngineMessage.kt`;
+- `bridge/FixEngineScript.kt` or `bridge/EngineMessage.kt`, e.g. a new message type;
 - how `fix-engine.js` finds its channel or sends a message;
 - `androidx-webkit` in `gradle/libs.versions.toml`;
 - `compileSdk`, `targetSdk` or `minSdk` in `app/build.gradle.kts`.
@@ -505,6 +520,7 @@ A new fix, a change to the engine's guard or actions, navigation or documents do
 |---|---|---|
 | a page at `https://www.duolingo.com/…` whose element the test fix hides | "fix took effect" for the test fix arrives within 20 seconds | the engine and the listener are registered for `https://*.duolingo.com` |
 | the same page at `https://example.com/…` | no message within 5 seconds | the engine runs on the website's origins only |
+| a page at `https://www.duolingo.com/…` with a visible lesson marker | "lesson started" arrives within 20 seconds | the lesson state reaches the app |
 
 **When it fails:** Gradle names the failed test above `> Task :app:connectedDebugAndroidTest FAILED`. The report is in `app/build/reports/androidTests/connected/debug/index.html`. A missing message on the website's page means the engine did not run, or its message was dropped: check the origins in `bridge/FixEngineScript.kt` and `parseEngineMessage` against what `fix-engine.js` sends. A message on the other site means the origins are too wide. `No connected devices!` means the emulator is not running.
 

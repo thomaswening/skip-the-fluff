@@ -26,6 +26,27 @@ class FixFileCheckTest {
     }
 
     @Test
+    fun `well-formed lesson markers next to a fix pass`() {
+        // Act
+        val problems = fixFileProblems(
+            mapOf(FIX_FILE to VALID_FIX, EXERCISE_MARKERS_FILE to VALID_MARKERS, LESSON_MARKERS_FILE to VALID_MARKERS),
+            REQUIREMENTS,
+        )
+
+        // Assert
+        assertEquals(emptyList<String>(), problems)
+    }
+
+    @Test
+    fun `an empty list of lesson markers is reported`() {
+        // Act
+        val problems = fixFileProblems(mapOf(LESSON_MARKERS_FILE to "[]"), REQUIREMENTS)
+
+        // Assert
+        assertEquals(listOf("lesson-markers.json: must hold at least one marker"), problems)
+    }
+
+    @Test
     fun `a fix without exercise markers is reported`() {
         // Act
         val problems = fixFileProblems(mapOf(FIX_FILE to VALID_FIX), REQUIREMENTS)

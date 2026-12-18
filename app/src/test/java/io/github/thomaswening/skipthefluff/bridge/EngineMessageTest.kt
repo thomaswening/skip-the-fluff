@@ -121,4 +121,31 @@ class EngineMessageTest {
         // Assert
         assertNull(message)
     }
+
+    @Test
+    fun `lesson started becomes its message`() {
+        // Act
+        val message = parseEngineMessage("""{"type":"lessonStarted"}""")
+
+        // Assert
+        assertEquals(EngineMessage.LessonStarted, message)
+    }
+
+    @Test
+    fun `lesson ended becomes its message`() {
+        // Act
+        val message = parseEngineMessage("""{"type":"lessonEnded"}""")
+
+        // Assert
+        assertEquals(EngineMessage.LessonEnded, message)
+    }
+
+    @Test
+    fun `lesson started with any other field is dropped`() {
+        // Act
+        val message = parseEngineMessage("""{"type":"lessonStarted","lesson":"Unit 3"}""")
+
+        // Assert
+        assertNull(message)
+    }
 }

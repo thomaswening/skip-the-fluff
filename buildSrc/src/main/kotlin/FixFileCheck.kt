@@ -9,6 +9,11 @@ import groovy.json.JsonSlurperClassic
 /** The file that holds the exercise markers. It is no fix. */
 const val EXERCISE_MARKERS_FILE = "exercise-markers.json"
 
+/** The file that holds the lesson markers. It is no fix. */
+const val LESSON_MARKERS_FILE = "lesson-markers.json"
+
+private val MARKER_FILES = setOf(EXERCISE_MARKERS_FILE, LESSON_MARKERS_FILE)
+
 /** The actions the engine has built. `press` comes with the first fix that needs it. */
 private val BUILT_ACTIONS = setOf("hide")
 
@@ -28,14 +33,14 @@ private val MARKER_FIELDS = setOf("selector", "text")
  */
 fun fixFileProblems(files: Map<String, String>, requirementIds: Set<String>): List<String> {
     val problems = mutableListOf<String>()
-    if (files.keys.any { it != EXERCISE_MARKERS_FILE } && EXERCISE_MARKERS_FILE !in files) {
+    if (files.keys.any { it !in MARKER_FILES } && EXERCISE_MARKERS_FILE !in files) {
         problems += "$EXERCISE_MARKERS_FILE: missing; without it no fix may act (REQ-012)"
     }
     for ((fileName, text) in files.toSortedMap()) {
         val json = parseJsonOrNull(text)
         val fileProblems = when {
             json == null -> listOf("not valid JSON")
-            fileName == EXERCISE_MARKERS_FILE -> exerciseMarkerProblems(json)
+            fileName in MARKER_FILES -> markerFileProblems(json)
             else -> fixProblems(fileName, json, requirementIds)
         }
         problems += fileProblems.map { "$fileName: $it" }
@@ -43,7 +48,7 @@ fun fixFileProblems(files: Map<String, String>, requirementIds: Set<String>): Li
     return problems
 }
 
-private fun exerciseMarkerProblems(json: Any): List<String> {
+private fun markerFileProblems(json: Any): List<String> {
     val markers = json as? List<*> ?: return listOf("must be a list of markers")
     if (markers.isEmpty()) return listOf("must hold at least one marker")
     return markerListProblems(markers)

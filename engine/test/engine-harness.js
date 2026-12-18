@@ -18,6 +18,9 @@ const RECORDED_MESSAGES = "recordedMessagesForTest";
 /** The made-up exercise marker of the engine test pages. */
 const MADE_UP_EXERCISE_MARKERS = [{ selector: "[data-test^='challenge']" }];
 
+/** The made-up lesson marker of the engine test pages. */
+const MADE_UP_LESSON_MARKERS = [{ selector: "[data-test='made-up-lesson-close']" }];
+
 /** The attribute the engine tags hidden elements with; the same as HIDDEN_ATTRIBUTE in fix-engine.js. */
 const HIDDEN_ATTRIBUTE = "data-skip-the-fluff-hidden";
 
@@ -54,12 +57,16 @@ function installRecordingChannel([channelName, recordName]) {
  * @param {import("@playwright/test").Page} page
  * @param {string} pageName file name in test/pages, e.g. `engine-prompt.html`, or an absolute path
  * @param {object[]} fixes the switched-on fixes
- * @param {{ exerciseMarkers?: object[], removedMarker?: { selector: string, text?: string } }} [options]
- *   `exerciseMarkers` replaces the made-up exercise marker; `removedMarker` keeps every element that marker matches
- *   out of the page, as if the website no longer showed it.
+ * @param {{ exerciseMarkers?: object[], lessonMarkers?: object[], removedMarker?: { selector: string, text?: string } }} [options]
+ *   `exerciseMarkers` and `lessonMarkers` replace the made-up markers; `removedMarker` keeps every element that marker
+ *   matches out of the page, as if the website no longer showed it.
  */
 async function openWithEngine(page, pageName, fixes, options = {}) {
-  const configuration = { exerciseMarkers: options.exerciseMarkers ?? MADE_UP_EXERCISE_MARKERS, fixes };
+  const configuration = {
+    exerciseMarkers: options.exerciseMarkers ?? MADE_UP_EXERCISE_MARKERS,
+    lessonMarkers: options.lessonMarkers ?? MADE_UP_LESSON_MARKERS,
+    fixes,
+  };
   if (options.removedMarker) {
     // Registered before the engine, so its observer sees each change first and removes the element before the engine looks.
     await page.addInitScript(installMarkerRemover, options.removedMarker);

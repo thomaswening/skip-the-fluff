@@ -11,12 +11,13 @@ const { PAGES_DIRECTORY, HIDDEN_ATTRIBUTE, openWithEngine, sentMessages, settle 
 
 const FIXES_DIRECTORY = path.join(__dirname, "..", "..", "fixes");
 const EXERCISE_MARKERS_FILE = "exercise-markers.json";
+const MARKER_FILES = [EXERCISE_MARKERS_FILE, "lesson-markers.json"];
 const EXERCISE_PAGE = path.join(PAGES_DIRECTORY, "exercise-markers.html");
 
 const exerciseMarkers = JSON.parse(fs.readFileSync(path.join(FIXES_DIRECTORY, EXERCISE_MARKERS_FILE), "utf8"));
 const fixNames = fs
   .readdirSync(FIXES_DIRECTORY)
-  .filter((fileName) => fileName.endsWith(".json") && fileName !== EXERCISE_MARKERS_FILE)
+  .filter((fileName) => fileName.endsWith(".json") && !MARKER_FILES.includes(fileName))
   .map((fileName) => path.basename(fileName, ".json"));
 
 /**
