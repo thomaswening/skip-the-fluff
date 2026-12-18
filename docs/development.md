@@ -9,6 +9,7 @@ Decided by Thomas, 8 November 2026 (first elicitation pass, question 2).
 - `main` changes only through pull requests. Nothing is committed to it directly, documents included.
 - Work happens on short-lived branches named `<type>/<short-description>`, e.g. `feat/hide-app-prompt` or `docs/requirements-v0.3`. The type is a [Conventional Commits](glossary.md#conventional-commits) type.
 - One pull request per change: a requirements pass, one ADR, one [fix](glossary.md#fix). Thomas reviews and merges every pull request.
+- The project is worked in client mode (Thomas, 18 December 2026). A pull request that delivers a slice opens with a demo report: the requirements it delivers with a screenshot or recording each, a build to try, what CI verified, what was not verified, what Claude decided alone, and what needs Thomas. Its code is not reviewed line by line.
 - A pull request that implements or changes requirements names them as links, e.g. [REQ-005](requirements.md#req-005).
 - Pull requests are [squash-merged](glossary.md#squash-merge). The repository allows no other merge method (set by Claude on Thomas's instruction, 8 November 2026). A merged branch is deleted automatically.
 
