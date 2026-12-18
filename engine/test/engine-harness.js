@@ -55,19 +55,40 @@ function installRecordingChannel([channelName, recordName]) {
 /**
  * Opens a test page from test/pages with the engine injected before the page's content.
  * @param {import("@playwright/test").Page} page
- * @param {string} pageName file name in test/pages, e.g. `engine-prompt.html`
+ * @param {string} pageName file name in test/pages, e.g. `engine-prompt.html`, or an absolute path
  * @param {object[]} fixes the switched-on fixes
- * @param {{ lessonMarkers?: object[] }} [options] `lessonMarkers` replaces the made-up lesson marker
+ * @param {{ exerciseMarkers?: object[], lessonMarkers?: object[], removedMarker?: { selector: string, text?: string } }} [options]
+ *   `exerciseMarkers` and `lessonMarkers` replace the made-up markers; `removedMarker` keeps every element that marker
+ *   matches out of the page, as if the website no longer showed it.
  */
 async function openWithEngine(page, pageName, fixes, options = {}) {
   const configuration = {
-    exerciseMarkers: MADE_UP_EXERCISE_MARKERS,
+    exerciseMarkers: options.exerciseMarkers ?? MADE_UP_EXERCISE_MARKERS,
     lessonMarkers: options.lessonMarkers ?? MADE_UP_LESSON_MARKERS,
     fixes,
   };
+  if (options.removedMarker) {
+    // Registered before the engine, so its observer sees each change first and removes the element before the engine looks.
+    await page.addInitScript(installMarkerRemover, options.removedMarker);
+  }
   await page.addInitScript(installRecordingChannel, [APP_CHANNEL_NAME, RECORDED_MESSAGES]);
   await page.addInitScript(engineScript(configuration));
-  await page.goto(pathToFileURL(path.join(PAGES_DIRECTORY, pageName)).href);
+  await page.goto(pathToFileURL(path.resolve(PAGES_DIRECTORY, pageName)).href);
+}
+
+/**
+ * Removes every element a marker matches, now and whenever the page changes. Runs in the page, so it uses only what
+ * is passed in. It matches as the engine does: the selector, and the text with runs of white space collapsed.
+ * @param {{ selector: string, text?: string }} marker
+ */
+function installMarkerRemover(marker) {
+  const removeMatches = () => {
+    for (const element of document.querySelectorAll(marker.selector)) {
+      const text = (element.textContent ?? "").replace(/\s+/g, " ").trim();
+      if (marker.text === undefined || text.includes(marker.text)) element.remove();
+    }
+  };
+  new MutationObserver(removeMatches).observe(document, { childList: true, subtree: true, characterData: true });
 }
 
 /**
@@ -135,6 +156,8 @@ function hiddenByEngineCount(page) {
 }
 
 module.exports = {
+  PAGES_DIRECTORY,
+  HIDDEN_ATTRIBUTE,
   hideFix,
   openWithEngine,
   sentMessages,

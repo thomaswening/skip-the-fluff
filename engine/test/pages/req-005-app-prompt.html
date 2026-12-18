@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- Test page for fixes/req-005-app-prompt.json, written by hand on 18 December 2026. It stands for the "use the app"
+     prompt (REQ-005) on the learning path, observed in the WebView's DevTools (chrome://inspect) on the reference device
+     the same day: a bottom sheet in the page's overlay container with a link whose address names mobile_web_to_app, and
+     the website's dark layer (drawer-backdrop) behind it. The fix recognises the prompt by that link, in any language. The
+     texts and the link's host are made up. The decoys must stay visible. -->
+<div id="root">
+  <div data-test="made-up-path">Made-up learning path</div>
+  <div data-test="drawer-backdrop"></div>
+</div>
+<div id="overlays">
+  <div data-test="made-up-decoy-sheet">A decoy sheet with <a href="https://example.test/?label=other_campaign">another link</a></div>
+  <div>
+    <div>
+      <div data-test="made-up-prompt-title">Made-up prompt title</div>
+      <a href="https://example.test/?label=mobile_web_to_app_conversion">Made-up first button</a>
+      <button>Made-up second button</button>
+    </div>
+  </div>
+</div>

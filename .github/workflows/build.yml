@@ -23,12 +23,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4 # caches Gradle and the libraries between runs
       - name: Build the debug APK and run the tests
         run: ./gradlew assembleDebug testDebugUnitTest
+      - name: Test the fix-file check
+        run: ./gradlew -p buildSrc test
       - name: Keep the test reports
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: test-reports
-          path: app/build/reports/tests/
+          path: |
+            app/build/reports/tests/
+            buildSrc/build/reports/tests/
       - name: Keep the debug APK
         uses: actions/upload-artifact@v4
         with:

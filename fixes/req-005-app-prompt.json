@@ -1,0 +1,10 @@
+{
+  "requirement": "REQ-005",
+  "disputed": false,
+  "markers": [
+    { "selector": "#overlays > div:has(a[href*='mobile_web_to_app']), [data-test='drawer-backdrop']" },
+    { "selector": "#overlays a[href*='mobile_web_to_app']" }
+  ],
+  "action": "hide",
+  "possiblyBrokenAfterLessons": 5
+}
