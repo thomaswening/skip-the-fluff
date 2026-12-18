@@ -17,4 +17,14 @@
     <string name="no_connection_title">duolingo.com cannot be reached</string>
     <string name="no_connection_text">Check that Wi-Fi or mobile data is on, then reload the page. If the phone is online, duolingo.com itself may be down: reload again in a few minutes.</string>
     <string name="no_connection_reload">Reload page</string>
+    <!-- The screen shown instead of the website when the phone's WebView lacks what the fixes need (REQ-048).
+         Android System WebView is the app's name in the Play Store. The screen offers no way to continue without
+         fixes. The uninstall steps are the ones every Android launcher offers. -->
+    <string name="unsupported_webview_title">This phone\'s WebView is too old for Skip the Fluff</string>
+    <string name="unsupported_webview_missing">Skip the Fluff shows duolingo.com through Android System WebView. The installed version lacks:</string>
+    <string name="unsupported_webview_scripts_before_page">running the app\'s fixes before the page loads</string>
+    <string name="unsupported_webview_messages_from_page">messages from the page to the app</string>
+    <string name="unsupported_webview_update">Update Android System WebView in the Play Store, then open Skip the Fluff again.</string>
+    <string name="unsupported_webview_open_store">Open in Play Store</string>
+    <string name="unsupported_webview_no_update">If the Play Store offers no update, this phone is not supported. To uninstall Skip the Fluff, touch and hold its icon, then tap Uninstall.</string>
 </resources>

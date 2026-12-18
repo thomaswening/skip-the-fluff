@@ -18,6 +18,9 @@ android {
         // Written by release-please only ([ADR-0006](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/adr/0006-structure-and-build.md), point 6). Do not edit this line by hand.
         versionName = "0.1.0" // x-release-please-version
         versionCode = versionCodeOf(versionName!!)
+        // Runs the instrumented tests in app/src/androidTest on a device or emulator
+        // ([ADR-0007](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/adr/0007-testing-fixes.md), point 5).
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
@@ -64,9 +67,17 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui)
+    // Scripts before the website's own and the message listener ([ADR-0002](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/adr/0002-fix-engine.md), points 1 and 6).
+    implementation(libs.androidx.webkit)
+    // Reads the fix files and the engine's messages as JSON.
+    implementation(libs.kotlinx.serialization.json)
 
     testImplementation(libs.junit)
     testImplementation(libs.konsist)
+
+    androidTestImplementation(libs.androidx.test.core)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.junit)
 }
 
 // The fix engine and the fix files go into the APK's assets as they are, as engine/ and fixes/
