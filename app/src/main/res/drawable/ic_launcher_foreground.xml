@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher icon, foreground layer: a puffin's head with half-closed eyes and its beak. Source: branding/mark.svg. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Head -->
+    <path
+        android:fillColor="#24262B"
+        android:pathData="M28,54 a21,21 0 1,0 42,0 a21,21 0 1,0 -42,0 Z" />
+
+    <!-- White cheek -->
+    <path
+        android:fillColor="#EFEDE8"
+        android:pathData="M38.5,54 a12.5,11 0 1,0 25,0 a12.5,11 0 1,0 -25,0 Z" />
+
+    <!-- Eye, its upper half hidden by the lid -->
+    <path
+        android:fillColor="#1A1A1D"
+        android:pathData="M51.3,50 A2.7,2.7 0 0,0 56.7,50 Z" />
+
+    <!-- Lid line -->
+    <path
+        android:strokeColor="#1A1A1D"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:pathData="M50.8,50 H57.2" />
+
+    <!-- Beak -->
+    <path
+        android:fillColor="#E2703A"
+        android:pathData="M64,41 Q82,46 84,56 Q78,65 64,67 Z" />
+
+    <!-- Slate base of the beak -->
+    <path
+        android:fillColor="#5C6876"
+        android:pathData="M64,41 Q67,41.8 68.5,42.6 V66.2 Q66.5,66.7 64,67 Z" />
+
+    <!-- Yellow stripe on the beak -->
+    <path
+        android:strokeColor="#F0C04A"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M74,46 Q76.5,54.5 74,63" />
+</vector>

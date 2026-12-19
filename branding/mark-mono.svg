@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
+  <title>Skip the Fluff: puffin head, one colour</title>
+  <!-- One-colour version for Android's themed icons: holes instead of a second colour. -->
+  <path fill-rule="evenodd" d="M28 54 a21 21 0 1 0 42 0 a21 21 0 1 0 -42 0 Z M38.5 54 a12.5 11 0 1 0 25 0 a12.5 11 0 1 0 -25 0 Z"/>
+  <path d="M51.3 50 A2.7 2.7 0 0 0 56.7 50 Z"/>
+  <path d="M50.8 50 H57.2" stroke="#000" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M69 43.2 Q81.5 47.2 84 56 Q78.5 64.5 69 66 Z"/>
+</svg>

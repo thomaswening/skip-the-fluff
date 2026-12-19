@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Launcher icon, one-colour layer for themed icons (Android 13 and later). Android tints it, so only
+    its shape counts: the cheek is a hole in the head and a gap separates the beak from the head.
+    Source: branding/mark-mono.svg.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Head with the cheek cut out -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M28,54 a21,21 0 1,0 42,0 a21,21 0 1,0 -42,0 Z M38.5,54 a12.5,11 0 1,0 25,0 a12.5,11 0 1,0 -25,0 Z" />
+
+    <!-- Eye, its upper half hidden by the lid -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M51.3,50 A2.7,2.7 0 0,0 56.7,50 Z" />
+
+    <!-- Lid line -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:pathData="M50.8,50 H57.2" />
+
+    <!-- Beak, set off from the head by the gap where its slate base is -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M69,43.2 Q81.5,47.2 84,56 Q78.5,64.5 69,66 Z" />
+</vector>

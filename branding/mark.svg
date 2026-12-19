@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
+  <title>Skip the Fluff: puffin head</title>
+  <!-- Android adaptive-icon canvas: 108 x 108, launchers show the centre 72, the mark stays inside the centre 66. -->
+  <rect width="108" height="108" fill="#C7D3DB"/>
+  <circle cx="49" cy="54" r="21" fill="#24262B"/>
+  <ellipse cx="51" cy="54" rx="12.5" ry="11" fill="#EFEDE8"/>
+  <path d="M51.3 50 A2.7 2.7 0 0 0 56.7 50 Z" fill="#1A1A1D"/>
+  <path d="M50.8 50 H57.2" stroke="#1A1A1D" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M64 41 Q82 46 84 56 Q78 65 64 67 Z" fill="#E2703A"/>
+  <path d="M64 41 Q67 41.8 68.5 42.6 V66.2 Q66.5 66.7 64 67 Z" fill="#5C6876"/>
+  <path d="M74 46 Q76.5 54.5 74 63" stroke="#F0C04A" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg>
