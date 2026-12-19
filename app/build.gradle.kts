@@ -6,6 +6,11 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// The APK carries the app's name, skip-the-fluff-debug.apk, not Gradle's module name app-debug.apk.
+base {
+    archivesName = "skip-the-fluff"
+}
+
 android {
     namespace = "io.github.thomaswening.skipthefluff"
     compileSdk = 36

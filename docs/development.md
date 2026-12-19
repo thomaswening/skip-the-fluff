@@ -55,7 +55,7 @@ flowchart LR
   dex --> pack["packaging<br/>and signing"]
   bin --> pack
   assets --> pack
-  pack --> apk["app-debug.apk"]
+  pack --> apk["skip-the-fluff-debug.apk"]
   cls -->|"testDebugUnitTest"| tests["unit tests,<br/>run on the computer"]
 ```
 
@@ -120,7 +120,7 @@ The first build downloads Gradle and every library, about 1 GB, into `GRADLE_USE
 ./gradlew assembleDebug testDebugUnitTest
 ```
 
-`assembleDebug` builds the debug APK, `app/build/outputs/apk/debug/app-debug.apk`. `testDebugUnitTest` runs the unit tests, comparable to `dotnet test`. The test report is in `app/build/reports/tests/testDebugUnitTest/index.html`. In PowerShell, write `.\gradlew.bat` instead of `./gradlew`.
+`assembleDebug` builds the debug APK, `app/build/outputs/apk/debug/skip-the-fluff-debug.apk`. The file carries the app's name, set by `archivesName` in `app/build.gradle.kts`, not Gradle's default `app-debug.apk`. `testDebugUnitTest` runs the unit tests, comparable to `dotnet test`. The test report is in `app/build/reports/tests/testDebugUnitTest/index.html`. In PowerShell, write `.\gradlew.bat` instead of `./gradlew`.
 
 The [architecture tests](glossary.md#architecture-test) are unit tests too, written with Konsist, the Kotlin counterpart of NetArchTest. Each rule of the [architecture](architecture.md#dependency-rules) gets one test class named after the rule, in the package `architecture`. `NetworkAccessTest` is the pattern: it reads the production code and fails if any file outside the package `update` imports `java.net` or an HTTP library. A rule that has no test is not enforced.
 
@@ -138,7 +138,7 @@ Every computer and every CI run signs with the same committed debug key. Android
 
 The debug build alone has `ScreenDemoActivity`, which shows the screen of [REQ-048](requirements.md#req-048) without an old [WebView](glossary.md#webview), for the screenshots of a demo report. Start it on a running emulator with `adb shell am start -n io.github.thomaswening.skipthefluff.debug/io.github.thomaswening.skipthefluff.screens.ScreenDemoActivity`. A release has none of it.
 
-To install it on the phone, download the APK from a [build workflow](#build-workflow) run (the run's page, then Artifacts, then `debug-apk`, a zip that holds the APK) or build it locally. Then copy it to the phone and open it there, as for any [sideloaded](glossary.md#sideloading) app.
+To install it on the phone, open the pull request and tap the link `skip-the-fluff-debug.apk` in its "Test build" section ([Test-build link](#test-build-link)), or build it locally. The link needs you signed in to GitHub in the phone's browser. Then copy it to the phone and open it there, as for any [sideloaded](glossary.md#sideloading) app.
 
 ### The version
 
@@ -208,11 +208,14 @@ flowchart LR
   pr --> types["job engine-types:<br/>npm ci, npm run typecheck"]
   pr --> engineTests["job engine-tests:<br/>npm ci, npm test"]
   engineTests -->|"on failure"| engineResults["artifact engine-test-results"]
-  app --> apk["artifact debug-apk"]
+  app --> apk["artifact skip-the-fluff-debug.apk"]
   app -->|"on failure"| reports["artifact test-reports"]
+  app -->|"pull requests"| link["Test build section<br/>in the description"]
 ```
 
-The job `app` sets up Microsoft OpenJDK 21 and Gradle, which caches the libraries between runs. Its build runs the [fix-file check](#fix-file-check). A second step, "Test the fix-file check", runs that check's own tests. It keeps the debug APK as the artifact `debug-apk` for 90 days. When it fails, it keeps the test reports as `test-reports`.
+The job `app` sets up Microsoft OpenJDK 21 and Gradle, which caches the libraries between runs. Its build runs the [fix-file check](#fix-file-check). A second step, "Test the fix-file check", runs that check's own tests. It keeps the debug APK for 90 days as the artifact `skip-the-fluff-debug.apk`: the APK file itself, not a zip. When it fails, it keeps the test reports as `test-reports`. On a pull request it also writes the [test-build link](#test-build-link) into the description.
+
+A new push to a pull request cancels the run still going for its older commit. Runs on `main` are never cancelled.
 
 **Rule: the debug APK builds.** Kotlin that does not compile, a missing resource or a broken build file fails the job.
 
@@ -236,6 +239,32 @@ The job `app` sets up Microsoft OpenJDK 21 and Gradle, which caches the librarie
 **When it fails:** the log of the step "Build the debug APK and run the tests" names the file and line of a compile error. A failed test is named above `> Task :app:testDebugUnitTest FAILED`. An architecture test also names the rule and the files that break it, e.g. `Assert 'only the update package imports java_net or an HTTP library' was violated`. Download `test-reports` for the full report. Fix the code, not the test. A test changes only when its rule changed, which needs the ADR or the [architecture](architecture.md#dependency-rules) changed first.
 
 **Running it locally:** see [Building and running the tests](#building-and-running-the-tests).
+
+### Test-build link
+
+`tools/pr_build_status.py` keeps a section "Test build" at the top of each pull request's description, so the APK to try is one tap away. The job `app` of the [build workflow](#build-workflow) calls it three times: when it starts, when the APK is uploaded and when a step fails. It runs only for pull requests from this repository: a fork's run may not change the description. A failure of the script fails the job and so blocks the merge.
+
+```mermaid
+flowchart LR
+  start["job app starts"] --> building["⏳ Building abc1234 …"]
+  building --> build{"build and tests"}
+  build -- "pass" --> ready["✅ skip-the-fluff-debug.apk<br/>from abc1234, built 19 December 2026, 10:42 UTC"]
+  build -- "fail" --> failed["❌ The build of abc1234 failed"]
+```
+
+**Rule: the description has exactly one test-build section, for the newest commit.** The script replaces the text between `<!-- test-build:start -->` and `<!-- test-build:end -->` and leaves the rest of the description alone. A newer push cancels the older run, so an older run cannot overwrite a newer status.
+
+| Description before | Status | Description after |
+|---|---|---|
+| no test-build section | building | the section added at the top, the text below unchanged |
+| a section saying "Building" | ready | the section with the APK link, the text around it unchanged |
+| a section with an APK link | failed | the section saying "failed" with a link to the run |
+| empty | building | only the section |
+| `finished` given as the status | | refused: the status must be `building`, `ready` or `failed` |
+
+**When it fails:** the step "Mark the test build as …" or "Link the test build" shows `gh`'s error. `HTTP 403` means the workflow lacks `pull-requests: write`. `HTTP 404` means the pull request number is wrong. If the section looks wrong, delete it from the description by hand: the next run writes a new one. A failure of the step "Test the test-build status script" names the broken test.
+
+**Running it locally:** the tests run with `python -m unittest discover -s tools -p "test_*.py"`. The script itself needs a pull request and a token. Run it only against a test pull request, e.g. `GITHUB_REPOSITORY=thomaswening/skip-the-fluff python tools/pr_build_status.py building --pr 99 --commit abc1234 --run-url https://example.com`.
 
 ### Fix-file check
 
@@ -457,7 +486,7 @@ After the second refusal Android will not show its dialog again, so the bar appe
 ```bash
 export MSYS_NO_PATHCONV=1
 PKG=io.github.thomaswening.skipthefluff.debug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb install -r app/build/outputs/apk/debug/skip-the-fluff-debug.apk
 adb shell am start -n $PKG/io.github.thomaswening.skipthefluff.shell.MainActivity
 adb forward tcp:9222 localabstract:webview_devtools_remote_$(adb shell pidof $PKG | tr -d '\r')
 node tools/ask_microphone.mjs
