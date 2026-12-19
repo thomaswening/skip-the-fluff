@@ -1,10 +1,11 @@
 # Branding
 
-The app's logo: a puffin's head with half-closed eyes. A puffin is a sleek seabird that dives straight for the fish. It is no owl and uses none of Duolingo's colours, as [REQ-027](../docs/requirements.md#req-027) requires. Thomas chose it on 19 December 2026.
+The app's logo: an unimpressed ostrich, head and bare neck side on, with a heavy-lidded stare. The ostrich is known for its fluffy feathers, and this one has none: the app without the fluff. It is no owl and uses none of Duolingo's colours, as [REQ-027](../docs/requirements.md#req-027) requires. Thomas chose it on 19 December 2026, after the first choice, a puffin, turned out too close to another app's icon (see `clearance.md`).
 
 | File | What it is |
 | --- | --- |
-| `mark.svg` | The logo in colour, on Android's 108 × 108 adaptive-icon canvas |
+| `mark.svg` | The logo in colour, on Android's 108 × 108 adaptive-icon canvas, without its background (chalk, `#ECE7DD`) |
+| `mark-simple.svg` | A simplified drawing for 32 px and below: thicker neck, bigger head, no eye white. Not used by the app yet |
 | `mark-mono.svg` | The one-colour version, for Android's themed icons |
 | `clearance.md` | The trademark searches for the logo, with their results |
 

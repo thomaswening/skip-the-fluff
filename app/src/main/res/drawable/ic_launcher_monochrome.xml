@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     Launcher icon, one-colour layer for themed icons (Android 13 and later). Android tints it, so only
-    its shape counts: the cheek is a hole in the head and a gap separates the beak from the head.
+    its shape counts: the open half of the eye is a hole in the head, with the pupil in it.
     Source: branding/mark-mono.svg.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
@@ -10,26 +10,33 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Head with the cheek cut out -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:fillType="evenOdd"
-        android:pathData="M28,54 a21,21 0 1,0 42,0 a21,21 0 1,0 -42,0 Z M38.5,54 a12.5,11 0 1,0 25,0 a12.5,11 0 1,0 -25,0 Z" />
+    <group
+        android:pivotX="54"
+        android:pivotY="50"
+        android:scaleX="1.2"
+        android:scaleY="1.2">
 
-    <!-- Eye, its upper half hidden by the lid -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M51.3,50 A2.7,2.7 0 0,0 56.7,50 Z" />
+        <!-- Neck -->
+        <path
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="10"
+            android:strokeLineCap="round"
+            android:pathData="M67,104 C67,76 58,64 60,46" />
 
-    <!-- Lid line -->
-    <path
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="1.5"
-        android:strokeLineCap="round"
-        android:pathData="M50.8,50 H57.2" />
+        <!-- Beak -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M50,39 Q38,39 32,43.5 Q38,47.5 51,46 Z" />
 
-    <!-- Beak, set off from the head by the gap where its slate base is -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M69,43.2 Q81.5,47.2 84,56 Q78.5,64.5 69,66 Z" />
+        <!-- Head with the open half of the eye cut out -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M47.5,40 a11.5,9.5 0 1,0 23,0 a11.5,9.5 0 1,0 -23,0 Z M52.6,39.3 H61.4 A4.4,4.4 0 0,1 52.6,39.3 Z" />
+
+        <!-- Pupil -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M55.2,40.6 a1.8,1.8 0 1,0 3.6,0 a1.8,1.8 0 1,0 -3.6,0 Z" />
+    </group>
 </vector>

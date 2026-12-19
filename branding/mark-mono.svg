@@ -1,8 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
-  <title>Skip the Fluff: puffin head, one colour</title>
-  <!-- One-colour version for Android's themed icons: holes instead of a second colour. -->
-  <path fill-rule="evenodd" d="M28 54 a21 21 0 1 0 42 0 a21 21 0 1 0 -42 0 Z M38.5 54 a12.5 11 0 1 0 25 0 a12.5 11 0 1 0 -25 0 Z"/>
-  <path d="M51.3 50 A2.7 2.7 0 0 0 56.7 50 Z"/>
-  <path d="M50.8 50 H57.2" stroke="#000" stroke-width="1.5" stroke-linecap="round"/>
-  <path d="M69 43.2 Q81.5 47.2 84 56 Q78.5 64.5 69 66 Z"/>
+  <title>Skip the Fluff: unimpressed ostrich, one colour</title>
+  <!-- The open half of the eye is a hole in the head; the pupil sits in it. -->
+  <g transform="translate(54 50) scale(1.2) translate(-54 -50)" fill="#000">
+    <path d="M67 104 C67 76 58 64 60 46" stroke="#000" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path d="M50 39 Q38 39 32 43.5 Q38 47.5 51 46 Z"/>
+    <path fill-rule="evenodd" d="M47.5 40 a11.5 9.5 0 1 0 23 0 a11.5 9.5 0 1 0 -23 0 Z M52.6 39.3 H61.4 A4.4 4.4 0 0 1 52.6 39.3 Z"/>
+    <circle cx="57" cy="40.6" r="1.8"/>
+  </g>
 </svg>
