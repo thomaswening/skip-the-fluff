@@ -1,5 +1,5 @@
 # Skip the Fluff: Implementation Roadmap
-Draft | 8 November 2026 | Based on requirements v0.5
+Draft | 19 December 2026 | Based on requirements v0.10
 
 This document says in which order Skip the Fluff is built. **What** it must do is in [requirements.md](requirements.md), **how** it is built in the [architecture overview](architecture.md), and **why** in the [architecture decision records](adr/README.md) ([ADRs](glossary.md#adr)).
 
@@ -23,6 +23,35 @@ flowchart LR
 ```
 
 Phases 3 and 4 depend only on phase 2, so their work can interleave.
+
+## Where the project stands
+
+Updated after each completed slice. As of 19 December 2026:
+
+| Phase | State | Finished |
+|---|---|---|
+| [0: Foundations](#phase-0-foundations) | done | 9 November 2026 |
+| [1: The shell](#phase-1-the-shell) | done | 11 November 2026 |
+| [2: Fix engine and first fix](#phase-2-fix-engine-and-first-fix) | done; [REQ-005](requirements.md#req-005) accepted 5 of 5 | 19 December 2026 |
+| [3: The remaining fixes](#phase-3-the-remaining-fixes) | in progress: requirements [REQ-050](requirements.md#req-050) to [REQ-053](requirements.md#req-053) written; no fix built yet | |
+| [4: Menu, settings and reports](#phase-4-menu-settings-and-reports) | not started | |
+| [5: First release](#phase-5-first-release) | not started | |
+
+Next: the fix for the streak screen ([REQ-007](requirements.md#req-007)), then the daily-quest update, the Legendary challenge offer and the chest reward after a lesson. The chest on the [learning path](glossary.md#learning-path) comes last.
+
+```mermaid
+flowchart LR
+  p0["Phase 0<br/>done"] --> p1["Phase 1<br/>done"]
+  p1 --> p2["Phase 2<br/>done"]
+  p2 --> p3["Phase 3<br/>in progress"]
+  p2 --> p4["Phase 4<br/>not started"]
+  p3 --> p5["Phase 5<br/>not started"]
+  p4 --> p5
+  classDef done fill:#2e7d32,color:#fff
+  classDef doing fill:#f9a825,color:#000
+  class p0,p1,p2 done
+  class p3 doing
+```
 
 ## Milestone 1 — First release
 
