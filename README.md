@@ -1,4 +1,4 @@
-# Skip the Fluff
+<h1><img alt="Skip the Fluff: the lessons, without the noise." src="branding/banner.svg" width="100%"></h1>
 
 An unofficial, distraction-free wrapper for duolingo.com on Android.
 
