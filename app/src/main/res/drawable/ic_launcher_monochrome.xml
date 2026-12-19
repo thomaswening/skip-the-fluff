@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Launcher icon, one-colour layer for themed icons (Android 13 and later). Android tints it, so only
+    its shape counts: the open half of the eye is a hole in the head, with the pupil in it.
+    Source: branding/mark-mono.svg.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <group
+        android:pivotX="54"
+        android:pivotY="50"
+        android:scaleX="1.2"
+        android:scaleY="1.2">
+
+        <!-- Neck -->
+        <path
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="10"
+            android:strokeLineCap="round"
+            android:pathData="M67,104 C67,76 58,64 60,46" />
+
+        <!-- Beak -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M50,39 Q38,39 32,43.5 Q38,47.5 51,46 Z" />
+
+        <!-- Head with the open half of the eye cut out -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M47.5,40 a11.5,9.5 0 1,0 23,0 a11.5,9.5 0 1,0 -23,0 Z M52.6,39.3 H61.4 A4.4,4.4 0 0,1 52.6,39.3 Z" />
+
+        <!-- Pupil -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M55.2,40.6 a1.8,1.8 0 1,0 3.6,0 a1.8,1.8 0 1,0 -3.6,0 Z" />
+    </group>
+</vector>
