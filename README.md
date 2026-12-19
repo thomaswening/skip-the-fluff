@@ -1,4 +1,9 @@
-# Skip the Fluff
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="branding/banner-dark.svg">
+    <img alt="Skip the Fluff: the lessons, without the noise." src="branding/banner-light.svg" width="100%">
+  </picture>
+</h1>
 
 An unofficial, distraction-free wrapper for duolingo.com on Android.
 
