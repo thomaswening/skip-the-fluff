@@ -81,6 +81,8 @@ Fixed labels after an entry relate it to others: **Kind of** names the broader t
 
 <a id="kotlin"></a>**Kotlin** *(domain)*: Google's first-choice programming language for Android apps, as C# is for .NET. Example: the code of the [spikes](#spike) and of the app ([ADR-0006](adr/0006-structure-and-build.md)).
 
+<a id="learning-path"></a>**learning path** *(domain)*: the website's home screen, a winding column of round nodes, one per lesson, that unlock one after another. Some nodes are chests or practice sessions instead of lessons. Example: the chest node that must be opened before the next lesson starts ([REQ-053](requirements.md#req-053)).
+
 <a id="marker"></a>**marker** *(project)*: one thing a [fix](#fix) requires to be on the page before it acts: an element selector, optionally with text the element must contain. A fix acts only when all its markers match. Example: `[data-test='app-promo']` with the text "Get the app" (made up) ([ADR-0002](adr/0002-fix-engine.md)).
 
 <a id="non-exercise-screen"></a>**non-exercise screen** *(project)*: any screen in or around a lesson that is not an [exercise](#exercise): intros, vocabulary previews, celebrations, animations, prompts and promotions. Example: the unit-completion animation ([REQ-009](requirements.md#req-009)).
