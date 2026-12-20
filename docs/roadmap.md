@@ -33,11 +33,11 @@ Updated after each completed slice. As of 20 December 2026:
 | [0: Foundations](#phase-0-foundations) | done | 9 November 2026 |
 | [1: The shell](#phase-1-the-shell) | done | 11 November 2026 |
 | [2: Fix engine and first fix](#phase-2-fix-engine-and-first-fix) | done; [REQ-005](requirements.md#req-005) accepted 5 of 5 | 19 December 2026 |
-| [3: The remaining fixes](#phase-3-the-remaining-fixes) | in progress: requirements [REQ-050](requirements.md#req-050) to [REQ-053](requirements.md#req-053) written, [REQ-010](requirements.md#req-010) extended to the listening outro; the engine's `press` action built for [REQ-005](requirements.md#req-005), whose hidden prompt kept the page from scrolling | |
+| [3: The remaining fixes](#phase-3-the-remaining-fixes) | in progress: requirements [REQ-050](requirements.md#req-050) to [REQ-053](requirements.md#req-053) written, [REQ-010](requirements.md#req-010) extended to the listening outro; the engine's `press` action built for [REQ-005](requirements.md#req-005), whose hidden prompt kept the page from scrolling (accepted 5 of 5) | |
 | [4: Menu, settings and reports](#phase-4-menu-settings-and-reports) | not started | |
 | [5: First release](#phase-5-first-release) | not started | |
 
-Next: accepting the second fix of [REQ-005](requirements.md#req-005) on 5 occasions, then the fix for the streak screen ([REQ-007](requirements.md#req-007)), then the listening-lesson intro and outro, the daily-quest update, the Legendary challenge offer and the chest reward after a lesson. The chest on the [learning path](glossary.md#learning-path) comes last.
+Next: the fix for the streak screen ([REQ-007](requirements.md#req-007)), then the listening-lesson intro and outro, the daily-quest update, the Legendary challenge offer and the chest reward after a lesson. The chest on the [learning path](glossary.md#learning-path) comes last.
 
 ```mermaid
 flowchart LR
