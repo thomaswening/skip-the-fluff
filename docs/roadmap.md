@@ -1,5 +1,5 @@
 # Skip the Fluff: Implementation Roadmap
-Draft | 8 November 2026 | Based on requirements v0.5
+Draft | 19 December 2026 | Based on requirements v0.10
 
 This document says in which order Skip the Fluff is built. **What** it must do is in [requirements.md](requirements.md), **how** it is built in the [architecture overview](architecture.md), and **why** in the [architecture decision records](adr/README.md) ([ADRs](glossary.md#adr)).
 
@@ -23,6 +23,35 @@ flowchart LR
 ```
 
 Phases 3 and 4 depend only on phase 2, so their work can interleave.
+
+## Where the project stands
+
+Updated after each completed slice. As of 19 December 2026:
+
+| Phase | State | Finished |
+|---|---|---|
+| [0: Foundations](#phase-0-foundations) | done | 9 November 2026 |
+| [1: The shell](#phase-1-the-shell) | done | 11 November 2026 |
+| [2: Fix engine and first fix](#phase-2-fix-engine-and-first-fix) | done; [REQ-005](requirements.md#req-005) accepted 5 of 5 | 19 December 2026 |
+| [3: The remaining fixes](#phase-3-the-remaining-fixes) | in progress: requirements [REQ-050](requirements.md#req-050) to [REQ-053](requirements.md#req-053) written; no fix built yet | |
+| [4: Menu, settings and reports](#phase-4-menu-settings-and-reports) | not started | |
+| [5: First release](#phase-5-first-release) | not started | |
+
+Next: the fix for the streak screen ([REQ-007](requirements.md#req-007)), then the daily-quest update, the Legendary challenge offer and the chest reward after a lesson. The chest on the [learning path](glossary.md#learning-path) comes last.
+
+```mermaid
+flowchart LR
+  p0["Phase 0<br/>done"] --> p1["Phase 1<br/>done"]
+  p1 --> p2["Phase 2<br/>done"]
+  p2 --> p3["Phase 3<br/>in progress"]
+  p2 --> p4["Phase 4<br/>not started"]
+  p3 --> p5["Phase 5<br/>not started"]
+  p4 --> p5
+  classDef done fill:#2e7d32,color:#fff
+  classDef doing fill:#f9a825,color:#000
+  class p0,p1,p2 done
+  class p3 doing
+```
 
 ## Milestone 1 — First release
 
@@ -58,9 +87,11 @@ This is the riskiest phase. IF the guard cannot identify exercises with confiden
 
 One pull request per fix: leaderboard and league popups, streak and reminder nags, Super and Max upsells (leaving the out-of-hearts screen alone), the unit-completion animation within 1 second, and the listening-lesson intro with its ["important words" preview](glossary.md#important-words-preview). Each fix is accepted on 5 occasions on the reference device ([REQ-034](requirements.md#req-034)). Screens Thomas reports with a screenshot in the meantime become requirements and fixes in the same way, the puzzle animation first. Each says whether it is a [disputed fix](glossary.md#disputed-fix).
 
+On 19 December 2026 Thomas reported that most of the screens above do not appear on the website: the leaderboard and league popups, the Super and Max upsells, the unit-completion animation and the listening-lesson intro are marked as not seen. Their fixes wait until he sees them. He reported four new screens instead ([REQ-050](requirements.md#req-050) to [REQ-053](requirements.md#req-053)) and the streak screen of [REQ-007](requirements.md#req-007). Their fixes come easiest first, the streak screen first. The chest on the [learning path](glossary.md#learning-path) comes last, since it brings the `press` action.
+
 A fix is built only after Thomas has seen its screen in the debug app and taken a screenshot, as [OPEN-A](requirements.md#open-a) already asks for new screens. Its [markers](glossary.md#marker) and its [test page](glossary.md#test-page) come from that screen in DevTools on the reference device ([ADR-0007](adr/0007-testing-fixes.md), point 2). Thomas decided this on 12 November 2026: by then he had seen only the "use the app" prompt in the debug app, none of the screens above.
 
-- Requirements: [REQ-006](requirements.md#req-006), [REQ-007](requirements.md#req-007), [REQ-008](requirements.md#req-008), [REQ-009](requirements.md#req-009), [REQ-010](requirements.md#req-010), [REQ-011](requirements.md#req-011)
+- Requirements: [REQ-006](requirements.md#req-006), [REQ-007](requirements.md#req-007), [REQ-008](requirements.md#req-008), [REQ-009](requirements.md#req-009), [REQ-010](requirements.md#req-010), [REQ-011](requirements.md#req-011), [REQ-050](requirements.md#req-050), [REQ-051](requirements.md#req-051), [REQ-052](requirements.md#req-052), [REQ-053](requirements.md#req-053)
 - Resolves: nothing
 - Needs: [OPEN-A](requirements.md#open-a), one screen at a time; collected continuously
 
