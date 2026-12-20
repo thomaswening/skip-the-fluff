@@ -119,12 +119,21 @@ class FixFileCheckTest {
     }
 
     @Test
-    fun `an action the engine has not built is reported`() {
+    fun `a press fix is accepted`() {
         // Act
         val problems = checkFix(VALID_FIX.replace("\"hide\"", "\"press\""))
 
         // Assert
-        assertEquals(listOf("$FIX_FILE: action must be one of: hide"), problems)
+        assertEquals(emptyList<String>(), problems)
+    }
+
+    @Test
+    fun `an action the engine has not built is reported`() {
+        // Act
+        val problems = checkFix(VALID_FIX.replace("\"hide\"", "\"swipe\""))
+
+        // Assert
+        assertEquals(listOf("$FIX_FILE: action must be one of: hide, press"), problems)
     }
 
     @Test

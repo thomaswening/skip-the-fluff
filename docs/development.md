@@ -282,7 +282,8 @@ What it cannot check: whether a selector is valid CSS, and whether a fix matches
 | `"requirement": "REQ-099"` | reported | the requirement is not defined in `docs/requirements.md` |
 | `req-006-app-prompt.json` with `"requirement": "REQ-005"` | reported | the file name must start with the requirement's number |
 | `app-prompt.json` | reported | the file name must look like `req-005-app-prompt.json` |
-| `"action": "press"` | reported | the engine has built `hide` only |
+| `"action": "press"` | accepted | the engine has built `hide` and `press` |
+| `"action": "swipe"` | reported | `action must be one of: hide, press` |
 | `"markers": []`, or a [marker](glossary.md#marker) with an empty `selector` or `text` | reported | a fix needs at least one marker, each with a selector |
 | `"disputed": "false"` | reported | must be `true` or `false`, not text |
 | `"possiblyBrokenAfterLessons": 0` | reported | must be a whole number of at least 1 |
@@ -298,7 +299,7 @@ What it cannot check: whether a selector is valid CSS, and whether a fix matches
 | `lesson-markers.json` with at least one marker | accepted | it is no fix, so it needs no [test page](glossary.md#test-page) and no requirement |
 | `lesson-markers.json` holding `[]` | reported | no lesson would ever be seen ([REQ-013](requirements.md#req-013)) |
 
-**When it fails:** the build stops at `> Task :app:checkFixFiles FAILED` with one line per problem, each naming the file, e.g. `req-005-app-prompt.json: action must be one of: hide`. Correct the fix file. A rule changes only when [ADR-0002](adr/0002-fix-engine.md) changes first. When `./gradlew -p buildSrc test` fails, the check's own code is broken: its log names the failed test.
+**When it fails:** the build stops at `> Task :app:checkFixFiles FAILED` with one line per problem, each naming the file, e.g. `req-005-app-prompt.json: action must be one of: hide, press`. Correct the fix file. A rule changes only when [ADR-0002](adr/0002-fix-engine.md) changes first. When `./gradlew -p buildSrc test` fails, the check's own code is broken: its log names the failed test.
 
 **Running it locally:** every `./gradlew assembleDebug` runs it. Its tests:
 
@@ -360,6 +361,15 @@ Each test loads a [test page](glossary.md#test-page) from `engine/test/pages/`. 
 | a marker with an invalid selector | nothing of it is hidden; "fix failed" is sent once, with `SyntaxError` and no page content | the fix is switched off for the page |
 | a failing fix beside a working one | the working one still acts | each fix runs in its own error handler |
 
+**Rule: a `press` fix clicks its one control once, and only when it is sure which control that is** ([REQ-012](requirements.md#req-012), [ADR-0007](adr/0007-testing-fixes.md), point 1). A click recorder, installed before the engine, counts the clicks each element receives.
+
+| Page | Result | Why |
+|---|---|---|
+| the fix's markers match one control | the control is clicked once, however often the page changes afterwards; "fix took effect" is sent once | the website keeps a closed sheet on the page, so a second click must not follow |
+| the first marker matches two controls | nothing is clicked, nothing sent | the control is not identified with confidence |
+| a visible exercise | nothing is clicked | the guard |
+| the control hidden by a `hide` fix | it is still clicked once | a hidden screen's close control must still reach the website |
+
 **Rule: the engine tells the app when a lesson starts and ends** ([REQ-013](requirements.md#req-013), [REQ-037](requirements.md#req-037)). A lesson is shown while any marker of `fixes/lesson-markers.json` matches a visible element. The tests are in `engine/test/lesson-state.spec.js`.
 
 | Page | Messages | Why |
@@ -378,10 +388,11 @@ Each test loads a [test page](glossary.md#test-page) from `engine/test/pages/`. 
 | Case | Expected | Why |
 |---|---|---|
 | no page `engine/test/pages/<fix>.html` | reported | a fix without a test page cannot merge |
-| the fix switched on | every element its first [marker](glossary.md#marker) matches is hidden; "fix took effect" is sent | the fix acts |
-| the same page with the exercise of `engine/test/pages/exercise-markers.html` added | nothing hidden, nothing sent | [REQ-012](requirements.md#req-012) |
-| the page without what one marker matches, for each marker in turn | nothing hidden, nothing sent | all markers must match ([REQ-025](requirements.md#req-025)) |
-| the fix switched off | nothing hidden, nothing sent | [REQ-018](requirements.md#req-018) |
+| a `hide` fix switched on | every element its first [marker](glossary.md#marker) matches is hidden; "fix took effect" is sent | the fix acts |
+| a `press` fix switched on | the one element its first marker matches is clicked once, nothing else is; "fix took effect" is sent | the fix acts |
+| the same page with the exercise of `engine/test/pages/exercise-markers.html` added | nothing hidden, nothing clicked, nothing sent | [REQ-012](requirements.md#req-012) |
+| the page without what one marker matches, for each marker in turn | nothing hidden, nothing clicked, nothing sent | all markers must match ([REQ-025](requirements.md#req-025)) |
+| the fix switched off | nothing hidden, nothing clicked, nothing sent | [REQ-018](requirements.md#req-018) |
 | `exercise-markers.html` | every exercise marker matches in it | keeps the exercise page and the markers in step |
 
 A fix with a special situation adds hand-written tests in a file of its own, e.g. `engine/test/req-005-app-prompt.spec.js`. `press` and its test come with the first fix that needs one ([roadmap](roadmap.md#phase-2-fix-engine-and-first-fix)).

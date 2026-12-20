@@ -14,13 +14,11 @@
 
 /**
  * One fix file in fixes/ ([ADR-0002](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/adr/0002-fix-engine.md), point 3).
- * Only `hide` is built so far: `press` comes with the first fix that needs it
- * ([roadmap](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/roadmap.md#phase-2-fix-engine-and-first-fix)).
  * @typedef {object} Fix
  * @property {string} requirement the ID of the requirement the fix implements
  * @property {boolean} disputed
  * @property {Marker[]} markers all of them must match before the fix acts
- * @property {"hide"} action
+ * @property {"hide" | "press"} action
  * @property {number} possiblyBrokenAfterLessons
  */
 
@@ -69,12 +67,14 @@ function startFixEngine(configuration) {
   const appChannel = findAppChannel();
   const activeFixes = [...configuration.fixes];
   const lessonState = { isShown: false };
+  /** @type {WeakSet<Element>} */
+  const pressedControls = new WeakSet();
 
   addHidingStyleSheet();
   // Tagging an element is a change too. It starts one more round, which finds nothing new to tag.
   const observer = new MutationObserver(() => {
     reportLessonChange(configuration.lessonMarkers, lessonState, appChannel);
-    applyFixes(configuration.exerciseMarkers, activeFixes, appChannel);
+    applyFixes(configuration.exerciseMarkers, activeFixes, pressedControls, appChannel);
   });
   observer.observe(document, { childList: true, subtree: true, attributes: true, characterData: true });
 }
@@ -106,14 +106,15 @@ function reportLessonChange(lessonMarkers, lessonState, appChannel) {
  * Runs every active fix once, unless an exercise is visible. A fix that throws is removed from `activeFixes`.
  * @param {Marker[]} exerciseMarkers
  * @param {NamedFix[]} activeFixes changed: a failed fix is removed
+ * @param {WeakSet<Element>} pressedControls changed: every control a press fix clicked
  * @param {AppChannel | undefined} appChannel
  */
-function applyFixes(exerciseMarkers, activeFixes, appChannel) {
+function applyFixes(exerciseMarkers, activeFixes, pressedControls, appChannel) {
   if (isExerciseVisibleOrUnknown(exerciseMarkers)) {
     return;
   }
   for (const fix of [...activeFixes]) {
-    applyFixSafely(fix, activeFixes, appChannel);
+    applyFixSafely(fix, activeFixes, pressedControls, appChannel);
   }
 }
 
@@ -137,12 +138,13 @@ function isExerciseVisibleOrUnknown(exerciseMarkers) {
  * ([REQ-025](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-025)).
  * @param {NamedFix} fix
  * @param {NamedFix[]} activeFixes changed: the fix is removed when it fails
+ * @param {WeakSet<Element>} pressedControls changed: the control a press fix clicked
  * @param {AppChannel | undefined} appChannel
  */
-function applyFixSafely(fix, activeFixes, appChannel) {
+function applyFixSafely(fix, activeFixes, pressedControls, appChannel) {
   try {
-    const newlyHiddenCount = applyHideFix(fix);
-    if (newlyHiddenCount > 0) {
+    const changedCount = fix.action === "press" ? applyPressFix(fix, pressedControls) : applyHideFix(fix);
+    if (changedCount > 0) {
       sendToApp(appChannel, { type: MessageType.FIX_TOOK_EFFECT, fix: fix.name });
     }
   } catch (error) {
@@ -166,6 +168,34 @@ function applyHideFix(fix) {
     element.setAttribute(HIDDEN_ATTRIBUTE, fix.name);
   }
   return elementsToHide.length;
+}
+
+/**
+ * Clicks the one control the fix's first marker matches when all its markers match, once for each control element.
+ * IF the first marker matches more than one element, THEN nothing is clicked: the control is not identified with
+ * confidence ([REQ-012](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-012)).
+ * The control may be hidden by another fix: a click still reaches the website's own handler.
+ * @param {NamedFix} fix
+ * @param {WeakSet<Element>} pressedControls changed: the clicked control is added
+ * @returns {number} 1 when a control was clicked, otherwise 0
+ */
+function applyPressFix(fix, pressedControls) {
+  const matchesPerMarker = fix.markers.map(matchingElements);
+  if (matchesPerMarker.some((matches) => matches.length === 0)) {
+    return 0;
+  }
+  const controls = matchesPerMarker[0];
+  if (controls.length !== 1 || pressedControls.has(controls[0])) {
+    return 0;
+  }
+  const control = controls[0];
+  pressedControls.add(control);
+  if (control instanceof HTMLElement) {
+    control.click();
+  } else {
+    control.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+  }
+  return 1;
 }
 
 /**

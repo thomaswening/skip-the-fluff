@@ -14,8 +14,8 @@ const val LESSON_MARKERS_FILE = "lesson-markers.json"
 
 private val MARKER_FILES = setOf(EXERCISE_MARKERS_FILE, LESSON_MARKERS_FILE)
 
-/** The actions the engine has built. `press` comes with the first fix that needs it. */
-private val BUILT_ACTIONS = setOf("hide")
+/** The actions the engine has built ([ADR-0002](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/adr/0002-fix-engine.md), point 4). */
+private val BUILT_ACTIONS = setOf("hide", "press")
 
 /** A fix's file name: `req-`, the requirement's number, then lower-case words joined by hyphens. */
 private val FIX_FILE_NAME = Regex("req-(\\d{3})(-[a-z0-9]+)+\\.json")
