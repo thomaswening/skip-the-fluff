@@ -26,18 +26,18 @@ Phases 3 and 4 depend only on phase 2, so their work can interleave.
 
 ## Where the project stands
 
-Updated after each completed slice. As of 19 December 2026:
+Updated after each completed slice. As of 20 December 2026:
 
 | Phase | State | Finished |
 |---|---|---|
 | [0: Foundations](#phase-0-foundations) | done | 9 November 2026 |
 | [1: The shell](#phase-1-the-shell) | done | 11 November 2026 |
 | [2: Fix engine and first fix](#phase-2-fix-engine-and-first-fix) | done; [REQ-005](requirements.md#req-005) accepted 5 of 5 | 19 December 2026 |
-| [3: The remaining fixes](#phase-3-the-remaining-fixes) | in progress: requirements [REQ-050](requirements.md#req-050) to [REQ-053](requirements.md#req-053) written; no fix built yet | |
+| [3: The remaining fixes](#phase-3-the-remaining-fixes) | in progress: requirements [REQ-050](requirements.md#req-050) to [REQ-053](requirements.md#req-053) written, [REQ-010](requirements.md#req-010) extended to the listening outro; no fix built yet | |
 | [4: Menu, settings and reports](#phase-4-menu-settings-and-reports) | not started | |
 | [5: First release](#phase-5-first-release) | not started | |
 
-Next: the fix for the streak screen ([REQ-007](requirements.md#req-007)), then the daily-quest update, the Legendary challenge offer and the chest reward after a lesson. The chest on the [learning path](glossary.md#learning-path) comes last.
+Next: the fix for the streak screen ([REQ-007](requirements.md#req-007)), then the listening-lesson intro and outro, the daily-quest update, the Legendary challenge offer and the chest reward after a lesson. The chest on the [learning path](glossary.md#learning-path) comes last.
 
 ```mermaid
 flowchart LR
@@ -87,7 +87,7 @@ This is the riskiest phase. IF the guard cannot identify exercises with confiden
 
 One pull request per fix: leaderboard and league popups, streak and reminder nags, Super and Max upsells (leaving the out-of-hearts screen alone), the unit-completion animation within 1 second, and the listening-lesson intro with its ["important words" preview](glossary.md#important-words-preview). Each fix is accepted on 5 occasions on the reference device ([REQ-034](requirements.md#req-034)). Screens Thomas reports with a screenshot in the meantime become requirements and fixes in the same way, the puzzle animation first. Each says whether it is a [disputed fix](glossary.md#disputed-fix).
 
-On 19 December 2026 Thomas reported that most of the screens above do not appear on the website: the leaderboard and league popups, the Super and Max upsells, the unit-completion animation and the listening-lesson intro are marked as not seen. Their fixes wait until he sees them. He reported four new screens instead ([REQ-050](requirements.md#req-050) to [REQ-053](requirements.md#req-053)) and the streak screen of [REQ-007](requirements.md#req-007). Their fixes come easiest first, the streak screen first. The chest on the [learning path](glossary.md#learning-path) comes last, since it brings the `press` action.
+On 19 December 2026 Thomas reported that most of the screens above do not appear on the website: the leaderboard and league popups, the Super and Max upsells, the unit-completion animation and the listening-lesson intro are marked as not seen. Their fixes wait until he sees them. He reported four new screens instead ([REQ-050](requirements.md#req-050) to [REQ-053](requirements.md#req-053)) and the streak screen of [REQ-007](requirements.md#req-007). Their fixes come easiest first, the streak screen first. On 20 December 2026 he saw the intro and the outro of a listening lesson. [REQ-010](requirements.md#req-010) now covers both and is no longer marked as not seen. The chest on the [learning path](glossary.md#learning-path) comes last, since it brings the `press` action.
 
 A fix is built only after Thomas has seen its screen in the debug app and taken a screenshot, as [OPEN-A](requirements.md#open-a) already asks for new screens. Its [markers](glossary.md#marker) and its [test page](glossary.md#test-page) come from that screen in DevTools on the reference device ([ADR-0007](adr/0007-testing-fixes.md), point 2). Thomas decided this on 12 November 2026: by then he had seen only the "use the app" prompt in the debug app, none of the screens above.
 
