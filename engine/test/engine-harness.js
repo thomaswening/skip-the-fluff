@@ -24,6 +24,9 @@ const MADE_UP_LESSON_MARKERS = [{ selector: "[data-test='made-up-lesson-close']"
 /** The attribute the engine tags hidden elements with; the same as HIDDEN_ATTRIBUTE in fix-engine.js. */
 const HIDDEN_ATTRIBUTE = "data-skip-the-fluff-hidden";
 
+/** The attribute in which the click recorder counts the clicks an element received. */
+const CLICK_COUNT_ATTRIBUTE = "data-test-click-count";
+
 /**
  * A switched-on fix that hides elements, with the fields the engine does not use filled in.
  * @param {string} name
@@ -31,6 +34,31 @@ const HIDDEN_ATTRIBUTE = "data-skip-the-fluff-hidden";
  */
 function hideFix(name, markers) {
   return { name, requirement: "REQ-005", disputed: false, markers, action: "hide", possiblyBrokenAfterLessons: 5 };
+}
+
+/**
+ * A switched-on fix that presses a control, with the fields the engine does not use filled in.
+ * @param {string} name
+ * @param {{ selector: string, text?: string }[]} markers
+ */
+function pressFix(name, markers) {
+  return { name, requirement: "REQ-005", disputed: false, markers, action: "press", possiblyBrokenAfterLessons: 5 };
+}
+
+/**
+ * Counts every click on an element in the element's own attribute. Runs in the page before the engine, so it uses
+ * only names passed in.
+ * @param {string} countAttribute
+ */
+function installClickRecorder(countAttribute) {
+  document.addEventListener(
+    "click",
+    (event) => {
+      const target = /** @type {Element} */ (event.target);
+      target.setAttribute(countAttribute, String(Number(target.getAttribute(countAttribute) ?? "0") + 1));
+    },
+    true,
+  );
 }
 
 /**
@@ -72,6 +100,7 @@ async function openWithEngine(page, pageName, fixes, options = {}) {
     await page.addInitScript(installMarkerRemover, options.removedMarker);
   }
   await page.addInitScript(installRecordingChannel, [APP_CHANNEL_NAME, RECORDED_MESSAGES]);
+  await page.addInitScript(installClickRecorder, CLICK_COUNT_ATTRIBUTE);
   await page.addInitScript(engineScript(configuration));
   await page.goto(pathToFileURL(path.resolve(PAGES_DIRECTORY, pageName)).href);
 }
@@ -155,10 +184,34 @@ function hiddenByEngineCount(page) {
   return page.locator(`[${HIDDEN_ATTRIBUTE}]`).count();
 }
 
+/**
+ * How many clicks each element the selector matches received, in page order.
+ * @param {import("@playwright/test").Page} page
+ * @param {string} selector
+ */
+function clickCounts(page, selector) {
+  return page.evaluate(
+    ([matchSelector, countAttribute]) =>
+      [...document.querySelectorAll(matchSelector)].map((element) => Number(element.getAttribute(countAttribute) ?? "0")),
+    [selector, CLICK_COUNT_ATTRIBUTE],
+  );
+}
+
+/**
+ * How many elements of the page received at least one click.
+ * @param {import("@playwright/test").Page} page
+ */
+function clickedElementCount(page) {
+  return page.locator(`[${CLICK_COUNT_ATTRIBUTE}]`).count();
+}
+
 module.exports = {
   PAGES_DIRECTORY,
   HIDDEN_ATTRIBUTE,
   hideFix,
+  pressFix,
+  clickCounts,
+  clickedElementCount,
   openWithEngine,
   sentMessages,
   settle,

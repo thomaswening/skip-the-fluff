@@ -7,7 +7,15 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const { test, expect } = require("@playwright/test");
-const { PAGES_DIRECTORY, HIDDEN_ATTRIBUTE, openWithEngine, sentMessages, settle } = require("./engine-harness");
+const {
+  PAGES_DIRECTORY,
+  HIDDEN_ATTRIBUTE,
+  openWithEngine,
+  sentMessages,
+  settle,
+  clickCounts,
+  clickedElementCount,
+} = require("./engine-harness");
 
 const FIXES_DIRECTORY = path.join(__dirname, "..", "..", "fixes");
 const EXERCISE_MARKERS_FILE = "exercise-markers.json";
@@ -61,6 +69,7 @@ function markerMatches(page, marker) {
 async function expectNothingHappened(page) {
   await settle(page);
   expect(await page.locator(`[${HIDDEN_ATTRIBUTE}]`).count()).toBe(0);
+  expect(await clickedElementCount(page)).toBe(0);
   expect(await sentMessages(page)).toEqual([]);
 }
 
@@ -84,17 +93,30 @@ for (const name of fixNames) {
       expect(fs.existsSync(pagePath), `engine/test/pages/${name}.html is missing`).toBe(true);
     });
 
-    test(`${fix.requirement}: acts when switched on`, async ({ page }) => {
-      // Act
-      await openWithEngine(page, pagePath, [fix], { exerciseMarkers });
-      await settle(page);
+    if (fix.action === "press") {
+      test(`${fix.requirement}: presses its control once when switched on`, async ({ page }) => {
+        // Act
+        await openWithEngine(page, pagePath, [fix], { exerciseMarkers });
+        await settle(page);
 
-      // Assert
-      const hidden = await markerMatches(page, fix.markers[0]);
-      expect(hidden.count).toBeGreaterThan(0);
-      expect(hidden.shown).toBe(0);
-      expect(await sentMessages(page)).toEqual([{ type: "fixTookEffect", fix: name }]);
-    });
+        // Assert
+        expect(await clickCounts(page, fix.markers[0].selector)).toEqual([1]);
+        expect(await clickedElementCount(page)).toBe(1);
+        expect(await sentMessages(page)).toEqual([{ type: "fixTookEffect", fix: name }]);
+      });
+    } else {
+      test(`${fix.requirement}: hides its element when switched on`, async ({ page }) => {
+        // Act
+        await openWithEngine(page, pagePath, [fix], { exerciseMarkers });
+        await settle(page);
+
+        // Assert
+        const hidden = await markerMatches(page, fix.markers[0]);
+        expect(hidden.count).toBeGreaterThan(0);
+        expect(hidden.shown).toBe(0);
+        expect(await sentMessages(page)).toEqual([{ type: "fixTookEffect", fix: name }]);
+      });
+    }
 
     test(`REQ-012: ${name} does nothing while an exercise is visible`, async ({ page }, testInfo) => {
       // Act

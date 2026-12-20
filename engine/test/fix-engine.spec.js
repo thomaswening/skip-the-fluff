@@ -5,6 +5,9 @@
 const { test, expect } = require("@playwright/test");
 const {
   hideFix,
+  pressFix,
+  clickCounts,
+  clickedElementCount,
   openWithEngine,
   sentMessages,
   settle,
@@ -18,6 +21,8 @@ const PROMPT = "made-up-prompt";
 const PROMPT_TEXT = "Made-up prompt";
 const EXERCISE = "challenge-made-up";
 const promptFix = hideFix("made-up-prompt", [{ selector: `[data-test='${PROMPT}']`, text: PROMPT_TEXT }]);
+const CLOSE_CONTROL = "[data-test='made-up-close']";
+const closeFix = pressFix("made-up-close", [{ selector: CLOSE_CONTROL }, { selector: "[data-test='made-up-sheet']" }]);
 
 test("REQ-012: a fix whose markers all match hides its element", async ({ page }) => {
   // Act
@@ -146,4 +151,64 @@ test("REQ-042: a fix that throws is reported once, with the kind of error and no
 
   // Assert
   expect(await sentMessages(page)).toEqual([{ type: "fixFailed", fix: "throwing", errorKind: "SyntaxError" }]);
+});
+
+test("REQ-012: a press fix clicks its one control once, however often the page changes", async ({ page }) => {
+  // Arrange
+  await openWithEngine(page, "engine-press.html", [closeFix]);
+  await settle(page);
+
+  // Act
+  await addElement(page, "made-up-change", "A change after the click");
+  await addElement(page, "made-up-change", "Another change");
+  await settle(page);
+
+  // Assert
+  expect(await clickCounts(page, CLOSE_CONTROL)).toEqual([1]);
+  expect(await clickedElementCount(page)).toBe(1);
+});
+
+test("REQ-042: a press fix tells the app it took effect, once", async ({ page }) => {
+  // Arrange
+  await openWithEngine(page, "engine-press.html", [closeFix]);
+  await settle(page);
+
+  // Act
+  await addElement(page, "made-up-change", "A change after the click");
+  await settle(page);
+
+  // Assert
+  expect(await sentMessages(page)).toEqual([{ type: "fixTookEffect", fix: "made-up-close" }]);
+});
+
+test("REQ-012: a press fix whose first marker matches two controls clicks nothing", async ({ page }) => {
+  // Act
+  await openWithEngine(page, "engine-press-two-controls.html", [closeFix]);
+  await settle(page);
+
+  // Assert
+  expect(await clickedElementCount(page)).toBe(0);
+  expect(await sentMessages(page)).toEqual([]);
+});
+
+test("REQ-012: a press fix clicks nothing while an exercise is visible", async ({ page }) => {
+  // Act
+  await openWithEngine(page, "engine-press-with-exercise.html", [closeFix]);
+  await settle(page);
+
+  // Assert
+  expect(await clickedElementCount(page)).toBe(0);
+});
+
+test("REQ-012: a press fix clicks a control that a hide fix has hidden", async ({ page }) => {
+  // Arrange
+  const sheetFix = hideFix("made-up-sheet", [{ selector: "[data-test='made-up-sheet']" }]);
+
+  // Act
+  await openWithEngine(page, "engine-press.html", [sheetFix, closeFix]);
+  await settle(page);
+
+  // Assert
+  await expect(page.locator("[data-test='made-up-sheet']")).toBeHidden();
+  expect(await clickCounts(page, CLOSE_CONTROL)).toEqual([1]);
 });
