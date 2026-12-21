@@ -297,7 +297,7 @@ What it cannot check: whether a selector is valid CSS, and whether a fix matches
 | a fix without `exercise-markers.json` | reported | without exercise markers no fix may act ([REQ-012](requirements.md#req-012)) |
 | `exercise-markers.json` holding `[]` | reported | the guard would see no exercise |
 | `lesson-markers.json` with at least one marker | accepted | it is no fix, so it needs no [test page](glossary.md#test-page) and no requirement |
-| `lesson-markers.json` holding `[]` | reported | no lesson would ever be seen ([REQ-013](requirements.md#req-013)) |
+| `lesson-markers.json` holding `[]` | reported | no [lesson](glossary.md#lesson) would ever be seen ([REQ-013](requirements.md#req-013)) |
 
 **When it fails:** the build stops at `> Task :app:checkFixFiles FAILED` with one line per problem, each naming the file, e.g. `req-005-app-prompt.json: action must be one of: hide, press`. Correct the fix file. A rule changes only when [ADR-0002](adr/0002-fix-engine.md) changes first. When `./gradlew -p buildSrc test` fails, the check's own code is broken: its log names the failed test.
 
@@ -382,6 +382,7 @@ Each test loads a [test page](glossary.md#test-page) from `engine/test/pages/`. 
 | a new exercise while the lesson marker stays | "lesson started", once | the state did not change |
 | a lesson marker added after the page loaded | "lesson started" | |
 | `lesson-markers.html` with the real `fixes/lesson-markers.json` | "lesson started" | keeps the test page and the markers in step |
+| `lesson-markers-story.html` with the real `fixes/lesson-markers.json` | "lesson started" | a story counts as a lesson |
 
 
 **Rule: every [fix](glossary.md#fix) has a [test page](glossary.md#test-page) and passes the four generated cases** ([ADR-0007](adr/0007-testing-fixes.md), point 3). `engine/test/fixes.spec.js` reads every file in `fixes/` and runs, on `engine/test/pages/<fix>.html`, with the real exercise markers from `fixes/exercise-markers.json`:

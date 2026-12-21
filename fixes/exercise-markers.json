@@ -1,3 +1,4 @@
 [
-  { "selector": "[data-test*='challenge']" }
+  { "selector": "[data-test*='challenge']" },
+  { "selector": "[data-test='stories-choice']" }
 ]

@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- Test page for the leaderboard welcome (REQ-006) at the end of a story, written by hand on 21 December 2026 and
+     observed in the WebView's DevTools (chrome://inspect) on the reference device the same day. The story's lines
+     (data-test="stories-element") stay on the page above. So does the lesson summary (data-test="session-complete-slide"),
+     already passed. The welcome is one element with a league image (an address under /images/leagues/) directly
+     followed by a heading, then the standings as a list. The story's own continue button
+     (data-test="stories-player-done") moves on. The texts and image addresses are made up. -->
+<div id="root">
+  <div data-test="made-up-story">
+    <div data-test="stories-element">Made-up story line</div>
+    <div data-test="session-complete-slide">Made-up summary</div>
+    <div data-test="made-up-leaderboard-welcome">
+      <img src="made-up/images/leagues/made-up-league.svg" alt="">
+      <h2>Made-up heading</h2>
+      <div>Made-up days left</div>
+      <ol><li>Made-up learner</li></ol>
+    </div>
+  </div>
+  <div>
+    <button data-test="stories-player-done">Made-up continue</button>
+  </div>
+</div>

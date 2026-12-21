@@ -5,7 +5,7 @@ This document says in which order Skip the Fluff is built. **What** it must do i
 
 ## Principles
 
-- **Risky foundations first.** The parts that could make the whole project fail are proven before anything depends on them: that the lesson survives an app switch ([REQ-014](requirements.md#req-014)), and that the [fix engine](glossary.md#fix-engine) can tell an [exercise](glossary.md#exercise) from a [non-exercise screen](glossary.md#non-exercise-screen) on the real website ([REQ-012](requirements.md#req-012)). The menu, settings and reports come after them.
+- **Risky foundations first.** The parts that could make the whole project fail are proven before anything depends on them: that the [lesson](glossary.md#lesson) survives an app switch ([REQ-014](requirements.md#req-014)), and that the [fix engine](glossary.md#fix-engine) can tell an [exercise](glossary.md#exercise) from a [non-exercise screen](glossary.md#non-exercise-screen) on the real website ([REQ-012](requirements.md#req-012)). The menu, settings and reports come after them.
 - **Every phase ends with something runnable**: a debug [APK](glossary.md#apk) that Thomas installs on the [reference device](glossary.md#reference-device) and uses for his morning session.
 - **Open decisions are resolved just before the phase that needs them**, not all up front. The "Needs" line of each phase lists which ones. A phase is not complete until they are recorded in [section 10 of the requirements](requirements.md#open-decisions) or in an ADR.
 - **Guardrails are verified automatically on every change.** From phase 0, each phase adds tests for its requirements, tagged with their IDs, and CI must pass before merging ([development.md](development.md)). What cannot be automated, such as [REQ-009](requirements.md#req-009)'s timing on the reference device, goes into the [manual-verification record](manual-verification.md) and is checked before each release.
@@ -52,6 +52,9 @@ Every screen that phase 3 removes, with the state of its [fix](glossary.md#fix).
 | Listening-lesson intro (the ["important words" preview](glossary.md#important-words-preview)) and outro | [REQ-010](requirements.md#req-010) | none yet | to build, after the spike of [OPEN-L](requirements.md#open-l) |
 | Legendary challenge offer after a lesson | [REQ-052](requirements.md#req-052) | none yet | to build |
 | Chest reward after a lesson | [REQ-051](requirements.md#req-051) | none yet | to build |
+| A friend's achievement on the learning path | [REQ-054](requirements.md#req-054) | [req-054-friend-notification.json](../fixes/req-054-friend-notification.json) | built, awaiting acceptance (0 of 5) |
+| The course score's progress after a lesson | [REQ-055](requirements.md#req-055) | [req-055-score-progress.json](../fixes/req-055-score-progress.json), [req-055-score-progress-continue.json](../fixes/req-055-score-progress-continue.json) | built, awaiting acceptance (0 of 5) |
+| The completed unit after a lesson | [REQ-056](requirements.md#req-056) | [req-056-unit-complete.json](../fixes/req-056-unit-complete.json), [req-056-unit-complete-continue.json](../fixes/req-056-unit-complete-continue.json) | built, awaiting acceptance (1 of 5) |
 | Chest on the learning path | [REQ-053](requirements.md#req-053) | none yet | to build, last |
 | Super and Max upsells | [REQ-008](requirements.md#req-008) | none | withdrawn: never seen |
 | Unit-completion animation | [REQ-009](requirements.md#req-009) | none | withdrawn: never seen |

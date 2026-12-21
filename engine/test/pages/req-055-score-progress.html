@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- Test page for fixes/req-055-score-progress.json, written by hand on 21 December 2026. It stands for the course score's progress
+     after a lesson (REQ-055), observed in the WebView's DevTools (chrome://inspect) on the reference device the same
+     day: a full-screen layer in the page's overlay container (#overlays) with the course's flag
+     (data-test="flag-" and the course), the score, a progress bar (role="progressbar") and one continue button of
+     its own, without a data-test. The texts are made up. The decoy, a layer with a flag but no progress bar, must
+     stay visible. -->
+<div id="root">
+  <div data-test="made-up-lesson-area"></div>
+</div>
+<div id="overlays">
+  <div>
+    <div>
+      <svg data-test="flag-made-up" width="20" height="20"></svg>
+      <span>Made-up score</span>
+      <div role="progressbar">Made-up bar</div>
+    </div>
+    <div>
+      <button>Made-up continue</button>
+    </div>
+  </div>
+  <div data-test="made-up-course-picker">
+    <svg data-test="flag-made-up" width="20" height="20"></svg>
+    <button>Made-up course</button>
+  </div>
+</div>

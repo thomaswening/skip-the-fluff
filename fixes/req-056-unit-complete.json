@@ -1,0 +1,9 @@
+{
+  "requirement": "REQ-056",
+  "disputed": false,
+  "markers": [
+    { "selector": "[data-test='unit-test-results-slide']" }
+  ],
+  "action": "hide",
+  "possiblyBrokenAfterLessons": 5
+}
