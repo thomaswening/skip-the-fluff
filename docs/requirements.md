@@ -39,7 +39,7 @@ Claude proposes it and Thomas decides, by this rule of thumb:
 
 | The screen… | Then | Example |
 |---|---|---|
-| asks the learner to make a choice | it gets no fix; it stays shown | the out-of-hearts screen ([REQ-008](#req-008)) |
+| asks the learner to make a choice | it gets no fix; it stays shown | the out-of-hearts screen, which offers to refill hearts with gems, to practise or to quit |
 | shows information about the learner's own learning that is not easily found elsewhere | its fix is disputed and ships switched off | perhaps a lesson summary that lists the learner's mistakes |
 | only celebrates, promotes or nags | its fix is not disputed and ships switched on | the "use the app" prompt ([REQ-005](#req-005)), the puzzle animation ([OPEN-A](#open-a)) |
 
@@ -52,7 +52,7 @@ WHEN learners ask in reports ([REQ-033](#req-033)) to keep a screen that a fix r
 **Non-exercise screen** = any other screen in or around a lesson: intros, vocabulary previews, celebrations, animations, prompts and promotions.
 The distinction is what [REQ-012](#req-012) relies on.
 
-**Reference device** (used by [REQ-009](#req-009), [REQ-013](#req-013), [REQ-014](#req-014), [REQ-022](#req-022) and [REQ-034](#req-034)): Thomas's Samsung Galaxy S25 FE, in portrait orientation, with Chrome's current [WebView](glossary.md#webview).
+**Reference device** (used by [REQ-013](#req-013), [REQ-014](#req-014), [REQ-022](#req-022) and [REQ-034](#req-034)): Thomas's Samsung Galaxy S25 FE, in portrait orientation, with Chrome's current [WebView](glossary.md#webview).
 
 ## 1. Purpose and users
 
@@ -97,7 +97,7 @@ The acceptance holds for the website as it was when the fix was last verified.
 AFTER Duolingo changes the website so that a fix no longer matches, [REQ-025](#req-025) governs until the fix is repaired.
 
 - **Rationale:** without an acceptance line, "SHALL NOT display it" could be read as a promise about every future version of the website, which no release can keep.
-  The count of 5 matches [REQ-009](#req-009) and [REQ-014](#req-014).
+  The count of 5 matches [REQ-014](#req-014).
 - **Decided:** Thomas, 8 November 2026.
 
 <a id="req-005"></a>**REQ-005 — "Use the app" prompts (SHALL).**
@@ -121,32 +121,21 @@ The streak also shows at the top of the [learning path](glossary.md#learning-pat
 - **Evidence:** seen so far: the screen with the day count and the week's bar that follows the first lesson of a day (Thomas, 19 December 2026).
 
 <a id="req-008"></a>**REQ-008 — Super and Max upsells (SHALL).**
-**Withdrawn** (Thomas, 21 December 2026).
-No release has to meet this requirement.
-Its text is kept as it stood:
+**Withdrawn** (Thomas, 21 December 2026): no release has to meet this requirement.
+It asked that promotions for Super or Max not be shown.
 
-WHEN the website shows an advertisement or promotion for Super or Max, THEN Skip the Fluff SHALL NOT display it.
-It SHALL NOT unlock or imitate any paid feature ([REQ-003](#req-003)).
-The screen shown when the learner runs out of hearts is not an upsell in this sense: it offers choices the learner must make (refill with gems, practise to earn hearts, quit), so Skip the Fluff SHALL show it unchanged, its Super option included.
-
-- **Rationale for the withdrawal:** Thomas has never seen such a screen on the website, so no fix can be built or accepted on 5 occasions ([REQ-034](#req-034)), and the first release would wait for a screen that may never appear.
-  The rest stays covered: [REQ-003](#req-003) excludes unlocking paid features, and the rule of thumb for a [disputed fix](#requirement-conventions) leaves the out-of-hearts screen shown.
+- **Rationale:** Thomas never saw such a screen on the website, so no fix could be built or accepted ([REQ-034](#req-034)).
+  [REQ-003](#req-003) still excludes unlocking paid features, and the rule of thumb for a [disputed fix](#requirement-conventions) keeps the out-of-hearts screen shown.
   A promotion seen later becomes a new requirement through [OPEN-A](#open-a).
-- **Decided:** Thomas, 8 November 2026; withdrawn by Thomas, 21 December 2026.
-- **Note:** not seen on the website as of 21 December 2026 (Thomas).
+- **Note:** the full text is in git, in version 0.14 of this document.
 
 <a id="req-009"></a>**REQ-009 — Unit-completion animation (SHALL).**
-**Withdrawn** (Thomas, 21 December 2026).
-No release has to meet this requirement.
-Its text is kept as it stood:
+**Withdrawn** (Thomas, 21 December 2026): no release has to meet this requirement.
+It asked that the learner can continue within 1 second of the unit-completion animation appearing.
 
-WHEN the learner completes a unit, THEN the learner SHALL be able to continue within 1 second of the completion animation appearing.
-
-- **Measurement:** on the reference device, from the first frame of the animation to the next screen being shown or a continue control being usable, over 5 unit completions; every one within 1 second.
-- **Rationale for the withdrawal:** Thomas has never seen the animation on the website, so it cannot be measured on 5 unit completions, and the first release would wait for a screen that may never appear.
+- **Rationale:** Thomas never saw the animation on the website, so it could not be measured ([REQ-034](#req-034)).
   An animation seen later becomes a new requirement through [OPEN-A](#open-a).
-- **Decided:** threshold decided by Thomas, 8 November 2026 ([OPEN-F](#open-f)); withdrawn by Thomas, 21 December 2026.
-- **Note:** not seen on the website as of 21 December 2026 (Thomas).
+- **Note:** the full text is in git, in version 0.14 of this document.
 
 <a id="req-010"></a>**REQ-010 — Listening-lesson intro and outro (SHALL).**
 WHEN a listening lesson starts, THEN the first screen the learner sees SHALL be its first exercise.
@@ -605,7 +594,8 @@ Is the name Skip the Fluff free to use?
 <a id="open-f"></a>**OPEN-F — How fast "without waiting" is.** [REQ-009](#req-009), [REQ-010](#req-010).
 What is a measurable threshold for the time from a non-exercise screen appearing to the learner being able to continue?
 
-- **Resolved** (8 November 2026): within 1 second, measured on the reference device as [REQ-009](#req-009) states.
+- **Resolved** (8 November 2026): within 1 second, measured on the reference device from the first frame of the screen to the next screen being shown or a continue control being usable.
+  [REQ-009](#req-009), which used it, is withdrawn (21 December 2026).
   [REQ-010](#req-010) needs no threshold: its intro screens are not shown at all.
   Accepted by Thomas as proposed, 8 November 2026.
 - **Rationale:** one second feels immediate yet leaves time to identify the screen with confidence before acting on it ([REQ-012](#req-012)).
@@ -687,4 +677,4 @@ Each decision is recorded, with who took it and when, in the requirement or open
 | 0.12 | 20 Dec 2026 | Phase 3 | [REQ-012](#req-012) presses a skip, continue or close control when hiding would leave the lesson or the website stuck, hidden or not. Hiding the prompt of [REQ-005](#req-005) left the learning path unable to scroll, so its fix also presses the prompt's own close button. Decided by Thomas, 20 December 2026. |
 | 0.13 | 21 Dec 2026 | Phase 3 | [REQ-006](#req-006) records the leaderboard welcome after a lesson, which Thomas saw on 21 December 2026, so it is no longer marked as not seen. Its fix is not disputed. Decided by Thomas, 21 December 2026. |
 | 0.14 | 21 Dec 2026 | Editorial | No requirement or open decision changed. Each is now written as its statement followed by a labelled list (acceptance, measurement, rationale, evidence, who decided, notes), one sentence per line, as the project-inception format asks; long enumerations in [REQ-003](#req-003), [REQ-020](#req-020) and [REQ-030](#req-030) are lists. Each open decision states its question as a question. The conventions say how a requirement is laid out. Asked for by Thomas, who found the one-line entries illegible and their diffs a wall of text, 21 December 2026. |
-| 0.15 | 21 Dec 2026 | Scope of the first release | Withdraws [REQ-008](#req-008) and [REQ-009](#req-009): their screens were never seen, so they cannot be accepted. [REQ-034](#req-034) no longer names [REQ-009](#req-009) as its example. [REQ-006](#req-006) records that the leaderboard welcome shows often. [REQ-010](#req-010) stays and opens [OPEN-L](#open-l): a spike shows whether the intro and outro can be removed. The conventions forbid MAY and keep IF for faults; the disputed-fix rule decides instead of MAY, and [REQ-033](#req-033), [REQ-038](#req-038), [REQ-045](#req-045), [REQ-048](#req-048) and [REQ-049](#req-049) use WHEN for conditions that are no faults. The settled open decisions [OPEN-C](#open-c), [OPEN-D](#open-d), [OPEN-E](#open-e), [OPEN-F](#open-f) and [OPEN-H](#open-h) drop their Needed by notes. Decided by Thomas, 21 December 2026. |
+| 0.15 | 21 Dec 2026 | Scope of the first release | Withdraws [REQ-008](#req-008) and [REQ-009](#req-009): their screens were never seen, so they cannot be accepted. Each is cut to a stub that keeps its ID, says what it asked and why it was withdrawn; the [disputed-fix](#requirement-conventions) table, the reference device and [OPEN-F](#open-f) no longer depend on their text. [REQ-034](#req-034) no longer names [REQ-009](#req-009) as its example. [REQ-006](#req-006) records that the leaderboard welcome shows often. [REQ-010](#req-010) stays and opens [OPEN-L](#open-l): a spike shows whether the intro and outro can be removed. The conventions forbid MAY and keep IF for faults; the disputed-fix rule decides instead of MAY, and [REQ-033](#req-033), [REQ-038](#req-038), [REQ-045](#req-045), [REQ-048](#req-048) and [REQ-049](#req-049) use WHEN for conditions that are no faults. The settled open decisions [OPEN-C](#open-c), [OPEN-D](#open-d), [OPEN-E](#open-e), [OPEN-F](#open-f) and [OPEN-H](#open-h) drop their Needed by notes. Decided by Thomas, 21 December 2026. |
