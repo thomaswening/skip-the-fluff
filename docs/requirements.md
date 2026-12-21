@@ -41,7 +41,7 @@ Claude proposes it and Thomas decides, by this rule of thumb:
 |---|---|---|
 | asks the learner to make a choice | it gets no fix; it stays shown | the out-of-hearts screen, which offers to refill hearts with gems, to practise or to quit |
 | shows information about the learner's own learning that is not easily found elsewhere | its fix is disputed and ships switched off | perhaps a lesson summary that lists the learner's mistakes |
-| only celebrates, promotes or nags | its fix is not disputed and ships switched on | the "use the app" prompt ([REQ-005](#req-005)), the puzzle animation ([OPEN-A](#open-a)) |
+| only celebrates, promotes or nags | its fix is not disputed and ships switched on | the "use the app" prompt ([REQ-005](#req-005)), the streak screen ([REQ-007](#req-007)) |
 
 WHEN learners ask in reports ([REQ-033](#req-033)) to keep a screen that a fix removes, THEN Thomas SHALL decide again, by this rule of thumb, whether that fix is disputed, and the next release SHALL apply his decision.
 
@@ -139,17 +139,17 @@ It asked that the learner can continue within 1 second of the unit-completion an
 
 <a id="req-010"></a>**REQ-010 — Listening-lesson intro and outro (SHALL).**
 WHEN a listening lesson starts, THEN the first screen the learner sees SHALL be its first exercise.
-Neither the intro (which Duolingo's app lets the learner skip, unlike the website) nor the ["important words" preview](glossary.md#important-words-preview) SHALL be shown.
+Its intro, the ["important words" preview](glossary.md#important-words-preview), SHALL NOT be shown; Duolingo's app lets the learner skip it, unlike the website.
 WHEN the learner has answered the last exercise of a listening lesson, THEN Skip the Fluff SHALL NOT display the outro, the animation that closes the lesson, and SHALL NOT play its audio.
 The learner SHALL reach the screen the website shows after the outro.
 The intro SHALL NOT play its audio either.
 The fix is not disputed: the intro and the outro are animations whose spoken audio is the same in every lesson.
 
 - **Evidence:** intro and outro seen by Thomas on 20 December 2026, the outro added at his request the same day.
-  The "important words" preview has not been seen yet.
+  The "important words" preview is that intro, not a screen of its own (Thomas, 21 December 2026).
 - **Decided:** clarified by Thomas, 8 November 2026.
-- **Note:** the **"important words" preview** is the screen before the first exercise that lists the lesson's new words and plays them as audio.
-  It is not the exercise in which the learner matches audio snippets to their translations: that is an exercise, and [REQ-012](#req-012) forbids touching it.
+- **Note:** the exercise in which the learner matches audio snippets to the written words is not the preview.
+  It is an exercise and stays: [REQ-012](#req-012) forbids touching it.
 - **Open:** whether it can be met within [REQ-012](#req-012): the website offers no control that skips the intro ([OPEN-L](#open-l)).
 
 <a id="req-011"></a>**REQ-011 — Further distractions (SHOULD).**
@@ -550,7 +550,7 @@ Which further non-exercise screens should Skip the Fluff remove?
 
 - **Candidates:** Thomas will send screenshots of screens to remove as they come up in lessons.
   Each becomes a requirement in [section 2](#2-distraction-removal).
-- **Reported so far, awaiting a screenshot:** the puzzle animation and its screen (Thomas, 8 November 2026).
+- **Dropped:** the puzzle animation and its screen, reported by Thomas on 8 November 2026: it shows only in Duolingo's app, not on the website (Thomas, 21 December 2026).
 - **Reported with screenshots on 19 December 2026:** the streak screen, which [REQ-007](#req-007) covers as written; the daily-quest update ([REQ-050](#req-050)); the chest reward after a lesson ([REQ-051](#req-051)); the Legendary challenge offer ([REQ-052](#req-052)); the chest on the learning path ([REQ-053](#req-053)).
 - **Seen by Thomas on 21 December 2026:** the leaderboard welcome after a lesson, which [REQ-006](#req-006) covers as written.
 - **Decided:** the screens after the last exercise of a lesson (lesson summary, streak extended, daily-quest progress, chests, XP-boost and friend-quest offers) get no general rule: each is collected here like any other screen.
@@ -677,4 +677,4 @@ Each decision is recorded, with who took it and when, in the requirement or open
 | 0.12 | 20 Dec 2026 | Phase 3 | [REQ-012](#req-012) presses a skip, continue or close control when hiding would leave the lesson or the website stuck, hidden or not. Hiding the prompt of [REQ-005](#req-005) left the learning path unable to scroll, so its fix also presses the prompt's own close button. Decided by Thomas, 20 December 2026. |
 | 0.13 | 21 Dec 2026 | Phase 3 | [REQ-006](#req-006) records the leaderboard welcome after a lesson, which Thomas saw on 21 December 2026, so it is no longer marked as not seen. Its fix is not disputed. Decided by Thomas, 21 December 2026. |
 | 0.14 | 21 Dec 2026 | Editorial | No requirement or open decision changed. Each is now written as its statement followed by a labelled list (acceptance, measurement, rationale, evidence, who decided, notes), one sentence per line, as the project-inception format asks; long enumerations in [REQ-003](#req-003), [REQ-020](#req-020) and [REQ-030](#req-030) are lists. Each open decision states its question as a question. The conventions say how a requirement is laid out. Asked for by Thomas, who found the one-line entries illegible and their diffs a wall of text, 21 December 2026. |
-| 0.15 | 21 Dec 2026 | Scope of the first release | Withdraws [REQ-008](#req-008) and [REQ-009](#req-009): their screens were never seen, so they cannot be accepted. Each is cut to a stub that keeps its ID, says what it asked and why it was withdrawn; the [disputed-fix](#requirement-conventions) table, the reference device and [OPEN-F](#open-f) no longer depend on their text. [REQ-034](#req-034) no longer names [REQ-009](#req-009) as its example. [REQ-006](#req-006) records that the leaderboard welcome shows often. [REQ-010](#req-010) stays and opens [OPEN-L](#open-l): a spike shows whether the intro and outro can be removed. The conventions forbid MAY and keep IF for faults; the disputed-fix rule decides instead of MAY, and [REQ-033](#req-033), [REQ-038](#req-038), [REQ-045](#req-045), [REQ-048](#req-048) and [REQ-049](#req-049) use WHEN for conditions that are no faults. The settled open decisions [OPEN-C](#open-c), [OPEN-D](#open-d), [OPEN-E](#open-e), [OPEN-F](#open-f) and [OPEN-H](#open-h) drop their Needed by notes. Decided by Thomas, 21 December 2026. |
+| 0.15 | 21 Dec 2026 | Scope of the first release | Withdraws [REQ-008](#req-008) and [REQ-009](#req-009): their screens were never seen, so they cannot be accepted. Each is cut to a stub that keeps its ID, says what it asked and why it was withdrawn; the [disputed-fix](#requirement-conventions) table, the reference device and [OPEN-F](#open-f) no longer depend on their text. [OPEN-A](#open-a) drops the puzzle animation, which shows only in Duolingo's app; the table names the streak screen as its example instead. [REQ-010](#req-010) records that the "important words" preview is the listening-lesson intro, not a screen of its own; the exercise that matches audio snippets to written words stays. [REQ-034](#req-034) no longer names [REQ-009](#req-009) as its example. [REQ-006](#req-006) records that the leaderboard welcome shows often. [REQ-010](#req-010) stays and opens [OPEN-L](#open-l): a spike shows whether the intro and outro can be removed. The conventions forbid MAY and keep IF for faults; the disputed-fix rule decides instead of MAY, and [REQ-033](#req-033), [REQ-038](#req-038), [REQ-045](#req-045), [REQ-048](#req-048) and [REQ-049](#req-049) use WHEN for conditions that are no faults. The settled open decisions [OPEN-C](#open-c), [OPEN-D](#open-d), [OPEN-E](#open-e), [OPEN-F](#open-f) and [OPEN-H](#open-h) drop their Needed by notes. Decided by Thomas, 21 December 2026. |
