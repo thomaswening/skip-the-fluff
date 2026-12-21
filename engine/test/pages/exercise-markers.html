@@ -3,10 +3,14 @@
      stands for an exercise of a listening lesson, observed in the WebView's DevTools (chrome://inspect) on the reference
      device that day: no element's data-test holds the word "challenge" on its own. Only the exercise's parts carry it
      inside a longer value, such as "challenge-choice" or a word followed by "-challenge-tap-token". Exercises of other
-     lessons also carry the word on its own; the marker matches those too. The texts are made up. The generated fix
+     lessons also carry the word on its own; the marker matches those too. A story's multiple-choice question (observed 21
+     December 2026) carries data-test="stories-choice" and no "challenge". The texts are made up. The generated fix
      tests add this page's body to each fix's page. -->
 <div role="radiogroup">
   <div role="radio" data-test="challenge-choice">Made-up answer</div>
+</div>
+<div data-test="stories-choice">
+  <button>Made-up option</button>
 </div>
 <div data-test="made-up-challenge-tap-token">
   <span data-test="challenge-tap-token-text">Made-up word</span>
