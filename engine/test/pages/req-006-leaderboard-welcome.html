@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- Test page for fixes/req-006-leaderboard-welcome.json, written by hand on 21 December 2026. It stands for the
+     leaderboard welcome (REQ-006) after a lesson, observed in the WebView's DevTools (chrome://inspect) on the
+     reference device the same day: a slide without a data-test of its own, whose content sits in one element with a
+     league image (an address under /images/leagues/) followed directly by a heading, then the standings. The
+     lesson's one continue button (data-test="player-next") sits below the slides. The texts and image addresses are
+     made up. The decoy, a league image without a heading after it, must stay visible. -->
+<div id="root">
+  <div data-test="made-up-slides">
+    <div data-test="made-up-leaderboard-welcome">
+      <img src="made-up/images/leagues/made-up-league.svg" alt="">
+      <h2>Made-up heading</h2>
+      <div>Made-up standings</div>
+    </div>
+  </div>
+  <div data-test="made-up-league-badge">
+    <img src="made-up/images/leagues/made-up-badge.svg" alt="">
+    <span>Made-up rank</span>
+  </div>
+  <div>
+    <button data-test="player-next">Made-up continue</button>
+  </div>
+</div>
