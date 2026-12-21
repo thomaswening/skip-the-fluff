@@ -1,0 +1,9 @@
+{
+  "requirement": "REQ-055",
+  "disputed": false,
+  "markers": [
+    { "selector": "#overlays > div:has([data-test^='flag-']):has([role='progressbar'])" }
+  ],
+  "action": "hide",
+  "possiblyBrokenAfterLessons": 5
+}

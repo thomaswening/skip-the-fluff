@@ -15,6 +15,8 @@ One JSON file per [fix](../docs/glossary.md#fix), plus `exercise-markers.json`, 
 | `req-050-daily-quests.json` | hides the daily-quest update after a lesson ([REQ-050](../docs/requirements.md#req-050)) |
 | `req-050-daily-quests-continue.json` | presses the lesson's continue button once while the hidden daily-quest update is the only slide ([REQ-050](../docs/requirements.md#req-050), [REQ-012](../docs/requirements.md#req-012)) |
 | `req-054-friend-notification.json` | hides the notification about a friend's achievement, such as a streak, on the learning path ([REQ-054](../docs/requirements.md#req-054)) |
+| `req-055-score-progress.json` | hides the course score's progress after a lesson ([REQ-055](../docs/requirements.md#req-055)) |
+| `req-055-score-progress-continue.json` | presses the hidden layer's own continue button once, so that the website moves on ([REQ-055](../docs/requirements.md#req-055), [REQ-012](../docs/requirements.md#req-012)) |
 
 ## What the reference device showed
 
@@ -33,5 +35,7 @@ Observed in the WebView's DevTools (`chrome://inspect`) on the [reference device
 - **The leaderboard welcome has no `data-test`, but a league image and a heading** (observed 21 December 2026, after the daily-quest update). Its content sits in one element whose first two children are an image from the website's league images (an address with `/images/leagues/`) and the heading. The fixes recognise it by that pair: a league image followed directly by a heading. That holds in every language of the website. They act only while the lesson's continue button is on the page, so the leaderboard tab, which shows league images too, is never touched. A CSS `:has()` cannot sit inside another, so where a fix asks whether the welcome is on the page, it looks for the pair itself. The streak screen's and the daily-quest update's continue fixes now also wait while the welcome is on the page, as they wait for each other.
 
 - **A friend's achievement is a drawer in the overlay container** (observed 21 December 2026, on the learning path after a lesson). It has no `data-test` of its own. It holds the friend's picture, which links to their profile (`/u/` and a number), a sentence, a button that congratulates (`data-test="notification-button"`) and one that dismisses (`notification-drawer-no-thanks-button`). No dark layer sits behind it. The fix recognises it by the dismiss button together with a profile link, in any language, and never presses the button that congratulates.
+
+- **The course score's progress is a layer in the overlay container** (observed 21 December 2026, after the lesson summary). It has no `data-test` of its own. It holds the course's flag (`data-test` starting with `flag-`, such as `flag-nl-NL`), the score, a progress bar (`role="progressbar"`) and one `button` of its own, which moves on. The fixes recognise it by the flag together with the progress bar, in any language and any course. One hides the layer, the other presses its button once.
 
 - **A lesson carries its close control** (✕), `data-test="quit-button"`, in every exercise. The learning path and the results screen at a lesson's end have none, so `lesson-markers.json` names it. Observed in two lessons on 18 December 2026. Once, the app saw the lesson end for 4 seconds in the middle of a lesson, for a reason not found.
