@@ -1,13 +1,13 @@
 # Skip the Fluff: Verifiable Product Requirements
-Version: 0.15 | 21 December 2026
+Version: 0.16 | 21 December 2026
 
 **Status:**
 
-- Fifteenth version, during phase 3 of the [roadmap](roadmap.md) (21 December 2026).
+- Sixteenth version, during phase 3 of the [roadmap](roadmap.md) (21 December 2026).
   Version 0.3 was accepted by Thomas as good enough to design against on 8 November 2026.
   Design decisions are recorded as [ADRs](glossary.md#adr) in [docs/adr](adr/README.md), and the design as a whole in the [architecture overview](architecture.md).
-  This pass settles the scope of the first release: [REQ-008](#req-008) and [REQ-009](#req-009) are withdrawn, because their screens were never seen.
-  [REQ-010](#req-010) stays, but a [spike](glossary.md#spike) first shows whether it can be met ([OPEN-L](#open-l)).
+  This pass adds [REQ-054](#req-054), a friend's achievement shown on the [learning path](glossary.md#learning-path).
+  The pass before settled the scope of the first release: [REQ-008](#req-008) and [REQ-009](#req-009) are withdrawn, and [REQ-010](#req-010) waits for a [spike](glossary.md#spike) ([OPEN-L](#open-l)).
 - The first release is a sideloaded Android app that shows the Duolingo website with the distractions in [section 2](#2-distraction-removal) removed.
   It has a menu button for settings, about and problem reports, an opt-in update check, and handles the back gesture, the microphone, [autofill](glossary.md#autofill) and a missing network.
 - Still open: [OPEN-A](#open-a), [OPEN-B](#open-b), [OPEN-G](#open-g), [OPEN-I](#open-i), [OPEN-J](#open-j), [OPEN-K](#open-k) and [OPEN-L](#open-l).
@@ -195,6 +195,15 @@ Its fix is not disputed.
   Its animation is slow and makes the page lag on the reference device (observed by Thomas, 19 December 2026).
 - **Decided:** Thomas, 19 December 2026.
 - **Note:** it is the first fix that presses a control ([roadmap](roadmap.md#phase-3-the-remaining-fixes)), so it is built last.
+
+<a id="req-054"></a>**REQ-054 — A friend's achievement (SHALL).**
+WHEN the website shows a notification about a friend's achievement, such as a streak, with a button to congratulate the friend, THEN Skip the Fluff SHALL NOT display it.
+WHEN hiding the notification would leave the learner stuck, THEN Skip the Fluff SHALL press the notification's own control that dismisses it.
+It SHALL NOT press the control that congratulates the friend.
+Its fix is not disputed, although the notification asks for a choice: dismissing it loses nothing of the learner's own learning.
+
+- **Evidence:** seen by Thomas on the [learning path](glossary.md#learning-path), at the start of the app or after a lesson: a friend's 14-day streak, with "Send congrats" and "Dismiss" (21 December 2026).
+- **Decided:** Thomas, 21 December 2026.
 
 <a id="req-012"></a>**REQ-012 — Acting only on non-exercise screens (SHALL).**
 To remove a non-exercise screen, Skip the Fluff SHALL hide it wherever hiding alone lets the learner continue.
@@ -552,7 +561,7 @@ Which further non-exercise screens should Skip the Fluff remove?
   Each becomes a requirement in [section 2](#2-distraction-removal).
 - **Dropped:** the puzzle animation and its screen, reported by Thomas on 8 November 2026: it shows only in Duolingo's app, not on the website (Thomas, 21 December 2026).
 - **Reported with screenshots on 19 December 2026:** the streak screen, which [REQ-007](#req-007) covers as written; the daily-quest update ([REQ-050](#req-050)); the chest reward after a lesson ([REQ-051](#req-051)); the Legendary challenge offer ([REQ-052](#req-052)); the chest on the learning path ([REQ-053](#req-053)).
-- **Seen by Thomas on 21 December 2026:** the leaderboard welcome after a lesson, which [REQ-006](#req-006) covers as written.
+- **Seen by Thomas on 21 December 2026:** the leaderboard welcome after a lesson, which [REQ-006](#req-006) covers as written; a friend's achievement on the learning path ([REQ-054](#req-054)).
 - **Decided:** the screens after the last exercise of a lesson (lesson summary, streak extended, daily-quest progress, chests, XP-boost and friend-quest offers) get no general rule: each is collected here like any other screen.
   Decided by Thomas, 8 November 2026.
 - **Needed by:** [Phase 3](roadmap.md#phase-3-the-remaining-fixes), one screen at a time; collected continuously.
@@ -678,3 +687,4 @@ Each decision is recorded, with who took it and when, in the requirement or open
 | 0.13 | 21 Dec 2026 | Phase 3 | [REQ-006](#req-006) records the leaderboard welcome after a lesson, which Thomas saw on 21 December 2026, so it is no longer marked as not seen. Its fix is not disputed. Decided by Thomas, 21 December 2026. |
 | 0.14 | 21 Dec 2026 | Editorial | No requirement or open decision changed. Each is now written as its statement followed by a labelled list (acceptance, measurement, rationale, evidence, who decided, notes), one sentence per line, as the project-inception format asks; long enumerations in [REQ-003](#req-003), [REQ-020](#req-020) and [REQ-030](#req-030) are lists. Each open decision states its question as a question. The conventions say how a requirement is laid out. Asked for by Thomas, who found the one-line entries illegible and their diffs a wall of text, 21 December 2026. |
 | 0.15 | 21 Dec 2026 | Scope of the first release | Withdraws [REQ-008](#req-008) and [REQ-009](#req-009): their screens were never seen, so they cannot be accepted. Each is cut to a stub that keeps its ID, says what it asked and why it was withdrawn; the [disputed-fix](#requirement-conventions) table, the reference device and [OPEN-F](#open-f) no longer depend on their text. [OPEN-A](#open-a) drops the puzzle animation, which shows only in Duolingo's app; the table names the streak screen as its example instead. [REQ-010](#req-010) records that the "important words" preview is the listening-lesson intro, not a screen of its own; the exercise that matches audio snippets to written words stays. [REQ-034](#req-034) no longer names [REQ-009](#req-009) as its example. [REQ-006](#req-006) records that the leaderboard welcome shows often. [REQ-010](#req-010) stays and opens [OPEN-L](#open-l): a spike shows whether the intro and outro can be removed. The conventions forbid MAY and keep IF for faults; the disputed-fix rule decides instead of MAY, and [REQ-033](#req-033), [REQ-038](#req-038), [REQ-045](#req-045), [REQ-048](#req-048) and [REQ-049](#req-049) use WHEN for conditions that are no faults. The settled open decisions [OPEN-C](#open-c), [OPEN-D](#open-d), [OPEN-E](#open-e), [OPEN-F](#open-f) and [OPEN-H](#open-h) drop their Needed by notes. Decided by Thomas, 21 December 2026. |
+| 0.16 | 21 Dec 2026 | Phase 3 | Adds [REQ-054](#req-054): a notification about a friend's achievement, such as a streak, is not shown; its own dismiss control is pressed only where hiding leaves the learner stuck, never the one that congratulates. Not disputed. Seen and decided by Thomas, 21 December 2026; recorded in [OPEN-A](#open-a). |

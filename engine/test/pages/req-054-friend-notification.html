@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- Test page for fixes/req-054-friend-notification.json, written by hand on 21 December 2026. It stands for a
+     friend's achievement on the learning path (REQ-054), observed in the WebView's DevTools (chrome://inspect) on the
+     reference device the same day: a drawer in the page's overlay container (#overlays) with the friend's picture
+     linking to their profile (/u/<number>), a sentence, a button that congratulates (data-test="notification-button")
+     and one that dismisses (data-test="notification-drawer-no-thanks-button"). Without a dark layer behind it. The
+     texts and the profile number are made up. The decoy, another drawer without a friend's profile link, must stay
+     visible. -->
+<div id="root">
+  <div data-test="made-up-learning-path">Made-up learning path</div>
+</div>
+<div id="overlays">
+  <div>
+    <div>
+      <a href="/u/12345"><img src="made-up-avatar.svg" alt=""></a>
+      <span>Made-up achievement</span>
+      <button data-test="notification-button">Made-up congratulate</button>
+      <button data-test="notification-drawer-no-thanks-button">Made-up dismiss</button>
+    </div>
+  </div>
+  <div data-test="made-up-other-drawer">
+    <span>Made-up other notification</span>
+    <button data-test="notification-drawer-no-thanks-button">Made-up dismiss</button>
+  </div>
+</div>

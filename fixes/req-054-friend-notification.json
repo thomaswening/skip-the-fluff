@@ -1,0 +1,9 @@
+{
+  "requirement": "REQ-054",
+  "disputed": false,
+  "markers": [
+    { "selector": "#overlays > div:has([data-test='notification-drawer-no-thanks-button']):has(a[href^='/u/'])" }
+  ],
+  "action": "hide",
+  "possiblyBrokenAfterLessons": 5
+}

@@ -52,6 +52,7 @@ Every screen that phase 3 removes, with the state of its [fix](glossary.md#fix).
 | Listening-lesson intro (the ["important words" preview](glossary.md#important-words-preview)) and outro | [REQ-010](requirements.md#req-010) | none yet | to build, after the spike of [OPEN-L](requirements.md#open-l) |
 | Legendary challenge offer after a lesson | [REQ-052](requirements.md#req-052) | none yet | to build |
 | Chest reward after a lesson | [REQ-051](requirements.md#req-051) | none yet | to build |
+| A friend's achievement on the learning path | [REQ-054](requirements.md#req-054) | [req-054-friend-notification.json](../fixes/req-054-friend-notification.json) | built, awaiting acceptance (0 of 5) |
 | Chest on the learning path | [REQ-053](requirements.md#req-053) | none yet | to build, last |
 | Super and Max upsells | [REQ-008](requirements.md#req-008) | none | withdrawn: never seen |
 | Unit-completion animation | [REQ-009](requirements.md#req-009) | none | withdrawn: never seen |
