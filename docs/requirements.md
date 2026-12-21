@@ -1,13 +1,14 @@
 # Skip the Fluff: Verifiable Product Requirements
-Version: 0.16 | 21 December 2026
+Version: 0.17 | 21 December 2026
 
 **Status:**
 
-- Sixteenth version, during phase 3 of the [roadmap](roadmap.md) (21 December 2026).
+- Seventeenth version, during phase 3 of the [roadmap](roadmap.md) (21 December 2026).
   Version 0.3 was accepted by Thomas as good enough to design against on 8 November 2026.
   Design decisions are recorded as [ADRs](glossary.md#adr) in [docs/adr](adr/README.md), and the design as a whole in the [architecture overview](architecture.md).
-  This pass adds [REQ-054](#req-054), a friend's achievement shown on the [learning path](glossary.md#learning-path), [REQ-055](#req-055), the course score's progress after a [lesson](glossary.md#lesson), and [REQ-056](#req-056), the completed unit after a lesson.
-  The pass before settled the scope of the first release: [REQ-008](#req-008) and [REQ-009](#req-009) are withdrawn, and [REQ-010](#req-010) waits for a [spike](glossary.md#spike) ([OPEN-L](#open-l)).
+  This pass drops Skip the Fluff's own question before the back gesture ends a [lesson](glossary.md#lesson): [the website](glossary.md#the-website) asks itself ([REQ-037](#req-037)).
+  The pass before added [REQ-054](#req-054), a friend's achievement shown on the [learning path](glossary.md#learning-path), [REQ-055](#req-055), the course score's progress after a lesson, and [REQ-056](#req-056), the completed unit after a lesson.
+  Earlier, a pass settled the scope of the first release: [REQ-008](#req-008) and [REQ-009](#req-009) are withdrawn, and [REQ-010](#req-010) waits for a [spike](glossary.md#spike) ([OPEN-L](#open-l)).
 - The first release is a sideloaded Android app that shows the Duolingo website with the distractions in [section 2](#2-distraction-removal) removed.
   It has a menu button for settings, about and problem reports, an opt-in update check, and handles the back gesture, the microphone, [autofill](glossary.md#autofill) and a missing network.
 - Still open: [OPEN-A](#open-a), [OPEN-B](#open-b), [OPEN-G](#open-g), [OPEN-I](#open-i), [OPEN-J](#open-j), [OPEN-K](#open-k) and [OPEN-L](#open-l).
@@ -277,11 +278,17 @@ It does not sign the learner in to Skip the Fluff.
 
 <a id="req-037"></a>**REQ-037 — The back gesture (SHALL).**
 WHEN the learner uses Android's back gesture or back button, THEN Skip the Fluff SHALL go back one page in the website's history.
-WHILE a lesson is shown, the back gesture SHALL NOT end the lesson unless the learner confirms it, as the website's own close control asks them to.
+WHILE a lesson is shown, the back gesture SHALL also go back one page in the website's history.
+It SHALL NOT close the app then, even where the website's history has no earlier page.
+Skip the Fluff SHALL NOT ask itself before the back gesture ends a lesson: the website asks, wherever the learner would lose something.
 On the learning path, the page the website shows after sign-in, the back gesture SHALL close the app.
 
+- **Evidence:** the website asks before it ends a story or a listening lesson, and a normal lesson once the learner has finished an exercise in it.
+  Before that, a normal lesson ends without a question, and nothing is lost.
+  With Skip the Fluff's own question as well, the learner had to confirm twice (Thomas, 21 December 2026).
 - **Decided:** Thomas, 8 November 2026.
   A story counts as a [lesson](glossary.md#lesson), as in [REQ-013](#req-013): Thomas, 21 December 2026.
+  Skip the Fluff's own question dropped in favour of the website's: Thomas, 21 December 2026.
 
 <a id="req-038"></a>**REQ-038 — Microphone and audio (SHALL).**
 WHEN the website asks for the microphone, THEN Skip the Fluff SHALL ask for Android's microphone permission if it has not been granted yet, and SHALL pass the learner's answer to the website.
@@ -709,3 +716,4 @@ Each decision is recorded, with who took it and when, in the requirement or open
 | 0.14 | 21 Dec 2026 | Editorial | No requirement or open decision changed. Each is now written as its statement followed by a labelled list (acceptance, measurement, rationale, evidence, who decided, notes), one sentence per line, as the project-inception format asks; long enumerations in [REQ-003](#req-003), [REQ-020](#req-020) and [REQ-030](#req-030) are lists. Each open decision states its question as a question. The conventions say how a requirement is laid out. Asked for by Thomas, who found the one-line entries illegible and their diffs a wall of text, 21 December 2026. |
 | 0.15 | 21 Dec 2026 | Scope of the first release | Withdraws [REQ-008](#req-008) and [REQ-009](#req-009): their screens were never seen, so they cannot be accepted. Each is cut to a stub that keeps its ID, says what it asked and why it was withdrawn; the [disputed-fix](#requirement-conventions) table, the reference device and [OPEN-F](#open-f) no longer depend on their text. [OPEN-A](#open-a) drops the puzzle animation, which shows only in Duolingo's app; the table names the streak screen as its example instead. [REQ-010](#req-010) records that the "important words" preview is the listening-lesson intro, not a screen of its own; the exercise that matches audio snippets to written words stays. [REQ-034](#req-034) no longer names [REQ-009](#req-009) as its example. [REQ-006](#req-006) records that the leaderboard welcome shows often. [REQ-010](#req-010) stays and opens [OPEN-L](#open-l): a spike shows whether the intro and outro can be removed. The conventions forbid MAY and keep IF for faults; the disputed-fix rule decides instead of MAY, and [REQ-033](#req-033), [REQ-038](#req-038), [REQ-045](#req-045), [REQ-048](#req-048) and [REQ-049](#req-049) use WHEN for conditions that are no faults. The settled open decisions [OPEN-C](#open-c), [OPEN-D](#open-d), [OPEN-E](#open-e), [OPEN-F](#open-f) and [OPEN-H](#open-h) drop their Needed by notes. Decided by Thomas, 21 December 2026. |
 | 0.16 | 21 Dec 2026 | Phase 3 | Adds [REQ-054](#req-054): a notification about a friend's achievement, such as a streak, is not shown; its own dismiss control is pressed only where hiding leaves the learner stuck, never the one that congratulates. Not disputed. Adds [REQ-055](#req-055): the screen with the progress towards the course's next score after a lesson is not shown; its own continue control is pressed where hiding leaves the learner stuck. Not disputed: the score shows on the learning path. Adds [REQ-056](#req-056): the screen that celebrates a completed unit is not shown; the lesson's continue control is pressed. Not disputed; [REQ-009](#req-009) points to it. [REQ-006](#req-006)'s evidence adds the welcome at the end of a story. [REQ-013](#req-013) and [REQ-037](#req-037) count a story as a lesson, defined in the glossary. All three seen and decided by Thomas, 21 December 2026; recorded in [OPEN-A](#open-a). |
+| 0.17 | 21 Dec 2026 | Phase 3 | Changes [REQ-037](#req-037): during a lesson the back gesture goes back in the website's history, which asks before it ends a lesson where the learner would lose something. Skip the Fluff no longer asks itself, so the learner no longer confirms twice. It never closes the app during a lesson. Decided by Thomas, 21 December 2026. |

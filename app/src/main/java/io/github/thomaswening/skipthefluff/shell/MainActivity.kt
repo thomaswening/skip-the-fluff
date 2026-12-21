@@ -30,14 +30,12 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -115,23 +113,19 @@ class MainActivity : ComponentActivity() {
 
     // Whether the fix engine reported a lesson on screen. While it is, the system bars are hidden
     // ([REQ-013](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-013)) and the
-    // back gesture asks before it ends the lesson ([REQ-037](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-037)).
+    // back gesture never closes the app ([REQ-037](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-037)).
     private var lessonShown = false
 
     // The path of the website's page shown, e.g. /learn, for the back gesture.
     private var currentPath: String? = null
 
-    // Whether the question before ending a lesson is on screen. Compose state.
-    private var asksBeforeEndingLesson by mutableStateOf(false)
-
-    // Enabled while the back gesture goes back in the website or asks before ending a lesson; disabled,
-    // Android closes the app.
+    // Enabled while the back gesture goes back in the website or a lesson is shown; disabled, Android closes
+    // the app.
     private val backInWebsite = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
             when (currentBackAction()) {
-                BackAction.ASK_BEFORE_ENDING_LESSON -> asksBeforeEndingLesson = true
                 BackAction.GO_BACK -> webView?.goBack()
-                BackAction.CLOSE_APP -> Unit
+                BackAction.STAY, BackAction.CLOSE_APP -> Unit
             }
         }
     }
@@ -180,7 +174,6 @@ class MainActivity : ComponentActivity() {
         showWebsite(savedInstanceState)
         setContent {
             WebsiteScreen(webView, noConnectionState, ::reloadFailedPage, showsMicrophoneHint, ::onMicrophoneHintClosed)
-            EndLessonQuestion(asksBeforeEndingLesson, onAnswer = ::onEndLessonAnswered)
         }
     }
 
@@ -413,7 +406,6 @@ class MainActivity : ComponentActivity() {
     // While they are hidden, a swipe from the screen's edge shows them for a moment, as in a full-screen video.
     private fun onLessonStateChanged(isShown: Boolean) {
         lessonShown = isShown
-        if (!isShown) asksBeforeEndingLesson = false
         val bars = WindowCompat.getInsetsController(window, window.decorView)
         bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         if (isShown) bars.hide(WindowInsetsCompat.Type.systemBars()) else bars.show(WindowInsetsCompat.Type.systemBars())
@@ -425,15 +417,6 @@ class MainActivity : ComponentActivity() {
 
     private fun updateBackGesture() {
         backInWebsite.isEnabled = currentBackAction() != BackAction.CLOSE_APP
-    }
-
-    // The learner answered the question before ending a lesson. Ending goes back to the page before the
-    // lesson, as the website's own close control does; without one, to the learning path.
-    private fun onEndLessonAnswered(endsLesson: Boolean) {
-        asksBeforeEndingLesson = false
-        if (!endsLesson) return
-        val view = webView ?: return
-        if (view.canGoBack()) view.goBack() else view.loadUrl(START_URL)
     }
 
     // The Play Store's page of the WebView the phone uses, in the Play Store app if there is one, else in the
@@ -501,28 +484,6 @@ private fun WebsiteScreen(
                 MicrophoneHint(showsMicrophoneHint, onMicrophoneHintClosed, Modifier.align(Alignment.BottomCenter))
             }
         }
-    }
-}
-
-/**
- * The question before the back gesture ends a lesson
- * ([REQ-037](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-037)).
- * The buttons name what they do. Tapping outside the dialog or the back gesture again keeps the lesson.
- *
- * @param onAnswer called with true when the learner chose to end the lesson, false otherwise.
- */
-@Composable
-private fun EndLessonQuestion(isShown: Boolean, onAnswer: (endsLesson: Boolean) -> Unit) {
-    if (!isShown) return
-    val colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
-    MaterialTheme(colorScheme = colorScheme) {
-        AlertDialog(
-            onDismissRequest = { onAnswer(false) },
-            title = { Text(stringResource(R.string.end_lesson_title)) },
-            text = { Text(stringResource(R.string.end_lesson_text)) },
-            confirmButton = { TextButton(onClick = { onAnswer(true) }) { Text(stringResource(R.string.end_lesson_end)) } },
-            dismissButton = { TextButton(onClick = { onAnswer(false) }) { Text(stringResource(R.string.end_lesson_keep)) } },
-        )
     }
 }
 

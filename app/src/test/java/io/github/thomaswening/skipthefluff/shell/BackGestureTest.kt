@@ -56,21 +56,21 @@ class BackGestureTest {
     }
 
     @Test
-    fun `during a lesson back asks before ending it`() {
+    fun `during a lesson back goes back in the website, which asks before ending it`() {
         // Act
         val action = backGestureAction(path = "/lesson", canGoBack = true, lessonShown = true)
 
         // Assert
-        assertEquals(BackAction.ASK_BEFORE_ENDING_LESSON, action)
+        assertEquals(BackAction.GO_BACK, action)
     }
 
     @Test
-    fun `during a lesson without history back still asks instead of closing the app`() {
+    fun `during a lesson without history back does nothing instead of closing the app`() {
         // Act
         val action = backGestureAction(path = "/lesson", canGoBack = false, lessonShown = true)
 
         // Assert
-        assertEquals(BackAction.ASK_BEFORE_ENDING_LESSON, action)
+        assertEquals(BackAction.STAY, action)
     }
 
     @Test
