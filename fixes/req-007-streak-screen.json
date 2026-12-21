@@ -1,0 +1,9 @@
+{
+  "requirement": "REQ-007",
+  "disputed": false,
+  "markers": [
+    { "selector": "[data-test='streak-slide']" }
+  ],
+  "action": "hide",
+  "possiblyBrokenAfterLessons": 5
+}

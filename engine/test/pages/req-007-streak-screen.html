@@ -1,0 +1,18 @@
+<!doctype html>
+<!-- Test page for fixes/req-007-streak-screen.json, written by hand on 21 December 2026. It stands for the streak
+     screen (REQ-007) after the first lesson of a day, observed in the WebView's DevTools (chrome://inspect) on the
+     reference device the same day: one slide (data-test="streak-slide") among the slides after a lesson, with the
+     lesson's one continue button (data-test="player-next") below them. The texts are made up. The decoys must stay
+     visible. -->
+<div id="root">
+  <div data-test="made-up-slides">
+    <div data-test="streak-slide">
+      <div data-test="made-up-streak-count">Made-up day count</div>
+      <div role="progressbar">Made-up week bar</div>
+    </div>
+  </div>
+  <div data-test="made-up-streak-on-path">Made-up streak counter of the learning path</div>
+  <div>
+    <button data-test="player-next">Made-up continue</button>
+  </div>
+</div>

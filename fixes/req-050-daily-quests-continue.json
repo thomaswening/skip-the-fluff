@@ -1,0 +1,10 @@
+{
+  "requirement": "REQ-050",
+  "disputed": false,
+  "markers": [
+    { "selector": "#root:has([data-test='daily-quest-progress-slide']):not(:has([data-test='session-complete-slide'], [data-test='streak-slide'])) [data-test='player-next']" },
+    { "selector": "[data-test='daily-quest-progress-slide']" }
+  ],
+  "action": "press",
+  "possiblyBrokenAfterLessons": 5
+}

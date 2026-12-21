@@ -168,6 +168,24 @@ test("REQ-012: a press fix clicks its one control once, however often the page c
   expect(await clickedElementCount(page)).toBe(1);
 });
 
+test("REQ-012: two press fixes that name the same control each click it once, in turn", async ({ page }) => {
+  // Arrange
+  const firstSlideFix = pressFix("made-up-first", [{ selector: "body:has([data-test='made-up-first-slide']) [data-test='made-up-continue']" }]);
+  const secondSlideFix = pressFix("made-up-second", [{ selector: "body:has([data-test='made-up-second-slide']) [data-test='made-up-continue']" }]);
+  await openWithEngine(page, "engine-press-shared-control.html", [firstSlideFix, secondSlideFix]);
+  await settle(page);
+  const clicksOnFirstSlide = await clickCounts(page, "[data-test='made-up-continue']");
+
+  // Act
+  await removeElements(page, "made-up-first-slide");
+  await addElement(page, "made-up-second-slide", "Made-up second slide");
+  await settle(page);
+
+  // Assert
+  expect(clicksOnFirstSlide).toEqual([1]);
+  expect(await clickCounts(page, "[data-test='made-up-continue']")).toEqual([2]);
+});
+
 test("REQ-042: a press fix tells the app it took effect, once", async ({ page }) => {
   // Arrange
   await openWithEngine(page, "engine-press.html", [closeFix]);
