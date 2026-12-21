@@ -28,6 +28,12 @@
  */
 
 /**
+ * For each control a press fix clicked, the names of the fixes that clicked it. Several fixes may name the same
+ * control, such as the one continue button below all the screens after a lesson.
+ * @typedef {WeakMap<Element, Set<string>>} PressedControls
+ */
+
+/**
  * What the app passes to the engine when it registers it.
  * @typedef {object} EngineConfiguration
  * @property {Marker[]} exerciseMarkers from fixes/exercise-markers.json; any visible match stops every fix
@@ -67,8 +73,8 @@ function startFixEngine(configuration) {
   const appChannel = findAppChannel();
   const activeFixes = [...configuration.fixes];
   const lessonState = { isShown: false };
-  /** @type {WeakSet<Element>} */
-  const pressedControls = new WeakSet();
+  /** @type {PressedControls} */
+  const pressedControls = new WeakMap();
 
   addHidingStyleSheet();
   // Tagging an element is a change too. It starts one more round, which finds nothing new to tag.
@@ -106,7 +112,7 @@ function reportLessonChange(lessonMarkers, lessonState, appChannel) {
  * Runs every active fix once, unless an exercise is visible. A fix that throws is removed from `activeFixes`.
  * @param {Marker[]} exerciseMarkers
  * @param {NamedFix[]} activeFixes changed: a failed fix is removed
- * @param {WeakSet<Element>} pressedControls changed: every control a press fix clicked
+ * @param {PressedControls} pressedControls changed: every control a press fix clicked
  * @param {AppChannel | undefined} appChannel
  */
 function applyFixes(exerciseMarkers, activeFixes, pressedControls, appChannel) {
@@ -138,7 +144,7 @@ function isExerciseVisibleOrUnknown(exerciseMarkers) {
  * ([REQ-025](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-025)).
  * @param {NamedFix} fix
  * @param {NamedFix[]} activeFixes changed: the fix is removed when it fails
- * @param {WeakSet<Element>} pressedControls changed: the control a press fix clicked
+ * @param {PressedControls} pressedControls changed: the control a press fix clicked
  * @param {AppChannel | undefined} appChannel
  */
 function applyFixSafely(fix, activeFixes, pressedControls, appChannel) {
@@ -171,12 +177,13 @@ function applyHideFix(fix) {
 }
 
 /**
- * Clicks the one control the fix's first marker matches when all its markers match, once for each control element.
+ * Clicks the one control the fix's first marker matches when all its markers match, once for each control element
+ * and fix. Another fix may still click the same control once.
  * IF the first marker matches more than one element, THEN nothing is clicked: the control is not identified with
  * confidence ([REQ-012](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-012)).
  * The control may be hidden by another fix: a click still reaches the website's own handler.
  * @param {NamedFix} fix
- * @param {WeakSet<Element>} pressedControls changed: the clicked control is added
+ * @param {PressedControls} pressedControls changed: the fix is recorded for the clicked control
  * @returns {number} 1 when a control was clicked, otherwise 0
  */
 function applyPressFix(fix, pressedControls) {
@@ -185,11 +192,16 @@ function applyPressFix(fix, pressedControls) {
     return 0;
   }
   const controls = matchesPerMarker[0];
-  if (controls.length !== 1 || pressedControls.has(controls[0])) {
+  if (controls.length !== 1) {
     return 0;
   }
   const control = controls[0];
-  pressedControls.add(control);
+  const fixesThatPressed = pressedControls.get(control) ?? new Set();
+  if (fixesThatPressed.has(fix.name)) {
+    return 0;
+  }
+  fixesThatPressed.add(fix.name);
+  pressedControls.set(control, fixesThatPressed);
   if (control instanceof HTMLElement) {
     control.click();
   } else {

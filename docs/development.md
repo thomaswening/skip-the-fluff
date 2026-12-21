@@ -369,6 +369,7 @@ Each test loads a [test page](glossary.md#test-page) from `engine/test/pages/`. 
 | the first marker matches two controls | nothing is clicked, nothing sent | the control is not identified with confidence |
 | a visible exercise | nothing is clicked | the guard |
 | the control hidden by a `hide` fix | it is still clicked once | a hidden screen's close control must still reach the website |
+| two fixes name the same control, each for its own screen | each fix clicks it once, when its own screen shows | the website moves through the screens after a lesson with one continue button |
 
 **Rule: the engine tells the app when a lesson starts and ends** ([REQ-013](requirements.md#req-013), [REQ-037](requirements.md#req-037)). A lesson is shown while any marker of `fixes/lesson-markers.json` matches a visible element. The tests are in `engine/test/lesson-state.spec.js`.
 
