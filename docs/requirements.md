@@ -6,7 +6,7 @@ Version: 0.16 | 21 December 2026
 - Sixteenth version, during phase 3 of the [roadmap](roadmap.md) (21 December 2026).
   Version 0.3 was accepted by Thomas as good enough to design against on 8 November 2026.
   Design decisions are recorded as [ADRs](glossary.md#adr) in [docs/adr](adr/README.md), and the design as a whole in the [architecture overview](architecture.md).
-  This pass adds [REQ-054](#req-054), a friend's achievement shown on the [learning path](glossary.md#learning-path), and [REQ-055](#req-055), the course score's progress after a lesson.
+  This pass adds [REQ-054](#req-054), a friend's achievement shown on the [learning path](glossary.md#learning-path), [REQ-055](#req-055), the course score's progress after a lesson, and [REQ-056](#req-056), the completed unit after a lesson.
   The pass before settled the scope of the first release: [REQ-008](#req-008) and [REQ-009](#req-009) are withdrawn, and [REQ-010](#req-010) waits for a [spike](glossary.md#spike) ([OPEN-L](#open-l)).
 - The first release is a sideloaded Android app that shows the Duolingo website with the distractions in [section 2](#2-distraction-removal) removed.
   It has a menu button for settings, about and problem reports, an opt-in update check, and handles the back gesture, the microphone, [autofill](glossary.md#autofill) and a missing network.
@@ -132,6 +132,7 @@ It asked that promotions for Super or Max not be shown.
 <a id="req-009"></a>**REQ-009 — Unit-completion animation (SHALL).**
 **Withdrawn** (Thomas, 21 December 2026): no release has to meet this requirement.
 It asked that the learner can continue within 1 second of the unit-completion animation appearing.
+The screen that celebrates a completed unit was seen later the same day and is covered by [REQ-056](#req-056).
 
 - **Rationale:** Thomas never saw the animation on the website, so it could not be measured ([REQ-034](#req-034)).
   An animation seen later becomes a new requirement through [OPEN-A](#open-a).
@@ -212,6 +213,16 @@ Its fix is not disputed: the course score shows at the top of the [learning path
 
 - **Evidence:** seen by Thomas after a lesson, between the lesson summary and the Legendary offer: "You're a step closer to increasing your Dutch Score!" with a bar from 25 to 26 (21 December 2026).
 - **Decided:** Thomas, 21 December 2026.
+
+<a id="req-056"></a>**REQ-056 — The completed unit after a lesson (SHALL).**
+WHEN, after the lesson that completes a unit, the website shows a screen that celebrates the completed unit, THEN Skip the Fluff SHALL NOT display it.
+WHEN hiding the screen would leave the learner stuck, THEN Skip the Fluff SHALL press the lesson's own continue control.
+Its fix is not disputed: the screen only celebrates.
+
+- **Evidence:** seen by Thomas after the last lesson of a unit, between the course score's progress and the leaderboard welcome: "You completed Unit 16!" with a picture and a continue button (21 December 2026).
+- **Decided:** Thomas, 21 December 2026.
+- **Note:** [REQ-009](#req-009), withdrawn the same morning, asked only that the learner can continue within 1 second of a unit-completion animation.
+  The screen seen later is still and is removed instead.
 
 <a id="req-012"></a>**REQ-012 — Acting only on non-exercise screens (SHALL).**
 To remove a non-exercise screen, Skip the Fluff SHALL hide it wherever hiding alone lets the learner continue.
@@ -569,7 +580,7 @@ Which further non-exercise screens should Skip the Fluff remove?
   Each becomes a requirement in [section 2](#2-distraction-removal).
 - **Dropped:** the puzzle animation and its screen, reported by Thomas on 8 November 2026: it shows only in Duolingo's app, not on the website (Thomas, 21 December 2026).
 - **Reported with screenshots on 19 December 2026:** the streak screen, which [REQ-007](#req-007) covers as written; the daily-quest update ([REQ-050](#req-050)); the chest reward after a lesson ([REQ-051](#req-051)); the Legendary challenge offer ([REQ-052](#req-052)); the chest on the learning path ([REQ-053](#req-053)).
-- **Seen by Thomas on 21 December 2026:** the leaderboard welcome after a lesson, which [REQ-006](#req-006) covers as written; a friend's achievement on the learning path ([REQ-054](#req-054)); the course score's progress after a lesson ([REQ-055](#req-055)).
+- **Seen by Thomas on 21 December 2026:** the leaderboard welcome after a lesson, which [REQ-006](#req-006) covers as written; a friend's achievement on the learning path ([REQ-054](#req-054)); the course score's progress after a lesson ([REQ-055](#req-055)); the completed unit after a lesson ([REQ-056](#req-056)).
 - **Decided:** the screens after the last exercise of a lesson (lesson summary, streak extended, daily-quest progress, chests, XP-boost and friend-quest offers) get no general rule: each is collected here like any other screen.
   Decided by Thomas, 8 November 2026.
 - **Needed by:** [Phase 3](roadmap.md#phase-3-the-remaining-fixes), one screen at a time; collected continuously.
@@ -695,4 +706,4 @@ Each decision is recorded, with who took it and when, in the requirement or open
 | 0.13 | 21 Dec 2026 | Phase 3 | [REQ-006](#req-006) records the leaderboard welcome after a lesson, which Thomas saw on 21 December 2026, so it is no longer marked as not seen. Its fix is not disputed. Decided by Thomas, 21 December 2026. |
 | 0.14 | 21 Dec 2026 | Editorial | No requirement or open decision changed. Each is now written as its statement followed by a labelled list (acceptance, measurement, rationale, evidence, who decided, notes), one sentence per line, as the project-inception format asks; long enumerations in [REQ-003](#req-003), [REQ-020](#req-020) and [REQ-030](#req-030) are lists. Each open decision states its question as a question. The conventions say how a requirement is laid out. Asked for by Thomas, who found the one-line entries illegible and their diffs a wall of text, 21 December 2026. |
 | 0.15 | 21 Dec 2026 | Scope of the first release | Withdraws [REQ-008](#req-008) and [REQ-009](#req-009): their screens were never seen, so they cannot be accepted. Each is cut to a stub that keeps its ID, says what it asked and why it was withdrawn; the [disputed-fix](#requirement-conventions) table, the reference device and [OPEN-F](#open-f) no longer depend on their text. [OPEN-A](#open-a) drops the puzzle animation, which shows only in Duolingo's app; the table names the streak screen as its example instead. [REQ-010](#req-010) records that the "important words" preview is the listening-lesson intro, not a screen of its own; the exercise that matches audio snippets to written words stays. [REQ-034](#req-034) no longer names [REQ-009](#req-009) as its example. [REQ-006](#req-006) records that the leaderboard welcome shows often. [REQ-010](#req-010) stays and opens [OPEN-L](#open-l): a spike shows whether the intro and outro can be removed. The conventions forbid MAY and keep IF for faults; the disputed-fix rule decides instead of MAY, and [REQ-033](#req-033), [REQ-038](#req-038), [REQ-045](#req-045), [REQ-048](#req-048) and [REQ-049](#req-049) use WHEN for conditions that are no faults. The settled open decisions [OPEN-C](#open-c), [OPEN-D](#open-d), [OPEN-E](#open-e), [OPEN-F](#open-f) and [OPEN-H](#open-h) drop their Needed by notes. Decided by Thomas, 21 December 2026. |
-| 0.16 | 21 Dec 2026 | Phase 3 | Adds [REQ-054](#req-054): a notification about a friend's achievement, such as a streak, is not shown; its own dismiss control is pressed only where hiding leaves the learner stuck, never the one that congratulates. Not disputed. Adds [REQ-055](#req-055): the screen with the progress towards the course's next score after a lesson is not shown; its own continue control is pressed where hiding leaves the learner stuck. Not disputed: the score shows on the learning path. Both seen and decided by Thomas, 21 December 2026; recorded in [OPEN-A](#open-a). |
+| 0.16 | 21 Dec 2026 | Phase 3 | Adds [REQ-054](#req-054): a notification about a friend's achievement, such as a streak, is not shown; its own dismiss control is pressed only where hiding leaves the learner stuck, never the one that congratulates. Not disputed. Adds [REQ-055](#req-055): the screen with the progress towards the course's next score after a lesson is not shown; its own continue control is pressed where hiding leaves the learner stuck. Not disputed: the score shows on the learning path. Adds [REQ-056](#req-056): the screen that celebrates a completed unit is not shown; the lesson's continue control is pressed. Not disputed; [REQ-009](#req-009) points to it. All three seen and decided by Thomas, 21 December 2026; recorded in [OPEN-A](#open-a). |
