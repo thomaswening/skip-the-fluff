@@ -90,3 +90,16 @@ test("REQ-013: the real lesson markers find the lesson on the lesson test page",
   // Assert
   expect(await sentMessages(page)).toEqual([LESSON_STARTED]);
 });
+
+test("REQ-013: the real lesson markers find a story on the story test page", async ({ page }) => {
+  // Arrange
+  const fixesDirectory = path.join(__dirname, "..", "..", "fixes");
+  const lessonMarkers = JSON.parse(fs.readFileSync(path.join(fixesDirectory, "lesson-markers.json"), "utf8"));
+
+  // Act
+  await openWithEngine(page, "lesson-markers-story.html", [], { lessonMarkers });
+  await settle(page);
+
+  // Assert
+  expect(await sentMessages(page)).toEqual([LESSON_STARTED]);
+});

@@ -1,3 +1,4 @@
 [
-  { "selector": "[data-test='quit-button']" }
+  { "selector": "[data-test='quit-button']" },
+  { "selector": "[data-test='close-button-stories']" }
 ]
