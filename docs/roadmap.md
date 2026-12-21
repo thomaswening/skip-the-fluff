@@ -1,5 +1,5 @@
 # Skip the Fluff: Implementation Roadmap
-Draft | 19 December 2026 | Based on requirements v0.10
+Draft | 21 December 2026 | Based on requirements v0.15
 
 This document says in which order Skip the Fluff is built. **What** it must do is in [requirements.md](requirements.md), **how** it is built in the [architecture overview](architecture.md), and **why** in the [architecture decision records](adr/README.md) ([ADRs](glossary.md#adr)).
 
@@ -33,11 +33,30 @@ Updated after each completed slice. As of 21 December 2026:
 | [0: Foundations](#phase-0-foundations) | done | 9 November 2026 |
 | [1: The shell](#phase-1-the-shell) | done | 11 November 2026 |
 | [2: Fix engine and first fix](#phase-2-fix-engine-and-first-fix) | done; [REQ-005](requirements.md#req-005) accepted 5 of 5 | 19 December 2026 |
-| [3: The remaining fixes](#phase-3-the-remaining-fixes) | in progress: requirements [REQ-050](requirements.md#req-050) to [REQ-053](requirements.md#req-053) written, [REQ-010](requirements.md#req-010) extended to the listening outro; the engine's `press` action built for [REQ-005](requirements.md#req-005), whose hidden prompt kept the page from scrolling (accepted 5 of 5); fixes for the streak screen ([REQ-007](requirements.md#req-007)) and the daily-quest update ([REQ-050](requirements.md#req-050)) built, awaiting acceptance; the leaderboard welcome seen ([REQ-006](requirements.md#req-006)) | |
+| [3: The remaining fixes](#phase-3-the-remaining-fixes) | in progress: see [the fixes](#the-fixes) below | |
 | [4: Menu, settings and reports](#phase-4-menu-settings-and-reports) | not started | |
 | [5: First release](#phase-5-first-release) | not started | |
 
-Next: acceptance of the streak and daily-quest fixes, then the leaderboard welcome ([REQ-006](requirements.md#req-006)), the listening-lesson intro and outro, the Legendary challenge offer and the chest reward after a lesson. The chest on the [learning path](glossary.md#learning-path) comes last.
+Next: acceptance of the streak and daily-quest fixes, then the leaderboard welcome ([REQ-006](requirements.md#req-006)), the [spike](glossary.md#spike) on the listening-lesson intro and outro ([OPEN-L](requirements.md#open-l)), the Legendary challenge offer and the chest reward after a lesson. The chest on the [learning path](glossary.md#learning-path) comes last.
+
+### The fixes
+
+Every screen that phase 3 removes, with the state of its [fix](glossary.md#fix). A fix is accepted on 5 occasions on the [reference device](glossary.md#reference-device) ([REQ-034](requirements.md#req-034)); the counts are in the [manual-verification record](manual-verification.md). The fix files are in [fixes/](../fixes/README.md).
+
+| Screen | Requirement | Fix files | State |
+|---|---|---|---|
+| "Use the app" prompt, which also kept the [learning path](glossary.md#learning-path) from scrolling | [REQ-005](requirements.md#req-005) | [req-005-app-prompt.json](../fixes/req-005-app-prompt.json), [req-005-app-prompt-close.json](../fixes/req-005-app-prompt-close.json) | accepted 5 of 5 |
+| Streak screen after the day's first lesson | [REQ-007](requirements.md#req-007) | [req-007-streak-screen.json](../fixes/req-007-streak-screen.json), [req-007-streak-screen-continue.json](../fixes/req-007-streak-screen-continue.json) | built, awaiting acceptance (0 of 5) |
+| Daily-quest update after a lesson | [REQ-050](requirements.md#req-050) | [req-050-daily-quests.json](../fixes/req-050-daily-quests.json), [req-050-daily-quests-continue.json](../fixes/req-050-daily-quests-continue.json) | built, awaiting acceptance (1 of 5) |
+| Leaderboard welcome after a lesson | [REQ-006](requirements.md#req-006) | none yet | to build |
+| Listening-lesson intro (the ["important words" preview](glossary.md#important-words-preview)) and outro | [REQ-010](requirements.md#req-010) | none yet | to build, after the spike of [OPEN-L](requirements.md#open-l) |
+| Legendary challenge offer after a lesson | [REQ-052](requirements.md#req-052) | none yet | to build |
+| Chest reward after a lesson | [REQ-051](requirements.md#req-051) | none yet | to build |
+| Chest on the learning path | [REQ-053](requirements.md#req-053) | none yet | to build, last |
+| Super and Max upsells | [REQ-008](requirements.md#req-008) | none | withdrawn: never seen |
+| Unit-completion animation | [REQ-009](requirements.md#req-009) | none | withdrawn: never seen |
+
+The order of the rows is the order in which the fixes are built.
 
 ```mermaid
 flowchart LR
@@ -89,11 +108,13 @@ One pull request per fix: leaderboard and league popups, streak and reminder nag
 
 On 19 December 2026 Thomas reported that most of the screens above do not appear on the website: the leaderboard and league popups, the Super and Max upsells, the unit-completion animation and the listening-lesson intro are marked as not seen. Their fixes wait until he sees them. He reported four new screens instead ([REQ-050](requirements.md#req-050) to [REQ-053](requirements.md#req-053)) and the streak screen of [REQ-007](requirements.md#req-007). Their fixes come easiest first, the streak screen first. On 20 December 2026 he saw the intro and the outro of a listening lesson. [REQ-010](requirements.md#req-010) now covers both and is no longer marked as not seen. The chest on the [learning path](glossary.md#learning-path) comes last.
 
+On 21 December 2026 Thomas settled the scope of the first release. [REQ-008](requirements.md#req-008) (Super and Max upsells) and [REQ-009](requirements.md#req-009) (unit-completion animation) are withdrawn: their screens were never seen, so their fixes could never be accepted. A screen seen later becomes a new requirement through [OPEN-A](requirements.md#open-a). [REQ-010](requirements.md#req-010) stays in the first release, but its fix is built only after a short [spike](glossary.md#spike) has shown whether the intro can be skipped and the audio silenced within [REQ-012](requirements.md#req-012) ([OPEN-L](requirements.md#open-l)). The puzzle animation is dropped: it shows only in Duolingo's app, not on the website. The "important words" preview is the listening-lesson intro, not a screen of its own. [The fixes](#the-fixes) shows where each screen stands.
+
 A fix is built only after Thomas has seen its screen in the debug app and taken a screenshot, as [OPEN-A](requirements.md#open-a) already asks for new screens. Its [markers](glossary.md#marker) and its [test page](glossary.md#test-page) come from that screen in DevTools on the reference device ([ADR-0007](adr/0007-testing-fixes.md), point 2). Thomas decided this on 12 November 2026: by then he had seen only the "use the app" prompt in the debug app, none of the screens above.
 
-- Requirements: [REQ-006](requirements.md#req-006), [REQ-007](requirements.md#req-007), [REQ-008](requirements.md#req-008), [REQ-009](requirements.md#req-009), [REQ-010](requirements.md#req-010), [REQ-011](requirements.md#req-011), [REQ-050](requirements.md#req-050), [REQ-051](requirements.md#req-051), [REQ-052](requirements.md#req-052), [REQ-053](requirements.md#req-053)
-- Resolves: nothing
-- Needs: [OPEN-A](requirements.md#open-a), one screen at a time; collected continuously
+- Requirements: [REQ-006](requirements.md#req-006), [REQ-007](requirements.md#req-007), [REQ-010](requirements.md#req-010), [REQ-011](requirements.md#req-011), [REQ-050](requirements.md#req-050), [REQ-051](requirements.md#req-051), [REQ-052](requirements.md#req-052), [REQ-053](requirements.md#req-053); [REQ-008](requirements.md#req-008) and [REQ-009](requirements.md#req-009) withdrawn
+- Resolves: [OPEN-L](requirements.md#open-l), with a spike
+- Needs: [OPEN-A](requirements.md#open-a), one screen at a time; collected continuously. [OPEN-L](requirements.md#open-l), before the fix of [REQ-010](requirements.md#req-010)
 
 ### Phase 4: Menu, settings and reports
 
@@ -109,11 +130,11 @@ The ADR on the release workflow decides the signing job in the `release` environ
 
 - Requirements: [REQ-002](requirements.md#req-002), [REQ-026](requirements.md#req-026), [REQ-027](requirements.md#req-027), [REQ-028](requirements.md#req-028), [REQ-030](requirements.md#req-030), [REQ-032](requirements.md#req-032), [REQ-043](requirements.md#req-043), [REQ-047](requirements.md#req-047)
 - Resolves: the release workflow ADR (to be written)
-- Needs: a volunteer for [REQ-032](requirements.md#req-032)'s test, found before this phase starts
+- Needs: a volunteer for [REQ-032](requirements.md#req-032)'s test, found before this phase starts; every fix of phase 3 accepted 5 of 5 ([the fixes](#the-fixes))
 
 ### First release
 
-Thomas merges the [release PR](glossary.md#release-pr) and approves the signing job. The release has every SHALL and SHOULD of [sections 1 to 9 of the requirements](requirements.md#1-purpose-and-users) that is not a COULD. It ships with these interim behaviours:
+Thomas merges the [release PR](glossary.md#release-pr) and approves the signing job. The release has every SHALL and SHOULD of [sections 1 to 9 of the requirements](requirements.md#1-purpose-and-users) that is not a COULD. The withdrawn [REQ-008](requirements.md#req-008) and [REQ-009](requirements.md#req-009) are not part of it. [REQ-010](requirements.md#req-010) is, unless the spike of [OPEN-L](requirements.md#open-l) shows it cannot be met; Thomas then decides again. It ships with these interim behaviours:
 
 - Google, Facebook and Apple sign-in open in the default browser ([REQ-015](requirements.md#req-015)), so learners sign in with email and password.
 - Updates are installed by downloading the APK in the browser, as in the installation guide.
@@ -155,6 +176,7 @@ Each of these is a COULD and starts with its open decision. The phases are numbe
 | [OPEN-H](requirements.md#open-h) (resolved 9 November 2026: landscape works) | Phase 1 (orientation) |
 | Testing fixes and the engine ([ADR-0007](adr/0007-testing-fixes.md), decided 11 November 2026) | Phase 2 |
 | [OPEN-A](requirements.md#open-a) | Phase 3, each new fix; collected continuously |
+| [OPEN-L](requirements.md#open-l) | Phase 3, before the fix of [REQ-010](requirements.md#req-010) |
 | [OPEN-J](requirements.md#open-j) | Phase 4 (the report) |
 | The release workflow (ADR to be written) | Phase 5 |
 | [OPEN-B](requirements.md#open-b) | Phase 6 |

@@ -68,7 +68,7 @@ Fixed labels after an entry relate it to others: **Kind of** names the broader t
 - Kind of: [Gradle](#gradle)
 - Not to be confused with: a Kotlin package, which is a namespace and sets no boundary
 
-<a id="important-words-preview"></a>**"important words" preview** *(project)*: the screen before the first exercise of a listening lesson that lists the lesson's new words and plays them as audio. Example: a list of five French words, each with a speaker button.
+<a id="important-words-preview"></a>**"important words" preview** *(project)*: the intro of a listening lesson, the animated screen with spoken audio before its first exercise ([REQ-010](requirements.md#req-010)). Duolingo's app lets the learner skip it; the website does not. It is not the exercise in which the learner matches audio snippets to the written words, which stays.
 
 - Kind of: [non-exercise screen](#non-exercise-screen)
 - Defined in: [REQ-010](requirements.md#req-010)

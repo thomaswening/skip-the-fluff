@@ -1,23 +1,25 @@
 # Skip the Fluff: Verifiable Product Requirements
-Version: 0.14 | 21 December 2026
+Version: 0.15 | 21 December 2026
 
 **Status:**
 
-- Fourteenth version, during phase 3 of the [roadmap](roadmap.md) (21 December 2026).
+- Fifteenth version, during phase 3 of the [roadmap](roadmap.md) (21 December 2026).
   Version 0.3 was accepted by Thomas as good enough to design against on 8 November 2026.
   Design decisions are recorded as [ADRs](glossary.md#adr) in [docs/adr](adr/README.md), and the design as a whole in the [architecture overview](architecture.md).
-  This pass changes no requirement: each one is now written as a statement followed by a labelled list, one sentence per line.
-  The pass before recorded the leaderboard screen after a lesson, which [REQ-006](#req-006) covers as written.
+  This pass settles the scope of the first release: [REQ-008](#req-008) and [REQ-009](#req-009) are withdrawn, because their screens were never seen.
+  [REQ-010](#req-010) stays, but a [spike](glossary.md#spike) first shows whether it can be met ([OPEN-L](#open-l)).
 - The first release is a sideloaded Android app that shows the Duolingo website with the distractions in [section 2](#2-distraction-removal) removed.
   It has a menu button for settings, about and problem reports, an opt-in update check, and handles the back gesture, the microphone, [autofill](glossary.md#autofill) and a missing network.
-- Still open: [OPEN-A](#open-a), [OPEN-B](#open-b), [OPEN-G](#open-g), [OPEN-I](#open-i), [OPEN-J](#open-j) and [OPEN-K](#open-k).
+- Still open: [OPEN-A](#open-a), [OPEN-B](#open-b), [OPEN-G](#open-g), [OPEN-I](#open-i), [OPEN-J](#open-j), [OPEN-K](#open-k) and [OPEN-L](#open-l).
   Open decisions are collected in [section 10](#open-decisions); how the document got here is in the [revision history](#revision-history).
 
 ## Requirement conventions
 
 **SHALL** = mandatory for the stated release; **SHOULD** = preferred, with an acceptable documented exception; **COULD** = optional or future capability.
 Each requirement has a stable ID and is never renumbered.
+Requirements use no **MAY**: a permission is a **SHALL** with a **WHEN** condition, plus a **SHALL NOT** for every other case.
 Conditions are expressed as **WHEN … THEN …**, **IF … THEN …**, **BEFORE …**, **WHILE …** or **AFTER …**.
+**WHEN** introduces every condition or event that triggers behaviour; **IF** introduces only a fault the product must survive, such as no network or a missing file.
 An implementation technique is not a product requirement unless explicitly stated.
 Items marked **OPEN** require a decision before they can be treated as acceptance criteria.
 **OUT OF SCOPE** marks a capability explicitly not required for the first release.
@@ -37,11 +39,11 @@ Claude proposes it and Thomas decides, by this rule of thumb:
 
 | The screen… | Then | Example |
 |---|---|---|
-| asks the learner to make a choice | it gets no fix; it stays shown | the out-of-hearts screen ([REQ-008](#req-008)) |
+| asks the learner to make a choice | it gets no fix; it stays shown | the out-of-hearts screen, which offers to refill hearts with gems, to practise or to quit |
 | shows information about the learner's own learning that is not easily found elsewhere | its fix is disputed and ships switched off | perhaps a lesson summary that lists the learner's mistakes |
-| only celebrates, promotes or nags | its fix is not disputed and ships switched on | the "use the app" prompt ([REQ-005](#req-005)), the puzzle animation ([OPEN-A](#open-a)) |
+| only celebrates, promotes or nags | its fix is not disputed and ships switched on | the "use the app" prompt ([REQ-005](#req-005)), the streak screen ([REQ-007](#req-007)) |
 
-WHEN learners ask in reports ([REQ-033](#req-033)) to keep a screen that a fix removes, THEN a later release MAY make that fix disputed.
+WHEN learners ask in reports ([REQ-033](#req-033)) to keep a screen that a fix removes, THEN Thomas SHALL decide again, by this rule of thumb, whether that fix is disputed, and the next release SHALL apply his decision.
 
 - **Rationale:** a choice belongs to the learner ([REQ-012](#req-012)); information about one's own learning is what other learners are most likely to miss.
 - **Decided:** rule of thumb proposed by Claude and accepted by Thomas in his review of the roadmap, 9 November 2026.
@@ -50,7 +52,7 @@ WHEN learners ask in reports ([REQ-033](#req-033)) to keep a screen that a fix r
 **Non-exercise screen** = any other screen in or around a lesson: intros, vocabulary previews, celebrations, animations, prompts and promotions.
 The distinction is what [REQ-012](#req-012) relies on.
 
-**Reference device** (used by [REQ-009](#req-009), [REQ-013](#req-013), [REQ-014](#req-014), [REQ-022](#req-022) and [REQ-034](#req-034)): Thomas's Samsung Galaxy S25 FE, in portrait orientation, with Chrome's current [WebView](glossary.md#webview).
+**Reference device** (used by [REQ-013](#req-013), [REQ-014](#req-014), [REQ-022](#req-022) and [REQ-034](#req-034)): Thomas's Samsung Galaxy S25 FE, in portrait orientation, with Chrome's current [WebView](glossary.md#webview).
 
 ## 1. Purpose and users
 
@@ -90,12 +92,12 @@ None of the fixes in this section is a [disputed fix](#requirement-conventions) 
 
 <a id="req-034"></a>**REQ-034 — Accepting a fix (SHALL).**
 A fix of this section SHALL count as working when, on the reference device, the screen it removes is not shown on 5 consecutive occasions on which the website would have shown it, and the learner can carry on each time as if they had closed it themselves.
-A requirement with its own Measurement line, such as [REQ-009](#req-009), is accepted by that line instead.
+A requirement with its own Measurement line is accepted by that line instead.
 The acceptance holds for the website as it was when the fix was last verified.
 AFTER Duolingo changes the website so that a fix no longer matches, [REQ-025](#req-025) governs until the fix is repaired.
 
 - **Rationale:** without an acceptance line, "SHALL NOT display it" could be read as a promise about every future version of the website, which no release can keep.
-  The count of 5 matches [REQ-009](#req-009) and [REQ-014](#req-014).
+  The count of 5 matches [REQ-014](#req-014).
 - **Decided:** Thomas, 8 November 2026.
 
 <a id="req-005"></a>**REQ-005 — "Use the app" prompts (SHALL).**
@@ -108,6 +110,7 @@ WHEN the website shows a leaderboard or league popup, THEN Skip the Fluff SHALL 
 Its fix is not disputed: the leaderboard tab shows the same standings at any time.
 
 - **Evidence:** seen so far: the screen that welcomes the learner to the week's leaderboard, after a lesson (Thomas, 21 December 2026).
+  It shows each time the learner gets into a leaderboard, which can be several times a week or even a day (Thomas, 21 December 2026), so its 5 occasions ([REQ-034](#req-034)) do not take 5 weeks.
 - **Decided:** Thomas, 21 December 2026.
 
 <a id="req-007"></a>**REQ-007 — Streak and reminder nags (SHALL).**
@@ -118,33 +121,36 @@ The streak also shows at the top of the [learning path](glossary.md#learning-pat
 - **Evidence:** seen so far: the screen with the day count and the week's bar that follows the first lesson of a day (Thomas, 19 December 2026).
 
 <a id="req-008"></a>**REQ-008 — Super and Max upsells (SHALL).**
-WHEN the website shows an advertisement or promotion for Super or Max, THEN Skip the Fluff SHALL NOT display it.
-It SHALL NOT unlock or imitate any paid feature ([REQ-003](#req-003)).
-The screen shown when the learner runs out of hearts is not an upsell in this sense: it offers choices the learner must make (refill with gems, practise to earn hearts, quit), so Skip the Fluff SHALL show it unchanged, its Super option included.
+**Withdrawn** (Thomas, 21 December 2026): no release has to meet this requirement.
+It asked that promotions for Super or Max not be shown.
 
-- **Decided:** Thomas, 8 November 2026.
-- **Note:** not seen on the website as of 19 December 2026 (Thomas): its fix is built once Thomas sees the screen in the debug app.
+- **Rationale:** Thomas never saw such a screen on the website, so no fix could be built or accepted ([REQ-034](#req-034)).
+  [REQ-003](#req-003) still excludes unlocking paid features, and the rule of thumb for a [disputed fix](#requirement-conventions) keeps the out-of-hearts screen shown.
+  A promotion seen later becomes a new requirement through [OPEN-A](#open-a).
+- **Note:** the full text is in git, in version 0.14 of this document.
 
 <a id="req-009"></a>**REQ-009 — Unit-completion animation (SHALL).**
-WHEN the learner completes a unit, THEN the learner SHALL be able to continue within 1 second of the completion animation appearing.
+**Withdrawn** (Thomas, 21 December 2026): no release has to meet this requirement.
+It asked that the learner can continue within 1 second of the unit-completion animation appearing.
 
-- **Measurement:** on the reference device, from the first frame of the animation to the next screen being shown or a continue control being usable, over 5 unit completions; every one within 1 second.
-- **Decided:** threshold decided by Thomas, 8 November 2026 ([OPEN-F](#open-f)).
-- **Note:** not seen on the website as of 19 December 2026 (Thomas): its fix is built once Thomas sees the screen in the debug app.
+- **Rationale:** Thomas never saw the animation on the website, so it could not be measured ([REQ-034](#req-034)).
+  An animation seen later becomes a new requirement through [OPEN-A](#open-a).
+- **Note:** the full text is in git, in version 0.14 of this document.
 
 <a id="req-010"></a>**REQ-010 — Listening-lesson intro and outro (SHALL).**
 WHEN a listening lesson starts, THEN the first screen the learner sees SHALL be its first exercise.
-Neither the intro (which Duolingo's app lets the learner skip, unlike the website) nor the ["important words" preview](glossary.md#important-words-preview) SHALL be shown.
+Its intro, the ["important words" preview](glossary.md#important-words-preview), SHALL NOT be shown; Duolingo's app lets the learner skip it, unlike the website.
 WHEN the learner has answered the last exercise of a listening lesson, THEN Skip the Fluff SHALL NOT display the outro, the animation that closes the lesson, and SHALL NOT play its audio.
 The learner SHALL reach the screen the website shows after the outro.
 The intro SHALL NOT play its audio either.
 The fix is not disputed: the intro and the outro are animations whose spoken audio is the same in every lesson.
 
 - **Evidence:** intro and outro seen by Thomas on 20 December 2026, the outro added at his request the same day.
-  The "important words" preview has not been seen yet.
+  The "important words" preview is that intro, not a screen of its own (Thomas, 21 December 2026).
 - **Decided:** clarified by Thomas, 8 November 2026.
-- **Note:** the **"important words" preview** is the screen before the first exercise that lists the lesson's new words and plays them as audio.
-  It is not the exercise in which the learner matches audio snippets to their translations: that is an exercise, and [REQ-012](#req-012) forbids touching it.
+- **Note:** the exercise in which the learner matches audio snippets to the written words is not the preview.
+  It is an exercise and stays: [REQ-012](#req-012) forbids touching it.
+- **Open:** whether it can be met within [REQ-012](#req-012): the website offers no control that skips the intro ([OPEN-L](#open-l)).
 
 <a id="req-011"></a>**REQ-011 — Further distractions (SHOULD).**
 Further non-exercise screens that Thomas identifies from screenshots taken during use SHOULD be removed.
@@ -216,7 +222,7 @@ This behaviour SHALL NOT have a switch in settings ([REQ-018](#req-018)).
 
 <a id="req-045"></a>**REQ-045 — Screen orientation (SHALL).**
 Skip the Fluff SHALL allow the orientations the website allows in Chrome on the reference device.
-IF the website can be used in landscape there, THEN Skip the Fluff SHALL follow Android's auto-rotate setting; otherwise it SHALL stay in portrait.
+WHEN the website can be used in landscape there, THEN Skip the Fluff SHALL follow Android's auto-rotate setting; otherwise it SHALL stay in portrait.
 The promise of [REQ-013](#req-013) that an exercise fits without scrolling holds in portrait only.
 
 - **Decided:** Thomas, 8 November 2026.
@@ -250,14 +256,14 @@ On the learning path, the page the website shows after sign-in, the back gesture
 <a id="req-038"></a>**REQ-038 — Microphone and audio (SHALL).**
 WHEN the website asks for the microphone, THEN Skip the Fluff SHALL ask for Android's microphone permission if it has not been granted yet, and SHALL pass the learner's answer to the website.
 Audio SHALL play as it does in Chrome, without an extra tap.
-IF the learner refuses the microphone, THEN the website's own option to skip speaking exercises for now remains available; Skip the Fluff SHALL NOT use it on the learner's behalf ([REQ-012](#req-012)).
+WHEN the learner refuses the microphone, THEN the website's own option to skip speaking exercises for now remains available; Skip the Fluff SHALL NOT use it on the learner's behalf ([REQ-012](#req-012)).
 
 - **Acceptance:** on the reference device, a speaking exercise records the learner's voice and a listening exercise plays its audio by itself, as in Chrome.
 - **Rationale:** a WebView grants neither the microphone nor audio without a tap by default, so speaking exercises could not be answered and listening exercises would wait for a tap.
 - **Decided:** Thomas, 8 November 2026.
 
 <a id="req-049"></a>**REQ-049 — Switching the microphone on later (SHALL).**
-WHEN the website asks for the microphone, IF Android refuses it without its dialog or will not show its dialog again, because the learner has refused the microphone twice, THEN Skip the Fluff SHALL tell the learner that the microphone is off and where to switch it on.
+WHEN the website asks for the microphone and Android refuses it without its dialog or will not show its dialog again, because the learner has refused the microphone twice, THEN Skip the Fluff SHALL tell the learner that the microphone is off and where to switch it on.
 The message SHALL offer a button that opens the app's page in Android's settings.
 It SHALL show at most once per start of the app, in a bar at the bottom of the screen that the learner can close and that disappears by itself after a few seconds.
 The refusal SHALL still reach the website as in [REQ-038](#req-038).
@@ -336,7 +342,7 @@ Skip the Fluff SHALL have an about screen stating that it is unofficial, not aff
 
 <a id="req-033"></a>**REQ-033 — Reporting a broken fix from the app (SHOULD).**
 WHEN the learner meets a distraction that is back or a screen that was wrongly hidden, THEN they SHOULD be able to start a report from inside Skip the Fluff in at most two taps: the menu button ([REQ-035](#req-035)), then "Report a problem".
-IF Skip the Fluff offers this report, THEN the following hold.
+WHEN Skip the Fluff offers this report, THEN the following hold.
 By default the report SHALL open as a pre-filled email in the phone's mail app, addressed to the project's report address ([OPEN-J](#open-j)).
 A learner with a GitHub account SHALL be able to choose a pre-filled new issue in the repository instead, opened in the phone's default browser.
 In both cases the learner reviews the report, attaches a screenshot if they want and sends it themselves.
@@ -419,7 +425,7 @@ WHEN Google stops updating Chrome and its WebView for an Android version, THEN t
 <a id="req-048"></a>**REQ-048 — Unsupported WebView (SHALL).**
 IF at start the phone's [WebView](glossary.md#webview) lacks what the [fixes](glossary.md#fix) need, THEN Skip the Fluff SHALL show its own screen instead of the website.
 The screen SHALL say what is missing and SHALL have a button that opens the WebView's page in the Play Store.
-It SHALL say that IF no update is offered, THEN the phone is not supported, and how to uninstall the app.
+It SHALL say that the phone is not supported when no update is offered, and how to uninstall the app.
 It SHALL NOT offer to continue without fixes.
 
 - **Rationale:** Android checks only the Android version when it installs an app; the WebView is a separate app that updates on its own and can change after installation, so only the app itself can check it.
@@ -544,7 +550,7 @@ Which further non-exercise screens should Skip the Fluff remove?
 
 - **Candidates:** Thomas will send screenshots of screens to remove as they come up in lessons.
   Each becomes a requirement in [section 2](#2-distraction-removal).
-- **Reported so far, awaiting a screenshot:** the puzzle animation and its screen (Thomas, 8 November 2026).
+- **Dropped:** the puzzle animation and its screen, reported by Thomas on 8 November 2026: it shows only in Duolingo's app, not on the website (Thomas, 21 December 2026).
 - **Reported with screenshots on 19 December 2026:** the streak screen, which [REQ-007](#req-007) covers as written; the daily-quest update ([REQ-050](#req-050)); the chest reward after a lesson ([REQ-051](#req-051)); the Legendary challenge offer ([REQ-052](#req-052)); the chest on the learning path ([REQ-053](#req-053)).
 - **Seen by Thomas on 21 December 2026:** the leaderboard welcome after a lesson, which [REQ-006](#req-006) covers as written.
 - **Decided:** the screens after the last exercise of a lesson (lesson summary, streak extended, daily-quest progress, chests, XP-boost and friend-quest offers) get no general rule: each is collected here like any other screen.
@@ -563,7 +569,6 @@ How should Skip the Fluff support Google sign-in?
 <a id="open-c"></a>**OPEN-C — Full-screen details and further switches.** [REQ-013](#req-013), [REQ-014](#req-014), [REQ-018](#req-018).
 Are Android's status and navigation bars hidden during lessons or always, and can [REQ-013](#req-013) and [REQ-014](#req-014) be switched off?
 
-- **Needed by:** the settings design.
 - **Resolved** (8 November 2026): the bars are hidden only while a lesson is shown, so that the clock and normal navigation stay available elsewhere.
   Neither full screen nor keeping the lesson gets a switch: they are why the app exists, and each switch adds a state to test.
   Accepted by Thomas as proposed, 8 November 2026.
@@ -571,8 +576,6 @@ Are Android's status and navigation bars hidden during lessons or always, and ca
 <a id="open-d"></a>**OPEN-D — Minimum Android version.** [REQ-022](#req-022).
 Which Android version is the minimum?
 
-- **Candidates:** lower reaches more phones; higher allows simpler code and newer WebView behaviour.
-- **Needed by:** the ADR on the app's structure and build.
 - **Resolved** ([ADR-0004](adr/0004-minimum-android-10.md)): Android 10 (API level 29).
   Decided by Thomas, 8 November 2026.
 - **Rationale:** Chrome and its WebView stopped receiving updates for Android 8 and 9 with Chrome 138 in mid-2025, so on those versions the WebView would show the sign-in page without security fixes.
@@ -583,7 +586,6 @@ Which Android version is the minimum?
 Is the name Skip the Fluff free to use?
 
 - **Evidence:** a web check by Claude on 8 November 2026 found no app, F-Droid entry or GitHub project named Skip the Fluff, but a YouTube summary channel and a consulting agency use the phrase, and the EUIPO and DPMA registers were not searched.
-- **Needed by:** making the repository public.
 - **Resolved** (8 November 2026): a search by Claude in [TMview](https://www.tmdn.org/tmview/) on 8 November 2026, which covers the EUIPO, DPMA, USPTO, UKIPO and most national offices, found no trade mark containing "skip the fluff", "skipthefluff" or "skip fluff" (a control search for "duolingo" returned 101 marks, so the search worked).
   The closest mark is the single word "Fluff", filed in France on 16 September 2026 for classes 9, 41 and 42 (INPI 5298706); it does not cover the phrase.
   This is not legal advice.
@@ -592,8 +594,8 @@ Is the name Skip the Fluff free to use?
 <a id="open-f"></a>**OPEN-F — How fast "without waiting" is.** [REQ-009](#req-009), [REQ-010](#req-010).
 What is a measurable threshold for the time from a non-exercise screen appearing to the learner being able to continue?
 
-- **Needed by:** acceptance of [REQ-009](#req-009).
-- **Resolved** (8 November 2026): within 1 second, measured on the reference device as [REQ-009](#req-009) states.
+- **Resolved** (8 November 2026): within 1 second, measured on the reference device from the first frame of the screen to the next screen being shown or a continue control being usable.
+  [REQ-009](#req-009), which used it, is withdrawn (21 December 2026).
   [REQ-010](#req-010) needs no threshold: its intro screens are not shown at all.
   Accepted by Thomas as proposed, 8 November 2026.
 - **Rationale:** one second feels immediate yet leaves time to identify the screen with confidence before acting on it ([REQ-012](#req-012)).
@@ -610,7 +612,6 @@ Can duolingo.com be used in landscape in Chrome on the reference device, or does
 
 - **Note:** Thomas checks it by turning the phone during a lesson in Chrome.
   Raised in the second elicitation pass, 8 November 2026.
-- **Needed by:** [Phase 1](roadmap.md#phase-1-the-shell), which implements [REQ-045](#req-045).
 - **Resolved** (9 November 2026): the website can be used in landscape.
   So Skip the Fluff follows Android's auto-rotate setting ([REQ-045](#req-045)).
   Decided by Thomas, 9 November 2026.
@@ -642,6 +643,18 @@ How should emailed reports become issues?
   Raised in Thomas's review of v0.3, 8 November 2026.
 - **Needed by:** [Phase 9](roadmap.md#phase-9-emailed-reports-become-issues), which implements [REQ-046](#req-046).
 
+<a id="open-l"></a>**OPEN-L — Can the listening-lesson intro and outro be removed?** [REQ-010](#req-010), [REQ-012](#req-012).
+Can Skip the Fluff skip the intro of a listening lesson, remove its outro and silence the audio of both, within what [REQ-012](#req-012) allows?
+
+- **Note:** the website offers no control that skips the intro; the app does ([REQ-010](#req-010)).
+  The audio may play without an element on the page that a fix could hide.
+- **Candidates:** hide the intro and outro, and press a continue control where the website offers one; this covers the picture, perhaps not the audio.
+- **Candidates:** a new engine action that silences the page's audio while the intro or outro is shown; it acts on the phone only, but it is a third kind of action beside hide and press, so [REQ-012](#req-012) would have to allow it.
+- **Candidates:** neither works: [REQ-010](#req-010) moves to a later release or is withdrawn.
+- **Proposed:** a short [spike](glossary.md#spike) on the reference device, in DevTools during a listening lesson, before the fix of [REQ-010](#req-010) is built.
+  Proposed by Claude and accepted by Thomas, 21 December 2026.
+- **Needed by:** [Phase 3](roadmap.md#phase-3-the-remaining-fixes), before the fix of [REQ-010](#req-010).
+
 <a id="revision-history"></a>
 ## 11. Revision history
 
@@ -664,3 +677,4 @@ Each decision is recorded, with who took it and when, in the requirement or open
 | 0.12 | 20 Dec 2026 | Phase 3 | [REQ-012](#req-012) presses a skip, continue or close control when hiding would leave the lesson or the website stuck, hidden or not. Hiding the prompt of [REQ-005](#req-005) left the learning path unable to scroll, so its fix also presses the prompt's own close button. Decided by Thomas, 20 December 2026. |
 | 0.13 | 21 Dec 2026 | Phase 3 | [REQ-006](#req-006) records the leaderboard welcome after a lesson, which Thomas saw on 21 December 2026, so it is no longer marked as not seen. Its fix is not disputed. Decided by Thomas, 21 December 2026. |
 | 0.14 | 21 Dec 2026 | Editorial | No requirement or open decision changed. Each is now written as its statement followed by a labelled list (acceptance, measurement, rationale, evidence, who decided, notes), one sentence per line, as the project-inception format asks; long enumerations in [REQ-003](#req-003), [REQ-020](#req-020) and [REQ-030](#req-030) are lists. Each open decision states its question as a question. The conventions say how a requirement is laid out. Asked for by Thomas, who found the one-line entries illegible and their diffs a wall of text, 21 December 2026. |
+| 0.15 | 21 Dec 2026 | Scope of the first release | Withdraws [REQ-008](#req-008) and [REQ-009](#req-009): their screens were never seen, so they cannot be accepted. Each is cut to a stub that keeps its ID, says what it asked and why it was withdrawn; the [disputed-fix](#requirement-conventions) table, the reference device and [OPEN-F](#open-f) no longer depend on their text. [OPEN-A](#open-a) drops the puzzle animation, which shows only in Duolingo's app; the table names the streak screen as its example instead. [REQ-010](#req-010) records that the "important words" preview is the listening-lesson intro, not a screen of its own; the exercise that matches audio snippets to written words stays. [REQ-034](#req-034) no longer names [REQ-009](#req-009) as its example. [REQ-006](#req-006) records that the leaderboard welcome shows often. [REQ-010](#req-010) stays and opens [OPEN-L](#open-l): a spike shows whether the intro and outro can be removed. The conventions forbid MAY and keep IF for faults; the disputed-fix rule decides instead of MAY, and [REQ-033](#req-033), [REQ-038](#req-038), [REQ-045](#req-045), [REQ-048](#req-048) and [REQ-049](#req-049) use WHEN for conditions that are no faults. The settled open decisions [OPEN-C](#open-c), [OPEN-D](#open-d), [OPEN-E](#open-e), [OPEN-F](#open-f) and [OPEN-H](#open-h) drop their Needed by notes. Decided by Thomas, 21 December 2026. |
