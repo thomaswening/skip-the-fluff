@@ -126,3 +126,14 @@ test("REQ-007: the streak screen's continue fix waits while the leaderboard welc
   expect(clicksWhileWelcomeShown).toEqual([0]);
   expect(await clickCounts(page, CONTINUE_BUTTON)).toEqual([1]);
 });
+
+test("REQ-006: at the end of a story, the welcome with its standings is hidden and the story's continue button pressed once", async ({ page }) => {
+  // Act
+  await openWithEngine(page, "req-006-leaderboard-welcome-story.html", [hideFix, continueFix], { exerciseMarkers });
+  await settle(page);
+
+  // Assert
+  await expect(page.locator("[data-test='made-up-leaderboard-welcome'] ol")).toBeHidden();
+  await expect(page.locator("[data-test='stories-element']")).toBeVisible();
+  expect(await clickCounts(page, "[data-test='stories-player-done']")).toEqual([1]);
+});
