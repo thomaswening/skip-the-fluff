@@ -7,7 +7,7 @@ Each part is marked **Implemented**, **Planned** (decided but not built yet) or 
 
 ## 1. Goals
 
-Skip the Fluff lets a learner do Duolingo lessons on an Android phone through [the website](glossary.md#the-website), with the screens that do not serve learning removed ([REQ-001](requirements.md#req-001)).
+Skip the Fluff lets a learner do Duolingo [lessons](glossary.md#lesson) on an Android phone through [the website](glossary.md#the-website), with the screens that do not serve learning removed ([REQ-001](requirements.md#req-001)).
 
 The architecture is driven by these quality goals, in priority order:
 
@@ -187,7 +187,7 @@ stateDiagram-v2
   note right of inside
     system bars hidden
     menu button marks a problem
-    back asks before ending the lesson
+    back goes back in the website, which asks before ending the lesson
   end note
 ```
 
