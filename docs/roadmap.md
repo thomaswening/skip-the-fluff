@@ -37,7 +37,7 @@ Updated after each completed slice. As of 21 December 2026:
 | [4: Menu, settings and reports](#phase-4-menu-settings-and-reports) | not started | |
 | [5: First release](#phase-5-first-release) | not started | |
 
-Next: acceptance of the streak and daily-quest fixes, then the leaderboard welcome ([REQ-006](requirements.md#req-006)), the [spike](glossary.md#spike) on the listening-lesson intro and outro ([OPEN-L](requirements.md#open-l)), the Legendary challenge offer and the chest reward after a lesson. The chest on the [learning path](glossary.md#learning-path) comes last.
+Next: acceptance of the streak, daily-quest and leaderboard-welcome fixes, then the [spike](glossary.md#spike) on the listening-lesson intro and outro ([OPEN-L](requirements.md#open-l)), the Legendary challenge offer and the chest reward after a lesson. The chest on the [learning path](glossary.md#learning-path) comes last.
 
 ### The fixes
 
@@ -47,8 +47,8 @@ Every screen that phase 3 removes, with the state of its [fix](glossary.md#fix).
 |---|---|---|---|
 | "Use the app" prompt, which also kept the [learning path](glossary.md#learning-path) from scrolling | [REQ-005](requirements.md#req-005) | [req-005-app-prompt.json](../fixes/req-005-app-prompt.json), [req-005-app-prompt-close.json](../fixes/req-005-app-prompt-close.json) | accepted 5 of 5 |
 | Streak screen after the day's first lesson | [REQ-007](requirements.md#req-007) | [req-007-streak-screen.json](../fixes/req-007-streak-screen.json), [req-007-streak-screen-continue.json](../fixes/req-007-streak-screen-continue.json) | built, awaiting acceptance (0 of 5) |
-| Daily-quest update after a lesson | [REQ-050](requirements.md#req-050) | [req-050-daily-quests.json](../fixes/req-050-daily-quests.json), [req-050-daily-quests-continue.json](../fixes/req-050-daily-quests-continue.json) | built, awaiting acceptance (1 of 5) |
-| Leaderboard welcome after a lesson | [REQ-006](requirements.md#req-006) | none yet | to build |
+| Daily-quest update after a lesson | [REQ-050](requirements.md#req-050) | [req-050-daily-quests.json](../fixes/req-050-daily-quests.json), [req-050-daily-quests-continue.json](../fixes/req-050-daily-quests-continue.json) | built, awaiting acceptance (3 of 5) |
+| Leaderboard welcome after a lesson | [REQ-006](requirements.md#req-006) | [req-006-leaderboard-welcome.json](../fixes/req-006-leaderboard-welcome.json), [req-006-leaderboard-welcome-continue.json](../fixes/req-006-leaderboard-welcome-continue.json) | accepted 5 of 5 |
 | Listening-lesson intro (the ["important words" preview](glossary.md#important-words-preview)) and outro | [REQ-010](requirements.md#req-010) | none yet | to build, after the spike of [OPEN-L](requirements.md#open-l) |
 | Legendary challenge offer after a lesson | [REQ-052](requirements.md#req-052) | none yet | to build |
 | Chest reward after a lesson | [REQ-051](requirements.md#req-051) | none yet | to build |
