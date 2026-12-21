@@ -1,0 +1,9 @@
+{
+  "requirement": "REQ-050",
+  "disputed": false,
+  "markers": [
+    { "selector": "[data-test='daily-quest-progress-slide']" }
+  ],
+  "action": "hide",
+  "possiblyBrokenAfterLessons": 5
+}

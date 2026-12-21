@@ -26,18 +26,18 @@ Phases 3 and 4 depend only on phase 2, so their work can interleave.
 
 ## Where the project stands
 
-Updated after each completed slice. As of 20 December 2026:
+Updated after each completed slice. As of 21 December 2026:
 
 | Phase | State | Finished |
 |---|---|---|
 | [0: Foundations](#phase-0-foundations) | done | 9 November 2026 |
 | [1: The shell](#phase-1-the-shell) | done | 11 November 2026 |
 | [2: Fix engine and first fix](#phase-2-fix-engine-and-first-fix) | done; [REQ-005](requirements.md#req-005) accepted 5 of 5 | 19 December 2026 |
-| [3: The remaining fixes](#phase-3-the-remaining-fixes) | in progress: requirements [REQ-050](requirements.md#req-050) to [REQ-053](requirements.md#req-053) written, [REQ-010](requirements.md#req-010) extended to the listening outro; the engine's `press` action built for [REQ-005](requirements.md#req-005), whose hidden prompt kept the page from scrolling (accepted 5 of 5) | |
+| [3: The remaining fixes](#phase-3-the-remaining-fixes) | in progress: requirements [REQ-050](requirements.md#req-050) to [REQ-053](requirements.md#req-053) written, [REQ-010](requirements.md#req-010) extended to the listening outro; the engine's `press` action built for [REQ-005](requirements.md#req-005), whose hidden prompt kept the page from scrolling (accepted 5 of 5); fixes for the streak screen ([REQ-007](requirements.md#req-007)) and the daily-quest update ([REQ-050](requirements.md#req-050)) built, awaiting acceptance; the leaderboard welcome seen ([REQ-006](requirements.md#req-006)) | |
 | [4: Menu, settings and reports](#phase-4-menu-settings-and-reports) | not started | |
 | [5: First release](#phase-5-first-release) | not started | |
 
-Next: the fix for the streak screen ([REQ-007](requirements.md#req-007)), then the listening-lesson intro and outro, the daily-quest update, the Legendary challenge offer and the chest reward after a lesson. The chest on the [learning path](glossary.md#learning-path) comes last.
+Next: acceptance of the streak and daily-quest fixes, then the leaderboard welcome ([REQ-006](requirements.md#req-006)), the listening-lesson intro and outro, the Legendary challenge offer and the chest reward after a lesson. The chest on the [learning path](glossary.md#learning-path) comes last.
 
 ```mermaid
 flowchart LR
