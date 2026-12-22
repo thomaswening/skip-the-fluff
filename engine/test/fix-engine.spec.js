@@ -9,9 +9,11 @@ const {
   clickCounts,
   clickedElementCount,
   openWithEngine,
+  openFirstPartWithEngine,
   sentMessages,
   settle,
   addElement,
+  addElementsTogether,
   removeElements,
   elementWith,
   hiddenByEngineCount,
@@ -20,6 +22,7 @@ const {
 const PROMPT = "made-up-prompt";
 const PROMPT_TEXT = "Made-up prompt";
 const EXERCISE = "challenge-made-up";
+const EXERCISE_START = `<div data-test="${EXERCISE}">`;
 const promptFix = hideFix("made-up-prompt", [{ selector: `[data-test='${PROMPT}']`, text: PROMPT_TEXT }]);
 const CLOSE_CONTROL = "[data-test='made-up-close']";
 const closeFix = pressFix("made-up-close", [{ selector: CLOSE_CONTROL }, { selector: "[data-test='made-up-sheet']" }]);
@@ -229,4 +232,61 @@ test("REQ-012: a press fix clicks a control that a hide fix has hidden", async (
   // Assert
   await expect(page.locator("[data-test='made-up-sheet']")).toBeHidden();
   expect(await clickCounts(page, CLOSE_CONTROL)).toEqual([1]);
+});
+
+test("REQ-012: a press fix clicks nothing when the exercise arrives in a later part of the page", async ({ page }) => {
+  // Arrange
+  const deliverRest = await openFirstPartWithEngine(page, "engine-press-with-exercise.html", EXERCISE_START, [closeFix]);
+
+  // Act
+  await deliverRest();
+  await settle(page);
+
+  // Assert
+  expect(await clickedElementCount(page)).toBe(0);
+  expect(await sentMessages(page)).toEqual([]);
+});
+
+test("REQ-012: a hide fix hides nothing when the exercise arrives in a later part of the page", async ({ page }) => {
+  // Arrange
+  const deliverRest = await openFirstPartWithEngine(page, "engine-prompt-before-exercise.html", EXERCISE_START, [promptFix]);
+
+  // Act
+  await deliverRest();
+  await settle(page);
+
+  // Assert
+  expect(await hiddenByEngineCount(page)).toBe(0);
+  expect(await sentMessages(page)).toEqual([]);
+});
+
+test("REQ-012: a press fix acts once the page has arrived, even if its last part adds nothing", async ({ page }) => {
+  // Arrange
+  const deliverRest = await openFirstPartWithEngine(page, "engine-press-slow-end.html", "<!-- end -->", [closeFix]);
+  const clicksWhileLoading = await clickedElementCount(page);
+
+  // Act
+  await deliverRest();
+  await settle(page);
+
+  // Assert
+  expect(clicksWhileLoading).toBe(0);
+  expect(await clickCounts(page, CLOSE_CONTROL)).toEqual([1]);
+});
+
+test("REQ-012: a press fix clicks nothing when a script adds its control and an exercise together", async ({ page }) => {
+  // Arrange
+  await openWithEngine(page, "engine-lesson.html", [closeFix]);
+  await removeElements(page, EXERCISE);
+
+  // Act
+  await addElementsTogether(page, [
+    { dataTest: "made-up-sheet", text: "Made-up sheet" },
+    { dataTest: "made-up-close", text: "Made-up close" },
+    { dataTest: EXERCISE, text: "Made-up exercise" },
+  ]);
+  await settle(page);
+
+  // Assert
+  expect(await clickedElementCount(page)).toBe(0);
 });

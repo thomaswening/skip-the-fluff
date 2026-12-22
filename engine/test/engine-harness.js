@@ -3,6 +3,7 @@
 "use strict";
 
 const fs = require("node:fs");
+const http = require("node:http");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 
@@ -26,6 +27,15 @@ const HIDDEN_ATTRIBUTE = "data-skip-the-fluff-hidden";
 
 /** The attribute in which the click recorder counts the clicks an element received. */
 const CLICK_COUNT_ATTRIBUTE = "data-test-click-count";
+
+/** The ID of the element that marks the end of a page's first part, so that a test knows the part has arrived. */
+const FIRST_PART_END_ID = "first-part-end-for-test";
+
+/** How often a test looks whether the first part has arrived, in milliseconds. */
+const POLLING_MS = 20;
+
+/** The address of this computer, on which pages that arrive in two parts are served. */
+const LOCAL_HOST = "127.0.0.1";
 
 /**
  * A switched-on fix that hides elements, with the fields the engine does not use filled in.
@@ -81,28 +91,98 @@ function installRecordingChannel([channelName, recordName]) {
 }
 
 /**
+ * What a test may change about how the engine is started.
+ * @typedef {object} EngineOptions
+ * @property {object[]} [exerciseMarkers] replaces the made-up exercise marker
+ * @property {object[]} [lessonMarkers] replaces the made-up lesson marker
+ * @property {{ selector: string, text?: string }} [removedMarker] keeps every element this marker matches out of the
+ *   page, as if the website no longer showed it
+ */
+
+/**
  * Opens a test page from test/pages with the engine injected before the page's content.
  * @param {import("@playwright/test").Page} page
  * @param {string} pageName file name in test/pages, e.g. `engine-prompt.html`, or an absolute path
  * @param {object[]} fixes the switched-on fixes
- * @param {{ exerciseMarkers?: object[], lessonMarkers?: object[], removedMarker?: { selector: string, text?: string } }} [options]
- *   `exerciseMarkers` and `lessonMarkers` replace the made-up markers; `removedMarker` keeps every element that marker
- *   matches out of the page, as if the website no longer showed it.
+ * @param {EngineOptions} [options]
  */
 async function openWithEngine(page, pageName, fixes, options = {}) {
+  await injectEngine(page, fixes, options);
+  await page.goto(pathToFileURL(path.resolve(PAGES_DIRECTORY, pageName)).href);
+}
+
+/**
+ * Opens a test page with the engine as a slow connection delivers it: only the part before `splitText` has arrived,
+ * and the page is still loading. The returned function delivers the rest and waits until the page has loaded.
+ * @param {import("@playwright/test").Page} page
+ * @param {string} pageName file name in test/pages
+ * @param {string} splitText where the second part starts; it must occur exactly once in the page
+ * @param {object[]} fixes the switched-on fixes
+ * @returns {Promise<() => Promise<void>>}
+ */
+async function openFirstPartWithEngine(page, pageName, splitText, fixes) {
+  const parts = fs.readFileSync(path.join(PAGES_DIRECTORY, pageName), "utf8").split(splitText);
+  if (parts.length !== 2) {
+    throw new Error(`${pageName} must contain ${splitText} exactly once`);
+  }
+  const [firstPart, secondPart] = parts;
+  const { address, response } = await serveFirstPart(page, firstPart);
+  await injectEngine(page, fixes, {});
+  await page.goto(address, { waitUntil: "commit" });
+  // Polls by time: a page that is still loading and shows nothing draws no frame, so waiting for one would hang.
+  await page.waitForFunction((id) => document.getElementById(id) !== null, FIRST_PART_END_ID, { polling: POLLING_MS });
+  return async () => {
+    (await response).end(splitText + secondPart);
+    await page.waitForLoadState("load");
+  };
+}
+
+/**
+ * Serves one page on this computer whose response stays open after the first part and an empty element that marks its
+ * end. The server stops when the page closes.
+ * @param {import("@playwright/test").Page} page
+ * @param {string} firstPart
+ * @returns {Promise<{ address: string, response: Promise<http.ServerResponse> }>} `response` is ready once the page was
+ *   requested
+ */
+async function serveFirstPart(page, firstPart) {
+  const server = http.createServer();
+  page.once("close", () => {
+    server.close();
+    server.closeAllConnections();
+  });
+  /** @type {Promise<http.ServerResponse>} */
+  const response = new Promise((resolve) => {
+    server.once("request", (_request, serverResponse) => {
+      serverResponse.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      serverResponse.write(`${firstPart}<template id="${FIRST_PART_END_ID}"></template>`);
+      resolve(serverResponse);
+    });
+  });
+  await new Promise((resolve) => server.listen(0, LOCAL_HOST, () => resolve(undefined)));
+  const { port } = /** @type {import("node:net").AddressInfo} */ (server.address());
+  return { address: `http://${LOCAL_HOST}:${port}/`, response };
+}
+
+/**
+ * Registers the stand-in for the app, the click recorder and the engine to run before the content of the next page.
+ * @param {import("@playwright/test").Page} page
+ * @param {object[]} fixes the switched-on fixes
+ * @param {EngineOptions} options
+ */
+async function injectEngine(page, fixes, options) {
   const configuration = {
     exerciseMarkers: options.exerciseMarkers ?? MADE_UP_EXERCISE_MARKERS,
     lessonMarkers: options.lessonMarkers ?? MADE_UP_LESSON_MARKERS,
     fixes,
   };
   if (options.removedMarker) {
-    // Registered before the engine, so its observer sees each change first and removes the element before the engine looks.
+    // Registered before the engine, so it sees each change first and removes the element before the engine looks.
     await page.addInitScript(installMarkerRemover, options.removedMarker);
   }
   await page.addInitScript(installRecordingChannel, [APP_CHANNEL_NAME, RECORDED_MESSAGES]);
   await page.addInitScript(installClickRecorder, CLICK_COUNT_ATTRIBUTE);
   await page.addInitScript(engineScript(configuration));
-  await page.goto(pathToFileURL(path.resolve(PAGES_DIRECTORY, pageName)).href);
 }
 
 /**
@@ -118,6 +198,8 @@ function installMarkerRemover(marker) {
     }
   };
   new MutationObserver(removeMatches).observe(document, { childList: true, subtree: true, characterData: true });
+  // The engine also acts on this event, which can come before the observer has seen the page's last elements.
+  document.addEventListener("readystatechange", removeMatches);
 }
 
 /**
@@ -144,15 +226,23 @@ function settle(page) {
  * @param {string} text
  */
 function addElement(page, dataTest, text) {
-  return page.evaluate(
-    ([attributeValue, textContent]) => {
+  return addElementsTogether(page, [{ dataTest, text }]);
+}
+
+/**
+ * Adds elements at the end of the page in one go, as the website's own script draws a new screen.
+ * @param {import("@playwright/test").Page} page
+ * @param {{ dataTest: string, text: string }[]} additions
+ */
+function addElementsTogether(page, additions) {
+  return page.evaluate((elementsToAdd) => {
+    for (const { dataTest, text } of elementsToAdd) {
       const element = document.createElement("div");
-      element.setAttribute("data-test", attributeValue);
-      element.textContent = textContent;
+      element.setAttribute("data-test", dataTest);
+      element.textContent = text;
       document.body.append(element);
-    },
-    [dataTest, text],
-  );
+    }
+  }, additions);
 }
 
 /**
@@ -213,9 +303,11 @@ module.exports = {
   clickCounts,
   clickedElementCount,
   openWithEngine,
+  openFirstPartWithEngine,
   sentMessages,
   settle,
   addElement,
+  addElementsTogether,
   removeElements,
   elementWith,
   hiddenByEngineCount,

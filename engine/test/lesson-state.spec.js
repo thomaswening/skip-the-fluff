@@ -6,7 +6,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { test, expect } = require("@playwright/test");
-const { openWithEngine, sentMessages, settle, addElement, removeElements } = require("./engine-harness");
+const { openWithEngine, openFirstPartWithEngine, sentMessages, settle, addElement, removeElements } = require("./engine-harness");
 
 const LESSON_CLOSE = "made-up-lesson-close";
 const LESSON_STARTED = { type: "lessonStarted" };
@@ -73,6 +73,14 @@ test("REQ-013: a lesson that starts after the page loaded sends lesson started",
   // Act
   await addElement(page, LESSON_CLOSE, "Made-up close");
   await settle(page);
+
+  // Assert
+  expect(await sentMessages(page)).toEqual([LESSON_STARTED]);
+});
+
+test("REQ-013: lesson started is sent while the rest of the page is still arriving", async ({ page }) => {
+  // Act
+  await openFirstPartWithEngine(page, "engine-lesson.html", '<div data-test="challenge-made-up">', []);
 
   // Assert
   expect(await sentMessages(page)).toEqual([LESSON_STARTED]);

@@ -77,12 +77,15 @@ function startFixEngine(configuration) {
   const pressedControls = new WeakMap();
 
   addHidingStyleSheet();
-  // Tagging an element is a change too. It starts one more round, which finds nothing new to tag.
-  const observer = new MutationObserver(() => {
+  const checkPage = () => {
     reportLessonChange(configuration.lessonMarkers, lessonState, appChannel);
     applyFixes(configuration.exerciseMarkers, activeFixes, pressedControls, appChannel);
-  });
+  };
+  // Tagging an element is a change too. It starts one more round, which finds nothing new to tag.
+  const observer = new MutationObserver(checkPage);
   observer.observe(document, { childList: true, subtree: true, attributes: true, characterData: true });
+  // The end of the HTML is no change to an element, so the observer alone could miss the moment fixes may act.
+  document.addEventListener("readystatechange", checkPage);
 }
 
 /**
@@ -109,19 +112,29 @@ function reportLessonChange(lessonMarkers, lessonState, appChannel) {
 }
 
 /**
- * Runs every active fix once, unless an exercise is visible. A fix that throws is removed from `activeFixes`.
+ * Runs every active fix once, unless an exercise is visible or may still arrive with the rest of the page's HTML.
+ * A fix that throws is removed from `activeFixes`.
  * @param {Marker[]} exerciseMarkers
  * @param {NamedFix[]} activeFixes changed: a failed fix is removed
  * @param {PressedControls} pressedControls changed: every control a press fix clicked
  * @param {AppChannel | undefined} appChannel
  */
 function applyFixes(exerciseMarkers, activeFixes, pressedControls, appChannel) {
-  if (isExerciseVisibleOrUnknown(exerciseMarkers)) {
+  if (isHtmlStillArriving() || isExerciseVisibleOrUnknown(exerciseMarkers)) {
     return;
   }
   for (const fix of [...activeFixes]) {
     applyFixSafely(fix, activeFixes, pressedControls, appChannel);
   }
+}
+
+/**
+ * Whether part of the page's HTML is still missing, so an exercise further down may not be in the page yet
+ * ([REQ-012](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-012)).
+ * @returns {boolean}
+ */
+function isHtmlStillArriving() {
+  return document.readyState === "loading";
 }
 
 /**
