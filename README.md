@@ -1,4 +1,5 @@
 <h1>
+  <!-- glossary-ignore: lesson -->
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="branding/banner-dark.svg">
     <img alt="Skip the Fluff: the lessons, without the noise." src="branding/banner-light.svg" width="100%">
@@ -7,7 +8,7 @@
 
 An unofficial, distraction-free wrapper for duolingo.com on Android.
 
-Skip the Fluff shows the Duolingo website in an Android app and leaves out the screens that do not serve learning: "use the app" prompts, leaderboard popups, streak nags, upsells, celebration animations and lesson intros. A lesson then takes little more time than its [exercises](docs/glossary.md#exercise) do. It keeps the whole screen for the lesson and keeps your place when you switch apps briefly.
+Skip the Fluff shows the Duolingo website in an Android app and leaves out the screens that do not serve learning: "use the app" prompts, leaderboard popups, streak and daily-quest screens, celebrations and the intros of listening [lessons](docs/glossary.md#lesson). A lesson then takes little more time than its [exercises](docs/glossary.md#exercise) do. It keeps the whole screen for the lesson and keeps your place when you switch apps briefly.
 
 It does **not** answer, skip or complete exercises. It does not change XP, gems or streaks, does not unlock paid features and does not modify Duolingo's own app. The full list is in [REQ-003](docs/requirements.md#req-003).
 
@@ -17,7 +18,9 @@ Skip the Fluff is unofficial and is not affiliated with or endorsed by Duolingo.
 
 ## Status
 
-Design. No code and no release yet. The project is described in:
+🟩🟩🟩🟨⬜⬜ **3 of 6 phases done**, phase 3 (the remaining [fixes](docs/glossary.md#fix)) in progress.
+
+No release yet. The app opens [the website](docs/glossary.md#the-website) full screen, keeps your lesson through an app switch and already skips several distracting screens. The listening-lesson intro, the settings and the problem reports are still missing ([where the project stands](docs/roadmap.md#where-the-project-stands)). The project is described in:
 
 - [Requirements](docs/requirements.md): what Skip the Fluff must do, verifiably
 - [Architecture](docs/architecture.md): how the app is built, its parts and its risks
