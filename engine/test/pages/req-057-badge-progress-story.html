@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- Test page for the fixes req-057-badge-progress, written by hand on 25 December 2026. It stands for the
+     progress towards the month's badge at the end of a story (REQ-057), observed in the WebView's DevTools (chrome://inspect)
+     on the reference device the same day: no data-test, but one element with a picture, a progress bar followed
+     by the badge's image, and a sentence. Not yet seen at the end of a story: the button is the one
+     a story uses for the other screens (data-test="stories-player-done").
+     The texts and the host of the images are made up. -->
+<div id="root">
+  <div data-test="made-up-badge-progress">
+    <img src="made-up/2025_1_illustration-made-up.svg" alt="">
+    <div>
+      <div role="progressbar">Made-up count</div>
+      <img src="made-up/2026_12_badge-made-up.svg" alt="">
+    </div>
+    <div>Made-up advice</div>
+  </div>
+  <div>
+    <button data-test="stories-player-done">Made-up continue</button>
+  </div>
+</div>
+<div id="overlays"></div>

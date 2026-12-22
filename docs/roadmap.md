@@ -1,5 +1,5 @@
 # Skip the Fluff: Implementation Roadmap
-Draft | 24 December 2026 | Based on requirements v0.20
+Draft | 25 December 2026 | Based on requirements v0.21
 
 This document says in which order Skip the Fluff is built. **What** it must do is in [requirements.md](requirements.md), **how** it is built in the [architecture overview](architecture.md), and **why** in the [architecture decision records](adr/README.md) ([ADRs](glossary.md#adr)).
 
@@ -52,6 +52,7 @@ Every screen that phase 3 removes, with the state of its [fix](glossary.md#fix).
 | Listening-lesson intro (the ["important words" preview](glossary.md#important-words-preview)) and outro | [REQ-010](requirements.md#req-010) | none yet | to build, after the spike of [OPEN-L](requirements.md#open-l) |
 | Legendary challenge offer after a lesson | [REQ-052](requirements.md#req-052) | [req-052-legendary-offer.json](../fixes/req-052-legendary-offer.json), [req-052-legendary-offer-decline.json](../fixes/req-052-legendary-offer-decline.json) | built, awaiting acceptance (0 of 5) |
 | Chest reward after a lesson | [REQ-051](requirements.md#req-051) | none yet | to build |
+| The monthly badge's progress after a lesson | [REQ-057](requirements.md#req-057) | [req-057-badge-progress.json](../fixes/req-057-badge-progress.json), [req-057-badge-progress-continue.json](../fixes/req-057-badge-progress-continue.json) | built, awaiting acceptance (0 of 5) |
 | A friend's achievement on the learning path | [REQ-054](requirements.md#req-054) | [req-054-friend-notification.json](../fixes/req-054-friend-notification.json) | built, awaiting acceptance (0 of 5) |
 | The course score's progress after a lesson | [REQ-055](requirements.md#req-055) | [req-055-score-progress.json](../fixes/req-055-score-progress.json), [req-055-score-progress-continue.json](../fixes/req-055-score-progress-continue.json) | built, awaiting acceptance (1 of 5) |
 | The completed unit after a lesson | [REQ-056](requirements.md#req-056) | [req-056-unit-complete.json](../fixes/req-056-unit-complete.json), [req-056-unit-complete-continue.json](../fixes/req-056-unit-complete-continue.json) | built, awaiting acceptance (2 of 5) |

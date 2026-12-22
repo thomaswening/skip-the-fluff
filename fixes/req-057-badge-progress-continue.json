@@ -1,0 +1,10 @@
+{
+  "requirement": "REQ-057",
+  "disputed": false,
+  "markers": [
+    { "selector": "body:not(:has(#overlays [role='progressbar'])) #root:has([role='progressbar'] + img[src*='_badge-']):not(:has([data-test='session-complete-slide'], [data-test='daily-quest-reward-slide'], img[src*='/images/icons/68c1fd0f467456a4c607ecc0ac040533'], [data-test='streak-slide'], [data-test='daily-quest-progress-slide'], [data-test='unit-test-results-slide'], img[src*='/images/leagues/'] + h2)) [data-test='player-next'], #root:has([role='progressbar'] + img[src*='_badge-']) [data-test='stories-player-done']" },
+    { "selector": "#root:has([data-test='player-next'], [data-test='stories-player-done']) div:has(> img + div > [role='progressbar'] + img[src*='_badge-'])" }
+  ],
+  "action": "press",
+  "possiblyBrokenAfterLessons": 5
+}
