@@ -126,25 +126,26 @@ The [architecture tests](glossary.md#architecture-test) are unit tests too, writ
 
 ### The debug build
 
-A debug build is signed with the debug key committed in `app/debug.keystore`, not with the [signing key](glossary.md#signing-key) of the releases. Its application ID is `io.github.thomaswening.skipthefluff.debug` and its version ends in `-debug`. So it installs next to a release. With the release's own ID it would block the release's updates, because Android refuses an update signed with another key. It is a separate app with its own sign-in and settings.
+A debug build is signed with the debug key committed in `app/debug.keystore`, not with the [signing key](glossary.md#signing-key) of the releases. Its application ID is `io.github.thomaswening.skipthefluff.debug` and its version ends in `-debug`, or in `-debug.` and a number when CI built it ([Version of a test build](#version-of-a-test-build)). So it installs next to a release. With the release's own ID it would block the release's updates, because Android refuses an update signed with another key. It is a separate app with its own sign-in and settings.
 
 Every computer and every CI run signs with the same committed debug key. Android installs an update only if it is signed with the same key as the installed app. With the key the Android SDK creates anew on each computer, each CI run would sign differently. Each debug build from a pull request would then need the previous one uninstalled first, and the phone would lose its sign-in each time. The debug key is not a secret: its password is `android`, as for every debug key. The debug build's own application ID keeps it from ever replacing a release. `.gitignore` ignores every other keystore (`*.p12`, `*.jks`, `*.keystore`), so the release key cannot be committed by mistake ([ADR-0005](adr/0005-signing-key.md)).
 
 | Installed debug build | New debug build | Result |
 |---|---|---|
-| signed with the committed key | from any pull request or computer | installs over it; sign-in and settings stay |
+| signed with the committed key | from a newer CI run | installs over it; sign-in and settings stay |
+| signed with the committed key | from an older CI run, or from a computer over a CI build | see [Version of a test build](#version-of-a-test-build) |
 | signed with an earlier key (before 10 November 2026) | signed with the committed key | refused as an update: uninstall the old one first, once |
 | any | a release | installs next to it, because the IDs differ |
 
 The debug build alone has `ScreenDemoActivity`, which shows the screen of [REQ-048](requirements.md#req-048) without an old [WebView](glossary.md#webview), for the screenshots of a demo report. Start it on a running emulator with `adb shell am start -n io.github.thomaswening.skipthefluff.debug/io.github.thomaswening.skipthefluff.screens.ScreenDemoActivity`. A release has none of it.
 
-To install it on the phone, open the pull request and tap the link `skip-the-fluff-debug.apk` in its "Test build" section ([Test-build link](#test-build-link)), or build it locally. The link needs you signed in to GitHub in the phone's browser. Then copy it to the phone and open it there, as for any [sideloaded](glossary.md#sideloading) app.
+To install it on the phone, let [Obtainium](glossary.md#obtainium) offer each new build ([Test-build release](#test-build-release)). For the build of one particular pull request, open the pull request and tap the link `skip-the-fluff-debug.apk` in its "Test build" section ([Test-build link](#test-build-link)), or build it locally. The link needs you signed in to GitHub in the phone's browser. Then copy it to the phone and open it there, as for any [sideloaded](glossary.md#sideloading) app.
 
 ### The version
 
 The version is the line `versionName = "0.1.0" // x-release-please-version` in `app/build.gradle.kts`. Only [release-please](glossary.md#release-please) changes it, in the [release PR](glossary.md#release-pr). Its generic updater, listed under `extra-files` in `release-please-config.json`, rewrites the version on every line marked `x-release-please-version`. It is the `<Version>` of a `.csproj`.
 
-The [version code](glossary.md#version-code) is computed from it in the same file, by `versionCodeOf`: major × 1,000,000 + minor × 1,000 + patch.
+The [version code](glossary.md#version-code) of a release is computed from it in the same file, by `versionCodeOf`: major × 1,000,000 + minor × 1,000 + patch. A debug build counts differently ([Version of a test build](#version-of-a-test-build)).
 
 | `versionName` | Version code | Result |
 |---|---|---|
@@ -153,6 +154,25 @@ The [version code](glossary.md#version-code) is computed from it in the same fil
 | `1.0.0` | 1,000,000 | accepted |
 | `0.1000.0` | none | the build fails: minor and patch must stay below 1,000 |
 | `0.2` | none | the build fails: the version is not major.minor.patch |
+
+### Version of a test build
+
+**Every debug build from CI has a higher version than the one before, and Android refuses to go back.** Only the debug build counts this way. A release keeps the version code of [the version](#the-version).
+
+| Built by | Version shown | [Version code](glossary.md#version-code) |
+|---|---|---|
+| CI run 123 of the [build workflow](#build-workflow) | `0.1.0-debug.123` | 1,123 |
+| a computer | `0.1.0-debug` | 1,000 |
+| any debug build before 22 December 2026 | `0.1.0-debug` | 1,000 |
+
+CI's numbers start above 1,000 so that they install over the builds from before 22 December 2026.
+
+| On the phone now | Installing CI run 122 | Installing CI run 123 | Installing a computer's build |
+|---|---|---|---|
+| **CI run 123** | refused: `INSTALL_FAILED_VERSION_DOWNGRADE` | installs | installs only with `./gradlew installDebug` or `adb install -r -d`, which allow it |
+| **a computer's build** | installs | installs | installs |
+
+Sign-in and settings stay in every case that installs. CI passes its run number to Gradle as `-PbuildNumber=123`. A rerun keeps the run's number, so it is not a new version. To go back to an older CI build, uninstall the test build first. That deletes its sign-in, its settings and its [fix record](#fix-record).
 
 ## Tools and checks
 
@@ -200,7 +220,7 @@ When the release PR is merged, the same workflow creates the tag and the GitHub 
 
 ### Build workflow
 
-`.github/workflows/build.yml` runs on every pull request and on every push to `main`. It has three jobs, which run side by side. A red job blocks the merge.
+`.github/workflows/build.yml` runs on every pull request and on every push to `main`. It has four jobs. Three run side by side. The fourth, `test-build-release`, waits for the job `app` ([Test-build release](#test-build-release)). A red job blocks the merge.
 
 ```mermaid
 flowchart LR
@@ -211,6 +231,7 @@ flowchart LR
   app --> apk["artifact skip-the-fluff-debug.apk"]
   app -->|"on failure"| reports["artifact test-reports"]
   app -->|"pull requests"| link["Test build section<br/>in the description"]
+  apk --> release["job test-build-release:<br/>APK in pre-release test-build"]
 ```
 
 The job `app` sets up Microsoft OpenJDK 21 and Gradle, which caches the libraries between runs. Its build runs the [fix-file check](#fix-file-check). A second step, "Test the fix-file check", runs that check's own tests. It keeps the debug APK for 90 days as the artifact `skip-the-fluff-debug.apk`: the APK file itself, not a zip. When it fails, it keeps the test reports as `test-reports`. On a pull request it also writes the [test-build link](#test-build-link) into the description.
@@ -265,6 +286,67 @@ flowchart LR
 **When it fails:** the step "Mark the test build as …" or "Link the test build" shows `gh`'s error. `HTTP 403` means the workflow lacks `pull-requests: write`. `HTTP 404` means the pull request number is wrong. If the section looks wrong, delete it from the description by hand: the next run writes a new one. A failure of the step "Test the test-build status script" names the broken test.
 
 **Running it locally:** the tests run with `python -m unittest discover -s tools -p "test_*.py"`. The script itself needs a pull request and a token. Run it only against a test pull request, e.g. `GITHUB_REPOSITORY=thomaswening/skip-the-fluff python tools/pr_build_status.py building --pr 99 --commit abc1234 --run-url https://example.com`.
+
+### Test-build release
+
+**The [pre-release](glossary.md#pre-release) `test-build` holds the APK of the newest build, and only that one** (job `test-build-release` of the [build workflow](#build-workflow)).
+
+Thomas's phone finds new builds by itself this way: [Obtainium](glossary.md#obtainium) watches GitHub releases, but cannot see the files attached to a workflow run. Decided by Thomas, 22 December 2026, after a trial in his project abendkasse.
+
+The job runs after the job `app` succeeds, on every pull request from this repository and on every push to `main`. It creates the pre-release if it does not exist, replaces the APK and then sets the title and the notes. The title is exactly the APK's [version](#version-of-a-test-build), such as `0.1.0-debug.123`: Obtainium compares it with the version installed on the phone. The notes name the pull request and the commit. The job is separate because it may write to the repository, which the job that runs Gradle and its plugins may not.
+
+```mermaid
+flowchart LR
+  build["job app<br/>pull request or main"] --> ok{"APK built and<br/>tests passed?"}
+  ok -- "no" --> keep["pre-release unchanged"]
+  ok -- "yes" --> replace["APK in pre-release<br/>test-build replaced"]
+  replace --> check["Obtainium sees<br/>another version"]
+  check --> tap["Thomas taps Update"]
+```
+
+| Build | Pre-release |
+|---|---|
+| a push to a pull request | its APK replaces the one before, whichever pull request that came from |
+| a merge to `main` | the APK of `main` replaces the one before |
+| a rerun of the newest run | replaced by an APK of the same version, so Obtainium offers no update |
+| a rerun of an older run | replaced by an older version, which Android refuses to install |
+| a unit test fails | unchanged |
+| an [engine test](#engine-tests) fails, the job `app` passes | replaced: like the [test-build link](#test-build-link), it follows the job `app` only |
+| a pull request from a fork | unchanged |
+
+**The newest build wins.** Read the notes in Obtainium before an update when several pull requests are open. A build from a branch without the newest fields of the local store drops their contents when it saves, e.g. the [fix record](#fix-record).
+
+**The real releases are not affected.** [release-please](#release-please) skips a tag that is not a version number, and `test-build` is none. GitHub never calls a pre-release the latest release.
+
+**Setting up the phone, once:**
+
+1. Install [Obtainium](https://github.com/ImranR98/Obtainium/releases).
+2. Add the app with the address `https://github.com/thomaswening/skip-the-fluff`. Before adding it, set:
+   - "Include prereleases" on;
+   - "Filter release titles by regex" to `-debug`;
+   - "Version source" to "Version from release title".
+3. Leave "Fallback to older releases" on, as it is by default.
+4. In Obtainium's settings, set the background checking interval to 15 minutes, the shortest it offers. Leave "Enable background silent installs" off, so that no build is installed without a tap.
+
+The title filter matters from the first real release on. Obtainium takes the release published last, and `test-build` keeps the date of its creation. Without the filter it would offer the real release, which is a different app. With the filter it passes over a title such as `v0.1.0`, and "Fallback to older releases" lets it go on to the test build.
+
+**When it fails:** the pull request's own "Test build" link still works.
+
+| What you see | Cause and fix |
+|---|---|
+| `HTTP 403` | the job lacks `contents: write` |
+| `Artifact not found` | the APK's name in the job `app` and `APK_NAME` in this job differ |
+| the job shows as "Cancelled" | a newer build was waiting for the pre-release too and took its place: nothing to do |
+| the pre-release has no APK | a run was cancelled between deleting the old APK and uploading the new one: the next build fills it, or rerun the job |
+| the step "Read the APK's version" fails | Gradle's `output-metadata.json` next to the APK has changed its layout: correct the path in that step |
+| Obtainium: "Could not find a suitable release" | "Include prereleases" or "Fallback to older releases" is off, or the title filter is misspelt |
+| Obtainium offers a version without `-debug` | the title filter is empty |
+| Obtainium offers no update although the pre-release has a newer version | "Version source" is not "Version from release title" |
+| the pre-release itself looks wrong | delete it and its tag `test-build` on GitHub: the next build creates both again |
+
+The tag stays on the commit it was created from. Only the notes say which commit the APK was built from.
+
+**Running it locally:** it cannot run locally, since it changes the pre-release. To build the APK as CI does, run `./gradlew assembleDebug -PbuildNumber=123`.
 
 ### Fix-file check
 
@@ -499,7 +581,7 @@ After the second refusal Android will not show its dialog again, so the bar appe
 ```bash
 export MSYS_NO_PATHCONV=1
 PKG=io.github.thomaswening.skipthefluff.debug
-adb install -r app/build/outputs/apk/debug/skip-the-fluff-debug.apk
+adb install -r -d app/build/outputs/apk/debug/skip-the-fluff-debug.apk
 adb shell am start -n $PKG/io.github.thomaswening.skipthefluff.shell.MainActivity
 adb forward tcp:9222 localabstract:webview_devtools_remote_$(adb shell pidof $PKG | tr -d '\r')
 node tools/ask_microphone.mjs

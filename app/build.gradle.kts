@@ -13,6 +13,13 @@ base {
     archivesName = "skip-the-fluff"
 }
 
+// The number of the CI run that builds the test build (-PbuildNumber=123), or null on a computer
+// (https://github.com/thomaswening/skip-the-fluff/blob/main/docs/development.md#version-of-a-test-build).
+val ciBuildNumber = providers.gradleProperty("buildNumber").orNull?.toInt()
+
+// Every debug build up to 22 December 2026 had this version code, so a CI build starts above it.
+val computerBuildVersionCode = 1_000
+
 android {
     namespace = "io.github.thomaswening.skipthefluff"
     compileSdk = 36
@@ -48,13 +55,19 @@ android {
             // A debug build is signed with this computer's debug key, not the release key. Its own ID
             // lets it sit next to an installed release instead of blocking the release's update.
             applicationIdSuffix = ".debug"
-            versionNameSuffix = "-debug"
+            versionNameSuffix = if (ciBuildNumber == null) "-debug" else "-debug.$ciBuildNumber"
         }
     }
 
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+
+    installation {
+        // A computer's debug build ranks below every CI build. Without -d ("allow downgrade"),
+        // installDebug could not install it over one.
+        installOptions += "-d"
     }
 
     compileOptions {
@@ -103,6 +116,15 @@ val collectWebAssets = tasks.register<CollectWebAssets>("collectWebAssets") {
     engineFiles.from(rootProject.fileTree("engine") { include("*.js") })
     fixFiles.from(rootProject.fileTree("fixes") { include("*.json") })
 }
+
+// Only the debug build counts by CI run. A release keeps the version code of versionCodeOf. Android refuses
+// to install a debug build over one with a higher version code, so an older CI build cannot replace a newer one.
+androidComponents {
+    onVariants(selector().withBuildType("debug")) { variant ->
+        variant.outputs.forEach { output -> output.versionCode.set(computerBuildVersionCode + (ciBuildNumber ?: 0)) }
+    }
+}
+
 androidComponents {
     onVariants { variant ->
         variant.sources.assets?.addGeneratedSourceDirectory(collectWebAssets, CollectWebAssets::outputDir)
