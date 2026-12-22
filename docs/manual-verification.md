@@ -13,6 +13,7 @@ What still waits for the phone, updated after each learning session. The record 
 | A friend's achievement | [REQ-054](requirements.md#req-054) | 0 of 5 | Not seen since the [fix](glossary.md#fix). The first time: does the [learning path](glossary.md#learning-path) still scroll with the drawer hidden? |
 | The course score's progress | [REQ-055](requirements.md#req-055) | 0 of 5 | The fix acted once (21 December 2026, 14:29), not counted. |
 | The completed unit | [REQ-056](requirements.md#req-056) | 1 of 5 | Comes once per unit. |
+| The flag button that marks a problem | [REQ-035](requirements.md#req-035), [REQ-036](requirements.md#req-036) | not started | Does it cover a control of the website in a lesson, a story or on the learning path? |
 
 ## How a check is recorded
 
@@ -22,23 +23,27 @@ Each check gets a row in the record below when it is first done. A later run on 
 - **Steps:** the steps and expected results, in short. The pull request that built the requirement has them in full.
 - **Result:** pass or fail, with what was seen where it differed from the expected result.
 
-A fix that removes a screen is counted from two sources ([REQ-034](requirements.md#req-034)):
+A fix that removes a screen is counted from the record the app keeps on the phone ([REQ-034](requirements.md#req-034)). It holds two things:
 
-- **The app's log** (logcat, tag `SkipTheFluff`) says which fixes took effect and when. It keeps only about the last 20 minutes, so it is read while the phone is connected or soon after the lesson.
-- **Thomas's note after each lesson** names only what he saw: a screen with a fix that still showed, even for a moment; a new distraction; anything stuck, such as a path that does not scroll. "Nothing" is a complete note.
+- **What the fixes did** ([REQ-042](requirements.md#req-042)): which [fix](glossary.md#fix) took effect or failed and when, and when each lesson started and ended.
+- **Thomas's marks** ([REQ-036](requirements.md#req-036)): one tap on the flag button when something is wrong. That is a screen with a fix that still showed, even for a moment, a new distraction, or anything stuck, such as a path that does not scroll. No tap means nothing was wrong.
 
-An occasion counts when the log shows the fix take effect and the note does not name that screen. Without the log, the occasion does not count. Claude updates the open checks above and the rows below.
+**An occasion counts when the record shows the fix take effect and no mark lies within 2 minutes before or after.** One occasion is one time [the website](glossary.md#the-website) would have shown the screen. A fix file that hides and one that presses, acting on the same screen, make one occasion, not two.
+
+A mark does not say what was wrong. Where one lies near an effect, Claude asks Thomas what he saw. If it was that screen, the check fails. If it was something else, the occasion counts.
+
+The record keeps the last 2,000 events, about three weeks. Claude reads it from the connected phone ([how](development.md#fix-record)) and updates the open checks above and the rows below. This rule replaced logcat and a chat note after each lesson on 22 December 2026. The rows before that date were counted the old way.
 
 ```mermaid
 flowchart TD
-  lesson["Lesson done"] --> note["Thomas notes what he saw, or nothing"]
-  note --> log{"Log read while the<br/>lesson is in it?"}
-  log -- "no" --> skip["Occasion not counted"]
-  log -- "yes" --> acted{"Fix took effect<br/>in the log?"}
+  use["Thomas uses the app and taps<br/>the flag when something is wrong"] --> read["Claude reads the record<br/>from the connected phone"]
+  read --> acted{"Fix took effect<br/>in the record?"}
   acted -- "no" --> none["The screen did not come: nothing to count"]
-  acted -- "yes" --> seen{"Thomas's note<br/>names the screen?"}
-  seen -- "yes" --> fail["Fail: a row and a fix"]
-  seen -- "no" --> count["One more of 5"]
+  acted -- "yes" --> marked{"A mark within<br/>2 minutes?"}
+  marked -- "no" --> count["One more of 5"]
+  marked -- "yes" --> ask{"Claude asks:<br/>was it that screen?"}
+  ask -- "no" --> count
+  ask -- "yes" --> fail["Fail: a row and a fix"]
 ```
 
 The rows for pull requests 19, 20, 21 and 23 were added afterwards, on 11 November 2026. Thomas ran each pull request's phone checks on its last commit and saw them pass before he merged it. For pull requests 19 to 21 he did not note the day, so their date is the day of the merge. Pull request 23's result was noted in its thread on the day.

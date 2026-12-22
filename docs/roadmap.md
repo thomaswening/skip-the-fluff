@@ -1,5 +1,5 @@
 # Skip the Fluff: Implementation Roadmap
-Draft | 21 December 2026 | Based on requirements v0.15
+Draft | 22 December 2026 | Based on requirements v0.18
 
 This document says in which order Skip the Fluff is built. **What** it must do is in [requirements.md](requirements.md), **how** it is built in the [architecture overview](architecture.md), and **why** in the [architecture decision records](adr/README.md) ([ADRs](glossary.md#adr)).
 
@@ -26,7 +26,7 @@ Phases 3 and 4 depend only on phase 2, so their work can interleave.
 
 ## Where the project stands
 
-Updated after each completed slice. As of 21 December 2026:
+Updated after each completed slice. As of 22 December 2026:
 
 | Phase | State | Finished |
 |---|---|---|
@@ -34,7 +34,7 @@ Updated after each completed slice. As of 21 December 2026:
 | [1: The shell](#phase-1-the-shell) | done | 11 November 2026 |
 | [2: Fix engine and first fix](#phase-2-fix-engine-and-first-fix) | done; [REQ-005](requirements.md#req-005) accepted 5 of 5 | 19 December 2026 |
 | [3: The remaining fixes](#phase-3-the-remaining-fixes) | in progress: see [the fixes](#the-fixes) below | |
-| [4: Menu, settings and reports](#phase-4-menu-settings-and-reports) | not started | |
+| [4: Menu, settings and reports](#phase-4-menu-settings-and-reports) | in progress: the fix record and the one-tap mark | |
 | [5: First release](#phase-5-first-release) | not started | |
 
 Next: acceptance of the streak, daily-quest and leaderboard-welcome fixes, then the [spike](glossary.md#spike) on the listening-lesson intro and outro ([OPEN-L](requirements.md#open-l)), the Legendary challenge offer and the chest reward after a lesson. The chest on the [learning path](glossary.md#learning-path) comes last.
@@ -66,13 +66,13 @@ flowchart LR
   p0["Phase 0<br/>done"] --> p1["Phase 1<br/>done"]
   p1 --> p2["Phase 2<br/>done"]
   p2 --> p3["Phase 3<br/>in progress"]
-  p2 --> p4["Phase 4<br/>not started"]
+  p2 --> p4["Phase 4<br/>in progress"]
   p3 --> p5["Phase 5<br/>not started"]
   p4 --> p5
   classDef done fill:#2e7d32,color:#fff
   classDef doing fill:#f9a825,color:#000
   class p0,p1,p2 done
-  class p3 doing
+  class p3,p4 doing
 ```
 
 ## Milestone 1 — First release
@@ -122,6 +122,8 @@ A fix is built only after Thomas has seen its screen in the debug app and taken 
 ### Phase 4: Menu, settings and reports
 
 The app's own parts around the website: the menu button, with its smaller lesson mode that marks a problem, also shown over the no-connection screen of [REQ-044](requirements.md#req-044); the settings screen with a switch per fix and the reload after a change; the about screen; the fix status, counted in lessons, and failures recorded by the engine; the report by email or GitHub issue, with the warning about screenshots; the opt-in update check, its first-start dialog and the "Check for updates now" button. At the end of this phase every network request the app makes is checked against [REQ-020](requirements.md#req-020).
+
+The first slice was brought forward on 22 December 2026, so that accepting the fixes of phase 3 no longer depends on Android's log: the record of what the fixes did, and a button that marks a problem with one tap. Until the menu exists, the button marks outside lessons too ([REQ-035](requirements.md#req-035)). Still to come of [REQ-036](requirements.md#req-036) and [REQ-042](requirements.md#req-042): the button showing that marks or failures are waiting, dismissing marks, the status on the settings screen and the "possibly broken" flag.
 
 - Requirements: [REQ-018](requirements.md#req-018), [REQ-019](requirements.md#req-019), [REQ-020](requirements.md#req-020), [REQ-033](requirements.md#req-033), [REQ-035](requirements.md#req-035), [REQ-036](requirements.md#req-036), [REQ-040](requirements.md#req-040), [REQ-042](requirements.md#req-042)
 - Resolves: nothing

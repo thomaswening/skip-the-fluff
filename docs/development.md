@@ -156,7 +156,7 @@ The [version code](glossary.md#version-code) is computed from it in the same fil
 
 ## Tools and checks
 
-Five GitHub workflows check pull requests and `main`. Each workflow file's header links its section here. One script, the [microphone check](#microphone-check), is run by hand on an emulator.
+Five GitHub workflows check pull requests and `main`. Each workflow file's header links its section here. Two scripts are run by hand: the [microphone check](#microphone-check) on an emulator, and the reader of the [fix record](#fix-record) on a phone or an emulator.
 
 ```mermaid
 flowchart LR
@@ -531,6 +531,49 @@ adb shell input tap 540 1485
 ```
 
 **When it fails:** `cannot run: nothing answers on http://127.0.0.1:9222/json/list` means the app is not running or the forward points at an old process ID. Start the app and repeat the `adb forward` line. `no answer within 120 s` means Android's dialog stayed open. A `NotAllowedError` where `granted` was expected means the permission was not reset or not allowed: run the reset above.
+
+### Fix record
+
+`tools/read_fix_record.py` prints the record that the app keeps on the phone: what each [fix](glossary.md#fix) did ([REQ-042](requirements.md#req-042)) and the learner's marks ([REQ-036](requirements.md#req-036)). It is used to count the occasions of a check ([how a check is recorded](manual-verification.md#how-a-check-is-recorded)). It is run by hand. No workflow runs it, so it blocks nothing.
+
+```mermaid
+flowchart LR
+  engine["fix engine"] -->|"four messages"| record["fix record"]
+  button["flag button"] -->|"mark"| record
+  subgraph phone["phone, the app's private storage"]
+    record --> file[("files/datastore/store.json")]
+  end
+  file -->|"adb, run-as:<br/>debug build only"| script["read_fix_record.py"]
+```
+
+**Running it** needs Python 3.11 or later, `adb` from the Android SDK's `platform-tools` and the debug build on a connected phone with USB debugging switched on:
+
+```bash
+python tools/read_fix_record.py --since 2026-12-22
+```
+
+`--since` leaves out earlier days. `--serial` picks the device when several are connected, by the serial number `adb devices` lists. The output has one line per event and mark, in time order (an invented example):
+
+```text
+2026-12-22 14:16:10  lesson started
+2026-12-22 14:20:31  lesson ended
+2026-12-22 14:20:44  fix took effect  req-050-daily-quests
+2026-12-22 14:20:44  fix took effect  req-050-daily-quests-continue
+2026-12-22 14:20:52  MARK
+```
+
+| Line | Meaning |
+|---|---|
+| `lesson started`, `lesson ended` | The lesson's close control came on screen or left it. A lesson the learner quit ends too. A page loaded anew during a lesson gives no `lesson ended`. |
+| `fix took effect` | The fix hid or pressed something it had not acted on before. |
+| `FIX FAILED` | The fix threw an error and is off until the page is loaded again. The kind of error follows, e.g. `TypeError`. |
+| `MARK` | The learner tapped the flag button. Fixes that had failed at any time before are named behind it. |
+
+**Without the script,** the file itself can be read with `adb exec-out run-as io.github.thomaswening.skipthefluff.debug cat files/datastore/store.json`. Android's `run-as` runs a command as the app, which is the only way into the app's private storage. It works for a debug build only, so nobody can read a release's record this way.
+
+**What the file holds:** times, names of fixes, names of error types and lesson counts. It never holds page content or account data. It keeps the newest 2,000 events and the newest 100 marks (`store/FixRecord.kt`). Uninstalling the app deletes it. An update keeps it.
+
+**When it fails:** `no devices/emulators found` means that no phone is connected or USB debugging is off. `more than one device/emulator` asks for `--serial`. `unauthorized` means the phone waits for its own question about USB debugging to be answered. `run-as: unknown package` means the debug build is not installed. `No such file or directory` means nothing has been recorded since the app was installed: the first lesson or mark creates the file. `adb not found` asks for `ANDROID_HOME` to be set to the SDK's folder. A failure of the build workflow's step "Test the test-build status script" can also name a test of this script.
 
 ### Instrumented test
 
