@@ -46,15 +46,15 @@ Every screen that phase 3 removes, with the state of its [fix](glossary.md#fix).
 | Screen | Requirement | Fix files | State |
 |---|---|---|---|
 | "Use the app" prompt, which also kept the [learning path](glossary.md#learning-path) from scrolling | [REQ-005](requirements.md#req-005) | [req-005-app-prompt.json](../fixes/req-005-app-prompt.json), [req-005-app-prompt-close.json](../fixes/req-005-app-prompt-close.json) | accepted 5 of 5 |
-| Streak screen after the day's first lesson | [REQ-007](requirements.md#req-007) | [req-007-streak-screen.json](../fixes/req-007-streak-screen.json), [req-007-streak-screen-continue.json](../fixes/req-007-streak-screen-continue.json) | built, awaiting acceptance (0 of 5) |
-| Daily-quest update after a lesson | [REQ-050](requirements.md#req-050) | [req-050-daily-quests.json](../fixes/req-050-daily-quests.json), [req-050-daily-quests-continue.json](../fixes/req-050-daily-quests-continue.json) | built, awaiting acceptance (3 of 5) |
+| Streak screen after the day's first lesson | [REQ-007](requirements.md#req-007) | [req-007-streak-screen.json](../fixes/req-007-streak-screen.json), [req-007-streak-screen-continue.json](../fixes/req-007-streak-screen-continue.json) | built, awaiting acceptance (1 of 5) |
+| Daily-quest update after a lesson | [REQ-050](requirements.md#req-050) | [req-050-daily-quests.json](../fixes/req-050-daily-quests.json), [req-050-daily-quests-continue.json](../fixes/req-050-daily-quests-continue.json) | failed once on 22 December 2026, to repair |
 | Leaderboard welcome after a lesson | [REQ-006](requirements.md#req-006) | [req-006-leaderboard-welcome.json](../fixes/req-006-leaderboard-welcome.json), [req-006-leaderboard-welcome-continue.json](../fixes/req-006-leaderboard-welcome-continue.json) | accepted 5 of 5 |
 | Listening-lesson intro (the ["important words" preview](glossary.md#important-words-preview)) and outro | [REQ-010](requirements.md#req-010) | none yet | to build, after the spike of [OPEN-L](requirements.md#open-l) |
 | Legendary challenge offer after a lesson | [REQ-052](requirements.md#req-052) | none yet | to build |
 | Chest reward after a lesson | [REQ-051](requirements.md#req-051) | none yet | to build |
 | A friend's achievement on the learning path | [REQ-054](requirements.md#req-054) | [req-054-friend-notification.json](../fixes/req-054-friend-notification.json) | built, awaiting acceptance (0 of 5) |
-| The course score's progress after a lesson | [REQ-055](requirements.md#req-055) | [req-055-score-progress.json](../fixes/req-055-score-progress.json), [req-055-score-progress-continue.json](../fixes/req-055-score-progress-continue.json) | built, awaiting acceptance (0 of 5) |
-| The completed unit after a lesson | [REQ-056](requirements.md#req-056) | [req-056-unit-complete.json](../fixes/req-056-unit-complete.json), [req-056-unit-complete-continue.json](../fixes/req-056-unit-complete-continue.json) | built, awaiting acceptance (1 of 5) |
+| The course score's progress after a lesson | [REQ-055](requirements.md#req-055) | [req-055-score-progress.json](../fixes/req-055-score-progress.json), [req-055-score-progress-continue.json](../fixes/req-055-score-progress-continue.json) | built, awaiting acceptance (1 of 5) |
+| The completed unit after a lesson | [REQ-056](requirements.md#req-056) | [req-056-unit-complete.json](../fixes/req-056-unit-complete.json), [req-056-unit-complete-continue.json](../fixes/req-056-unit-complete-continue.json) | built, awaiting acceptance (2 of 5) |
 | Chest on the learning path | [REQ-053](requirements.md#req-053) | none yet | to build, last |
 | Super and Max upsells | [REQ-008](requirements.md#req-008) | none | withdrawn: never seen |
 | Unit-completion animation | [REQ-009](requirements.md#req-009) | none | withdrawn: never seen |
