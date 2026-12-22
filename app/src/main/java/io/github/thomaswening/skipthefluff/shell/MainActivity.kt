@@ -76,6 +76,7 @@ import io.github.thomaswening.skipthefluff.screens.UnsupportedWebViewScreen
 import io.github.thomaswening.skipthefluff.store.LocalStore
 import io.github.thomaswening.skipthefluff.store.MarkAnswer
 import io.github.thomaswening.skipthefluff.store.MarkQuestion
+import io.github.thomaswening.skipthefluff.store.markPictures
 
 /** The WebView's app in the Play Store when the phone does not name its own. */
 private const val DEFAULT_WEBVIEW_PACKAGE = "com.google.android.webview"
@@ -116,7 +117,11 @@ class MainActivity : ComponentActivity() {
 
     // Keeps the record of what the fixes did and the learner's marks
     // ([REQ-042](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-042), [REQ-036](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-036)).
-    private val store by lazy { LocalStore(this) }
+    private val store by lazy { LocalStore(this, onMarksChanged = { markTimes -> pictures?.keepOnly(markTimes) }) }
+
+    // A debug build's pictures of what was on screen at each mark; null in a release, which takes none
+    // ([REQ-036](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-036)).
+    private val pictures by lazy { markPictures(this) }
 
     // How the menu button looks, and whether a lesson is on screen, as the fix engine reported it. In a
     // lesson the button is small ([REQ-035](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-035)), the system bars are hidden
@@ -417,10 +422,13 @@ class MainActivity : ComponentActivity() {
     // The learner saw something wrong. The mark is saved first, then the pop-up asks what it was
     // ([REQ-036](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-036)).
     // Taps that arrive before the pop-up is there are ignored, so a double tap marks once.
+    // The picture is taken at the tap and named after the mark, so it is saved only once the mark is.
     private fun markProblem() {
         if (isMarking) return
         isMarking = true
+        val picture = pictures?.take(window)
         store.mark { question ->
+            if (question != null) picture?.saveFor(question.markTime)
             isMarking = false
             markQuestion = question
             if (question == null) tellNotSaved()

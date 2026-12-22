@@ -19,3 +19,7 @@ engine/node_modules/
 # The engine tests (Playwright)
 engine/test-results/
 engine/playwright-report/
+
+# Pictures of marks, copied from a phone by tools/read_fix_record.py. They can show the learner's
+# profile and friends' names, so they never enter the repository.
+/mark-pictures/

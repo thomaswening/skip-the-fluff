@@ -44,9 +44,10 @@ jobs:
           distribution: microsoft # Microsoft OpenJDK, as on Thomas's computer (ADR-0006)
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v4 # caches Gradle and the libraries between runs
+      # compileReleaseKotlin: app/src/release is not part of the debug build.
       - name: Build the debug APK and run the tests
         # The run number makes every build a newer version than the one before.
-        run: ./gradlew assembleDebug testDebugUnitTest -PbuildNumber="$GITHUB_RUN_NUMBER"
+        run: ./gradlew assembleDebug compileReleaseKotlin testDebugUnitTest -PbuildNumber="$GITHUB_RUN_NUMBER"
       - name: Read the APK's version
         id: version
         run: |
@@ -115,6 +116,8 @@ jobs:
             echo "Built from $SOURCE (commit $HEAD_SHA)."
             echo
             echo "This is a test build for the project's own testing, not a release. Every new build replaces it."
+            echo
+            echo "Unlike a release, it takes a picture of its own screen when you tap the flag button. The pictures stay on the phone, and Remove mark deletes them."
           } > notes.md
       - name: Create the pre-release if it does not exist
         run: >-

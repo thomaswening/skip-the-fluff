@@ -26,7 +26,7 @@ private const val LOG_TAG = "SkipTheFluff"
 private const val STORE_FILE = "store.json"
 
 /**
- * Everything the app keeps on the phone, one typed document
+ * Everything the app keeps on the phone, one typed document. A debug build keeps [MarkPictures] beside it
  * ([ADR-0006](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/adr/0006-structure-and-build.md), point 5).
  * Every property has a default, so a file written by an older release still loads.
  */
@@ -65,8 +65,12 @@ private val Context.storeDocument: DataStore<StoreDocument> by dataStore(
 // thread, so messages are queued in the order they arrive; DataStore itself writes on a background thread.
 private val storeScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
-/** The app's local store. Nothing in it leaves the phone ([REQ-020](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-020)). */
-internal class LocalStore(context: Context) {
+/**
+ * The app's local store. Nothing in it leaves the phone ([REQ-020](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-020)).
+ *
+ * @param onMarksChanged called with the times of the marks kept, after one was added or removed.
+ */
+internal class LocalStore(context: Context, private val onMarksChanged: (markTimes: List<Timestamp>) -> Unit) {
     private val document = context.applicationContext.storeDocument
 
     /** Adds [message] with the current time to the fix record. */
@@ -79,8 +83,8 @@ internal class LocalStore(context: Context) {
     fun mark(onResult: (MarkQuestion?) -> Unit) {
         val time = currentTimestamp()
         storeScope.launch {
-            val record = updatedFixRecord { it.afterMark(time) }
-            onResult(record?.let { MarkQuestion(time, it.answersAt(time)) })
+            val record = updatedMarks { it.afterMark(time) }
+            onResult(record?.let { MarkQuestion(it.marks.last().time, it.answersAt(time)) })
         }
     }
 
@@ -91,7 +95,14 @@ internal class LocalStore(context: Context) {
 
     /** Removes the mark taken at [markTime], then calls [onResult] with whether that was saved. */
     fun removeMark(markTime: Timestamp, onResult: (isSaved: Boolean) -> Unit) {
-        storeScope.launch { onResult(updatedFixRecord { it.afterRemoval(markTime) } != null) }
+        storeScope.launch { onResult(updatedMarks { it.afterRemoval(markTime) } != null) }
+    }
+
+    /** As [updatedFixRecord], for a [change] that adds or removes a mark. */
+    private suspend fun updatedMarks(change: (FixRecord) -> FixRecord): FixRecord? {
+        val record = updatedFixRecord(change)
+        if (record != null) onMarksChanged(record.marks.map { it.time })
+        return record
     }
 
     /** The changed record, or null if it could not be saved. A full disk must not end the lesson, so it is only logged. */
