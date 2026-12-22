@@ -32,7 +32,7 @@ import kotlinx.coroutines.delay
 private const val CONFIRMATION_MILLIS = 1_500L
 
 /** Android's smallest comfortable touch target. The button drawn inside it is smaller. */
-private val TOUCH_TARGET = 48.dp
+internal val TOUCH_TARGET = 48.dp
 
 /**
  * Where the button sits and how it looks, measured on the reference device's screenshots.
@@ -47,10 +47,15 @@ private enum class ButtonLook(val distanceFromTop: Dp, val diameter: Dp, val ico
 /**
  * What the menu button shows.
  * @property isLessonShown whether a lesson is on screen.
- * @property isConfirmingMark whether the button says that a mark was just taken. It takes no tap then, so a
- *   double tap marks once.
+ * @property confirmation what the button says was just done, or null while it is the flag. It takes no tap then.
  */
-internal data class MenuButtonState(val isLessonShown: Boolean = false, val isConfirmingMark: Boolean = false)
+internal data class MenuButtonState(val isLessonShown: Boolean = false, val confirmation: MarkConfirmation? = null)
+
+/** What the button confirms once the pop-up is closed: the mark is kept, or it is gone. */
+internal enum class MarkConfirmation(val text: Int) {
+    MARKED(R.string.problem_marked),
+    REMOVED(R.string.mark_removed),
+}
 
 /**
  * The button over the website ([REQ-035](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-035)).
@@ -64,7 +69,7 @@ internal data class MenuButtonState(val isLessonShown: Boolean = false, val isCo
 internal fun MenuButton(state: MenuButtonState, onMark: () -> Unit, onConfirmed: () -> Unit, modifier: Modifier = Modifier) {
     val look = if (state.isLessonShown) ButtonLook.IN_LESSON else ButtonLook.OUTSIDE_LESSON
     Box(modifier = modifier.padding(top = look.distanceFromTop).heightIn(min = TOUCH_TARGET), contentAlignment = Alignment.CenterEnd) {
-        if (state.isConfirmingMark) MarkConfirmation(onConfirmed) else MarkButton(look, onMark)
+        if (state.confirmation != null) ConfirmationLabel(state.confirmation, onConfirmed) else MarkButton(look, onMark)
     }
 }
 
@@ -92,7 +97,7 @@ private fun MarkButton(look: ButtonLook, onMark: () -> Unit) {
 }
 
 @Composable
-private fun MarkConfirmation(onConfirmed: () -> Unit) {
+private fun ConfirmationLabel(confirmation: MarkConfirmation, onConfirmed: () -> Unit) {
     LaunchedEffect(Unit) {
         delay(CONFIRMATION_MILLIS)
         onConfirmed()
@@ -112,6 +117,6 @@ private fun MarkConfirmation(onConfirmed: () -> Unit) {
             modifier = Modifier.size(16.dp),
             tint = MaterialTheme.colorScheme.inverseOnSurface,
         )
-        Text(stringResource(R.string.problem_marked), color = MaterialTheme.colorScheme.inverseOnSurface, style = MaterialTheme.typography.labelLarge)
+        Text(stringResource(confirmation.text), color = MaterialTheme.colorScheme.inverseOnSurface, style = MaterialTheme.typography.labelLarge)
     }
 }

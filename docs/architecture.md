@@ -141,7 +141,7 @@ The fix files are checked when the app is built ([ADR-0002](adr/0002-fix-engine.
 | **Exercise guard** | the engine's check that no visible exercise is on screen before any fix acts | [ADR-0002](adr/0002-fix-engine.md), [glossary](glossary.md#exercise-guard) |
 | **Lesson state** | whether a lesson is shown, as the engine reports it | this document, [section 5](#5-building-blocks) |
 | **Fix status** | per fix, when it last took effect, the lessons since, and its last failure | [REQ-042](requirements.md#req-042) |
-| **Mark** | the moment a learner tapped the menu button because something was wrong, with the fix status at that time | [REQ-036](requirements.md#req-036) |
+| **Mark** | the moment a learner tapped the menu button because something was wrong, with the fix status at that time and, if the learner chose one, what was wrong from a fixed list | [REQ-036](requirements.md#req-036) |
 
 ### Applying fixes
 

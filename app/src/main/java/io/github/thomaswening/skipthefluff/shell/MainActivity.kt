@@ -57,6 +57,8 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import io.github.thomaswening.skipthefluff.R
 import io.github.thomaswening.skipthefluff.bridge.EngineMessage
+import io.github.thomaswening.skipthefluff.menu.MarkConfirmation
+import io.github.thomaswening.skipthefluff.menu.MarkQuestionDialog
 import io.github.thomaswening.skipthefluff.menu.MenuButton
 import io.github.thomaswening.skipthefluff.menu.MenuButtonState
 import io.github.thomaswening.skipthefluff.navigation.START_URL
@@ -72,6 +74,8 @@ import io.github.thomaswening.skipthefluff.screens.NoConnectionState
 import io.github.thomaswening.skipthefluff.screens.PageAddress
 import io.github.thomaswening.skipthefluff.screens.UnsupportedWebViewScreen
 import io.github.thomaswening.skipthefluff.store.LocalStore
+import io.github.thomaswening.skipthefluff.store.MarkAnswer
+import io.github.thomaswening.skipthefluff.store.MarkQuestion
 
 /** The WebView's app in the Play Store when the phone does not name its own. */
 private const val DEFAULT_WEBVIEW_PACKAGE = "com.google.android.webview"
@@ -119,6 +123,12 @@ class MainActivity : ComponentActivity() {
     // ([REQ-013](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-013)) and the
     // back gesture never closes the app ([REQ-037](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-037)).
     private var menuButtonState by mutableStateOf(MenuButtonState())
+
+    // The pop-up that asks what was wrong at the last mark; null while it is closed.
+    private var markQuestion by mutableStateOf<MarkQuestion?>(null)
+
+    // Whether a mark is being saved, before its pop-up shows.
+    private var isMarking = false
 
     // The path of the website's page shown, e.g. /learn, for the back gesture.
     private var currentPath: String? = null
@@ -178,7 +188,7 @@ class MainActivity : ComponentActivity() {
         showWebsite(savedInstanceState)
         setContent {
             WebsiteScreen(webView, noConnectionState, ::reloadFailedPage, showsMicrophoneHint, ::onMicrophoneHintClosed) {
-                MenuButton(menuButtonState, onMark = ::markProblem, onConfirmed = ::onMarkConfirmed)
+                MarkingControls()
             }
         }
     }
@@ -404,18 +414,55 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // The learner saw something wrong. The button confirms only a mark that was really saved
+    // The learner saw something wrong. The mark is saved first, then the pop-up asks what it was
     // ([REQ-036](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-036)).
-    private fun markProblem() = store.mark { isSaved ->
-        if (isSaved) {
-            menuButtonState = menuButtonState.copy(isConfirmingMark = true)
-        } else {
-            Toast.makeText(this, R.string.problem_not_marked, Toast.LENGTH_LONG).show()
+    // Taps that arrive before the pop-up is there are ignored, so a double tap marks once.
+    private fun markProblem() {
+        if (isMarking) return
+        isMarking = true
+        store.mark { question ->
+            isMarking = false
+            markQuestion = question
+            if (question == null) tellNotSaved()
         }
     }
 
+    private fun answerMark(question: MarkQuestion, answer: MarkAnswer) {
+        markQuestion = null
+        store.answer(question.markTime, answer) { isSaved -> confirmMark(isSaved, MarkConfirmation.MARKED) }
+    }
+
+    private fun skipMarkQuestion() {
+        markQuestion = null
+        confirmMark(isSaved = true, MarkConfirmation.MARKED)
+    }
+
+    private fun removeMark(question: MarkQuestion) {
+        markQuestion = null
+        store.removeMark(question.markTime) { isSaved -> confirmMark(isSaved, MarkConfirmation.REMOVED) }
+    }
+
+    private fun confirmMark(isSaved: Boolean, confirmation: MarkConfirmation) {
+        if (isSaved) menuButtonState = menuButtonState.copy(confirmation = confirmation) else tellNotSaved()
+    }
+
+    private fun tellNotSaved() = Toast.makeText(this, R.string.problem_not_marked, Toast.LENGTH_LONG).show()
+
     private fun onMarkConfirmed() {
-        menuButtonState = menuButtonState.copy(isConfirmingMark = false)
+        menuButtonState = menuButtonState.copy(confirmation = null)
+    }
+
+    @Composable
+    private fun MarkingControls() {
+        MenuButton(menuButtonState, onMark = ::markProblem, onConfirmed = ::onMarkConfirmed)
+        val question = markQuestion ?: return
+        MarkQuestionDialog(
+            answers = question.answers,
+            hidesSystemBars = menuButtonState.isLessonShown,
+            onAnswer = { answer -> answerMark(question, answer) },
+            onSkip = ::skipMarkQuestion,
+            onRemove = { removeMark(question) },
+        )
     }
 
     // Hides the system bars during a lesson and shows them outside one

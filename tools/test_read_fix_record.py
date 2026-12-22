@@ -31,7 +31,7 @@ class RecordLinesTest(unittest.TestCase):
 
         lines = record_lines(store([LESSON_ENDED, FIX_TOOK_EFFECT], [mark]))
 
-        self.assertEqual("2026-12-22 14:00:00  MARK", lines[1])
+        self.assertEqual("2026-12-22 14:00:00  MARK             (no answer)", lines[1])
 
     def test_a_mark_names_the_fixes_that_had_failed(self):
         failure = {"time": "2026-12-22T13:00:00+01:00", "errorKind": "TypeError"}
@@ -39,7 +39,14 @@ class RecordLinesTest(unittest.TestCase):
 
         lines = record_lines(store(marks=[mark]))
 
-        self.assertEqual(["2026-12-22 14:00:00  MARK             failed before: req-050-daily-quests"], lines)
+        self.assertEqual(["2026-12-22 14:00:00  MARK             (no answer); failed before: req-050-daily-quests"], lines)
+
+    def test_a_mark_names_what_the_learner_said_was_wrong(self):
+        mark = {"time": "2026-12-22T14:00:00+01:00", "statuses": {}, "answer": "dailyQuests"}
+
+        lines = record_lines(store(marks=[mark]))
+
+        self.assertEqual(["2026-12-22 14:00:00  MARK             dailyQuests"], lines)
 
     def test_since_leaves_out_earlier_days(self):
         lines = record_lines(store([LESSON_ENDED, FIX_TOOK_EFFECT]), since=datetime.date(2026, 12, 22))

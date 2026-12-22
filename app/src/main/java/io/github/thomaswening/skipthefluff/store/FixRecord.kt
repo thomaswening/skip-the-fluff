@@ -3,12 +3,16 @@ package io.github.thomaswening.skipthefluff.store
 import io.github.thomaswening.skipthefluff.bridge.EngineMessage
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import java.time.Duration
 
 /** The newest events the record keeps, about three weeks at a hundred a day. Older ones are dropped. */
 internal const val MAX_EVENTS = 2_000
 
 /** The newest marks the record keeps. Each holds the status of every fix, so there are fewer of them. */
 internal const val MAX_MARKS = 100
+
+/** How long after a fix acted its screen is offered first. The counting rule in docs/manual-verification.md uses the same span. */
+private val RECENT = Duration.ofMinutes(2)
 
 /**
  * What the fixes did and what the learner marked, on this phone only
@@ -40,6 +44,21 @@ internal data class FixRecord(
 
     /** The record once the learner has marked the moment [time]. */
     fun afterMark(time: Timestamp): FixRecord = copy(marks = (marks + Mark(time, statuses)).takeLast(MAX_MARKS))
+
+    /** The record once the learner has said what was wrong at the mark taken at [markTime]. */
+    fun afterAnswer(markTime: Timestamp, answer: MarkAnswer): FixRecord =
+        copy(marks = marks.map { if (it.time == markTime) it.copy(answer = answer) else it })
+
+    /** The record without the mark taken at [markTime], which the learner took by accident. */
+    fun afterRemoval(markTime: Timestamp): FixRecord = copy(marks = marks.filterNot { it.time == markTime })
+
+    /** Every answer the learner can give at [time], the screens whose fixes just took effect first. */
+    fun answersAt(time: Timestamp): List<MarkAnswer> {
+        val recentFixes = events.filterIsInstance<FixEvent.FixTookEffect>()
+            .filter { Duration.between(it.time, time) <= RECENT }
+            .map { it.fix }
+        return MarkAnswer.entries.sortedByDescending { answer -> recentFixes.any(answer::isScreenOf) }
+    }
 
     private fun withEvent(event: FixEvent) = copy(events = (events + event).takeLast(MAX_EVENTS))
 
@@ -83,6 +102,9 @@ internal data class FixEffect(val time: Timestamp, val lessonsSince: Int)
 @Serializable
 internal data class FixFailure(val time: Timestamp, val errorKind: String)
 
-/** A moment at which the learner saw something wrong, with the status of the fixes at that time. */
+/**
+ * A moment at which the learner saw something wrong, with the status of the fixes at that time.
+ * @property answer what the learner said was wrong, or null if they did not say.
+ */
 @Serializable
-internal data class Mark(val time: Timestamp, val statuses: Map<String, FixStatus>)
+internal data class Mark(val time: Timestamp, val statuses: Map<String, FixStatus>, val answer: MarkAnswer? = null)

@@ -34,7 +34,11 @@ private const val STORE_FILE = "store.json"
 internal data class StoreDocument(val fixRecord: FixRecord = FixRecord())
 
 internal object StoreDocumentSerializer : Serializer<StoreDocument> {
-    private val json = Json { ignoreUnknownKeys = true }
+    // Unknown fields are skipped and an unknown answer becomes none, so another release's file still loads.
+    private val json = Json {
+        ignoreUnknownKeys = true
+        coerceInputValues = true
+    }
 
     override val defaultValue = StoreDocument()
 
@@ -68,21 +72,36 @@ internal class LocalStore(context: Context) {
     /** Adds [message] with the current time to the fix record. */
     fun record(message: EngineMessage) {
         val time = currentTimestamp()
-        storeScope.launch { updateFixRecord { it.afterMessage(message, time) } }
+        storeScope.launch { updatedFixRecord { it.afterMessage(message, time) } }
     }
 
-    /** Marks the current moment, then calls [onResult] with whether the mark was saved. */
-    fun mark(onResult: (isSaved: Boolean) -> Unit) {
+    /** Marks the current moment, then calls [onResult] with the question to ask about it, or null if the mark was not saved. */
+    fun mark(onResult: (MarkQuestion?) -> Unit) {
         val time = currentTimestamp()
-        storeScope.launch { onResult(updateFixRecord { it.afterMark(time) }) }
+        storeScope.launch {
+            val record = updatedFixRecord { it.afterMark(time) }
+            onResult(record?.let { MarkQuestion(time, it.answersAt(time)) })
+        }
     }
 
-    /** Whether the change was saved. A full disk must not end the lesson, so it is only logged. */
-    private suspend fun updateFixRecord(change: (FixRecord) -> FixRecord): Boolean = try {
-        document.updateData { it.copy(fixRecord = change(it.fixRecord)) }
-        true
+    /** Adds [answer] to the mark taken at [markTime], then calls [onResult] with whether it was saved. */
+    fun answer(markTime: Timestamp, answer: MarkAnswer, onResult: (isSaved: Boolean) -> Unit) {
+        storeScope.launch { onResult(updatedFixRecord { it.afterAnswer(markTime, answer) } != null) }
+    }
+
+    /** Removes the mark taken at [markTime], then calls [onResult] with whether that was saved. */
+    fun removeMark(markTime: Timestamp, onResult: (isSaved: Boolean) -> Unit) {
+        storeScope.launch { onResult(updatedFixRecord { it.afterRemoval(markTime) } != null) }
+    }
+
+    /** The changed record, or null if it could not be saved. A full disk must not end the lesson, so it is only logged. */
+    private suspend fun updatedFixRecord(change: (FixRecord) -> FixRecord): FixRecord? = try {
+        document.updateData { it.copy(fixRecord = change(it.fixRecord)) }.fixRecord
     } catch (notWritten: IOException) {
         Log.w(LOG_TAG, "The fix record could not be written", notWritten)
-        false
+        null
     }
 }
+
+/** What to ask about the mark taken at [markTime]: the [answers] in the order to show them. */
+internal data class MarkQuestion(val markTime: Timestamp, val answers: List<MarkAnswer>)

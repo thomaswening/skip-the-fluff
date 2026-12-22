@@ -14,7 +14,9 @@ class LocalStoreTest {
     @Test
     fun `REQ-042 the file holds times, fix names and error types as readable JSON`() {
         // Arrange
-        val record = FixRecord().afterMessage(EngineMessage.FixFailed("req-005-app-prompt", "TypeError"), NOON).afterMark(NOON)
+        val record = FixRecord().afterMessage(EngineMessage.FixFailed("req-005-app-prompt", "TypeError"), NOON)
+            .afterMark(NOON)
+            .afterAnswer(NOON, MarkAnswer.STUCK)
 
         // Act
         val text = written(StoreDocument(record))
@@ -22,7 +24,7 @@ class LocalStoreTest {
         // Assert
         val status = """{"req-005-app-prompt":{"lastFailure":{"time":"2026-12-22T12:00:05+01:00","errorKind":"TypeError"}}}"""
         val event = """{"type":"fixFailed","time":"2026-12-22T12:00:05+01:00","fix":"req-005-app-prompt","errorKind":"TypeError"}"""
-        val mark = """{"time":"2026-12-22T12:00:05+01:00","statuses":$status}"""
+        val mark = """{"time":"2026-12-22T12:00:05+01:00","statuses":$status,"answer":"stuck"}"""
         assertEquals("""{"fixRecord":{"events":[$event],"statuses":$status,"marks":[$mark]}}""", text)
     }
 
@@ -45,6 +47,15 @@ class LocalStoreTest {
 
         // Assert
         assertEquals(StoreDocument(), document)
+    }
+
+    @Test
+    fun `REQ-043 an answer of another release loads as a mark without one`() {
+        // Act
+        val document = read("""{"fixRecord":{"marks":[{"time":"2026-12-22T12:00:05+01:00","statuses":{},"answer":"unknown"}]}}""")
+
+        // Assert
+        assertEquals(listOf(Mark(NOON, emptyMap())), document.fixRecord.marks)
     }
 
     @Test

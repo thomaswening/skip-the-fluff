@@ -100,6 +100,44 @@ class FixRecordTest {
         assertEquals(List(MAX_MARKS - 1) { Mark(NOON, emptyMap()) } + Mark(LATER, emptyMap()), record.marks)
     }
 
+    @Test
+    fun `REQ-036 an answer is added to its own mark only`() {
+        // Arrange
+        val record = FixRecord().afterMark(NOON).afterMark(LATER)
+
+        // Act
+        val answered = record.afterAnswer(LATER, MarkAnswer.DAILY_QUESTS)
+
+        // Assert
+        assertEquals(listOf(Mark(NOON, emptyMap()), Mark(LATER, emptyMap(), MarkAnswer.DAILY_QUESTS)), answered.marks)
+    }
+
+    @Test
+    fun `REQ-036 a mark taken by accident is removed and the others stay`() {
+        // Arrange
+        val record = FixRecord().afterMark(NOON).afterMark(LATER)
+
+        // Act
+        val afterRemoval = record.afterRemoval(LATER)
+
+        // Assert
+        assertEquals(listOf(Mark(NOON, emptyMap())), afterRemoval.marks)
+    }
+
+    @Test
+    fun `REQ-036 the screen of a fix that just took effect is offered first`() {
+        // Arrange
+        val record = FixRecord()
+            .afterMessage(EngineMessage.FixTookEffect("req-007-streak-screen"), NOON)
+            .afterMessage(EngineMessage.FixTookEffect("req-056-unit-complete"), LATER)
+
+        // Act
+        val answers = record.answersAt(LATER.plusMinutes(2))
+
+        // Assert
+        assertEquals(listOf(MarkAnswer.UNIT_COMPLETE) + (MarkAnswer.entries - MarkAnswer.UNIT_COMPLETE), answers)
+    }
+
     private companion object {
         const val FIX = "req-050-daily-quests"
         const val OTHER_FIX = "req-005-app-prompt"

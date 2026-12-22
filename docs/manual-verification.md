@@ -26,11 +26,17 @@ Each check gets a row in the record below when it is first done. A later run on 
 A fix that removes a screen is counted from the record the app keeps on the phone ([REQ-034](requirements.md#req-034)). It holds two things:
 
 - **What the fixes did** ([REQ-042](requirements.md#req-042)): which [fix](glossary.md#fix) took effect or failed and when, and when each lesson started and ended.
-- **Thomas's marks** ([REQ-036](requirements.md#req-036)): one tap on the flag button when something is wrong. That is a screen with a fix that still showed, even for a moment, a new distraction, or anything stuck, such as a path that does not scroll. No tap means nothing was wrong.
+- **Thomas's marks** ([REQ-036](requirements.md#req-036)): one tap on the flag button when something is wrong. That is a screen with a fix that still showed, even for a moment, a new distraction, or anything stuck, such as a path that does not scroll. The pop-up that follows asks what was wrong. A mark taken by accident is removed there and leaves no trace. No mark means nothing was wrong.
 
-**An occasion counts when the record shows the fix take effect and no mark lies within 2 minutes before or after.** One occasion is one time [the website](glossary.md#the-website) would have shown the screen. A fix file that hides and one that presses, acting on the same screen, make one occasion, not two.
+**An occasion counts when the record shows the fix take effect and no mark within 2 minutes before or after speaks against it.** One occasion is one time [the website](glossary.md#the-website) would have shown the screen. A fix file that hides and one that presses, acting on the same screen, make one occasion, not two.
 
-A mark does not say what was wrong. Where one lies near an effect, Claude asks Thomas what he saw. If it was that screen, the check fails. If it was something else, the occasion counts.
+What a mark near the effect means depends on its answer:
+
+| Answer | The occasion |
+|---|---|
+| the screen this fix removes | fails |
+| another screen, or "A new distraction" | counts |
+| "Something is stuck", "Something else" or no answer | Claude asks Thomas: the fix may be the cause |
 
 The record keeps the last 2,000 events, about three weeks. Claude reads it from the connected phone ([how](development.md#fix-record)) and updates the open checks above and the rows below. This rule replaced logcat and a chat note after each lesson on 22 December 2026. The rows before that date were counted the old way.
 
@@ -41,9 +47,11 @@ flowchart TD
   acted -- "no" --> none["The screen did not come: nothing to count"]
   acted -- "yes" --> marked{"A mark within<br/>2 minutes?"}
   marked -- "no" --> count["One more of 5"]
-  marked -- "yes" --> ask{"Claude asks:<br/>was it that screen?"}
+  marked -- "another screen, or<br/>a new distraction" --> count
+  marked -- "this screen" --> fail["Fail: a row and a fix"]
+  marked -- "stuck, something else,<br/>or no answer" --> ask{"Claude asks:<br/>was it this fix?"}
   ask -- "no" --> count
-  ask -- "yes" --> fail["Fail: a row and a fix"]
+  ask -- "yes" --> fail
 ```
 
 The rows for pull requests 19, 20, 21 and 23 were added afterwards, on 11 November 2026. Thomas ran each pull request's phone checks on its last commit and saw them pass before he merged it. For pull requests 19 to 21 he did not note the day, so their date is the day of the merge. Pull request 23's result was noted in its thread on the day.

@@ -26,6 +26,7 @@ EVENT_LABELS = {
     "fixFailed": "FIX FAILED",
 }
 MARK_LABEL = "MARK"
+NO_ANSWER = "(no answer)"
 LABEL_WIDTH = max(map(len, EVENT_LABELS.values()))
 
 
@@ -36,9 +37,10 @@ def event_line(event: dict) -> tuple[datetime.datetime, str]:
 
 
 def mark_line(mark: dict) -> tuple[datetime.datetime, str]:
-    """The time of a mark and its line, which names the fixes that had failed by then."""
+    """The time of a mark and its line: what the learner said was wrong and the fixes that had failed by then."""
     failed = sorted(name for name, status in mark["statuses"].items() if status.get("lastFailure"))
-    return timed_line(mark["time"], MARK_LABEL, f"failed before: {', '.join(failed)}" if failed else "")
+    details = mark.get("answer", NO_ANSWER)
+    return timed_line(mark["time"], MARK_LABEL, f"{details}; failed before: {', '.join(failed)}" if failed else details)
 
 
 def timed_line(time_text: str, label: str, details: str) -> tuple[datetime.datetime, str]:
