@@ -434,6 +434,13 @@ Each test loads a [test page](glossary.md#test-page) from `engine/test/pages/`. 
 | an exercise appears after the fix acted | a new match stays shown | the guard |
 | that exercise is removed again | the new match is hidden | the guard lets fixes act again |
 | an element with the marker's selector but other text | stays shown | every marker must match, text included |
+| the HTML arrives in two parts, a fix's markers in the first, the exercise in the second | nothing is hidden or clicked, before or after the second part | no fix acts while the page's HTML is still arriving, since an exercise further down may be missing |
+| the same without an exercise, the second part adding no element | the fix acts once the HTML is complete | the end of the HTML starts a check of its own |
+| a script adds a fix's control and an exercise to the loaded page together | nothing is clicked | the engine checks after the script's step, when both are there |
+
+"Still arriving" means that the browser's `document.readyState` is `loading`. The helper `openFirstPartWithEngine` in the harness serves such a page from the computer itself and holds back its second part.
+
+**What the guard cannot see:** IF a script on the loaded page adds a fix's screen first and an exercise in a later step, THEN the fix acts in between. At that moment the page shows a [non-exercise screen](glossary.md#non-exercise-screen) and no exercise, just as it does after a lesson, so the engine cannot tell the two apart. From the exercise's arrival on, no fix acts.
 
 **Rule: a broken fix leaves [the website](glossary.md#the-website) unchanged and stops no other fix** ([REQ-025](requirements.md#req-025), [REQ-042](requirements.md#req-042)).
 
@@ -463,6 +470,7 @@ Each test loads a [test page](glossary.md#test-page) from `engine/test/pages/`. 
 | the lesson marker removed | "lesson started", then "lesson ended" | |
 | a new exercise while the lesson marker stays | "lesson started", once | the state did not change |
 | a lesson marker added after the page loaded | "lesson started" | |
+| a lesson marker in the first part of the HTML, the rest still arriving | "lesson started", at once | the message touches nothing on the page, and a later change corrects it |
 | `lesson-markers.html` with the real `fixes/lesson-markers.json` | "lesson started" | keeps the test page and the markers in step |
 | `lesson-markers-story.html` with the real `fixes/lesson-markers.json` | "lesson started" | a story counts as a lesson |
 

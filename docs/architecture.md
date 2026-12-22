@@ -145,7 +145,7 @@ The fix files are checked when the app is built ([ADR-0002](adr/0002-fix-engine.
 
 ### Applying fixes
 
-The website is a [single-page app](glossary.md#single-page-app): a session loads one page, and the website's own script swaps the screens. The engine therefore keeps watching the page instead of acting once.
+The website is a [single-page app](glossary.md#single-page-app): a session loads one page, and the website's own script swaps the screens. The engine therefore keeps watching the page instead of acting once. While the page's HTML is still arriving, no fix acts: an exercise further down may be missing ([REQ-012](requirements.md#req-012)).
 
 ```mermaid
 sequenceDiagram
@@ -163,7 +163,7 @@ sequenceDiagram
   alt no exercise, all markers of a fix match
     Eng->>WV: hide its element, or press its one control
     Eng->>App: "fix took effect"
-  else an exercise is visible
+  else an exercise is visible, or the HTML is still arriving
     Eng->>Eng: no fix acts
   end
 ```
