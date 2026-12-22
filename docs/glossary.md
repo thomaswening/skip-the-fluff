@@ -95,6 +95,15 @@ Fixed labels after an entry relate it to others: **Kind of** names the broader t
 - Not to be confused with: [exercise](#exercise)
 - Defined in: [requirements.md, Requirement conventions](requirements.md#requirement-conventions)
 
+<a id="obtainium"></a>**Obtainium** *(engineering)*: a free Android app that lists other apps, watches their release pages and installs an update on a tap. Example: it offers the new test build of Skip the Fluff soon after CI has built it ([development.md](development.md#test-build-release)).
+
+- See also: [pre-release](#pre-release)
+- Defined in: [Obtainium's repository](https://github.com/ImranR98/Obtainium)
+
+<a id="pre-release"></a>**pre-release** *(engineering)*: a GitHub release marked as not ready for use, which GitHub never shows as the latest release. Example: the pre-release `test-build` holds the newest test build ([development.md](development.md#test-build-release)).
+
+- Not to be confused with: [release PR](#release-pr)
+
 <a id="reference-device"></a>**reference device** *(project)*: the phone every measured requirement is checked on: Thomas's Samsung Galaxy S25 FE, in portrait orientation, with Chrome's current [WebView](#webview). Example: [REQ-009](requirements.md#req-009)'s 1-second threshold is measured on it.
 
 - Defined in: [requirements.md, Requirement conventions](requirements.md#requirement-conventions)
@@ -135,7 +144,7 @@ Fixed labels after an entry relate it to others: **Kind of** names the broader t
 
 <a id="user-agent"></a>**user agent** *(engineering)*: the text a browser sends with every request to say which browser it is. Android's [WebView](#webview) adds the marker `wv` to it. Example: Google refuses its sign-in when the user agent has the `wv` marker ([ADR-0001](adr/0001-android-webview.md)).
 
-<a id="version-code"></a>**version code** *(domain)*: the whole number by which Android decides whether an [APK](#apk) is newer than the installed app. It must rise with every release. Skip the Fluff derives it from the [SemVer](#semver) version. Example: 0.2.1 → 2,001 ([ADR-0006](adr/0006-structure-and-build.md)).
+<a id="version-code"></a>**version code** *(domain)*: the whole number by which Android decides whether an [APK](#apk) is newer than the installed app. It must rise with every release. Skip the Fluff derives a release's from the [SemVer](#semver) version and a debug build's from the number of the CI run. Example: 0.2.1 → 2,001 ([ADR-0006](adr/0006-structure-and-build.md)).
 
 <a id="webview"></a>**WebView** *(domain)*: an Android component that shows web pages inside an app, comparable to WebView2 in a WPF window. The app can run its own CSS and JavaScript in the page. Example: Skip the Fluff shows [the website](#the-website) in a WebView and hides its prompts with injected CSS.
 
