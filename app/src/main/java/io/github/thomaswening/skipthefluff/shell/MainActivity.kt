@@ -10,7 +10,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
-import android.util.Log
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.PermissionRequest
@@ -58,6 +57,10 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import io.github.thomaswening.skipthefluff.R
 import io.github.thomaswening.skipthefluff.bridge.EngineMessage
+import io.github.thomaswening.skipthefluff.menu.MarkConfirmation
+import io.github.thomaswening.skipthefluff.menu.MarkQuestionDialog
+import io.github.thomaswening.skipthefluff.menu.MenuButton
+import io.github.thomaswening.skipthefluff.menu.MenuButtonState
 import io.github.thomaswening.skipthefluff.navigation.START_URL
 import io.github.thomaswening.skipthefluff.navigation.isWebsiteAddress
 import io.github.thomaswening.skipthefluff.navigation.opensInDefaultBrowser
@@ -70,9 +73,9 @@ import io.github.thomaswening.skipthefluff.screens.NoConnectionScreen
 import io.github.thomaswening.skipthefluff.screens.NoConnectionState
 import io.github.thomaswening.skipthefluff.screens.PageAddress
 import io.github.thomaswening.skipthefluff.screens.UnsupportedWebViewScreen
-
-/** The tag of the app's lines in Android's log (Logcat). */
-private const val LOG_TAG = "SkipTheFluff"
+import io.github.thomaswening.skipthefluff.store.LocalStore
+import io.github.thomaswening.skipthefluff.store.MarkAnswer
+import io.github.thomaswening.skipthefluff.store.MarkQuestion
 
 /** The WebView's app in the Play Store when the phone does not name its own. */
 private const val DEFAULT_WEBVIEW_PACKAGE = "com.google.android.webview"
@@ -111,10 +114,21 @@ class MainActivity : ComponentActivity() {
     // What to do about a lost renderer process once the window is visible again; null when nothing was lost.
     private var pendingRecovery: RendererRecovery? = null
 
-    // Whether the fix engine reported a lesson on screen. While it is, the system bars are hidden
+    // Keeps the record of what the fixes did and the learner's marks
+    // ([REQ-042](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-042), [REQ-036](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-036)).
+    private val store by lazy { LocalStore(this) }
+
+    // How the menu button looks, and whether a lesson is on screen, as the fix engine reported it. In a
+    // lesson the button is small ([REQ-035](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-035)), the system bars are hidden
     // ([REQ-013](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-013)) and the
     // back gesture never closes the app ([REQ-037](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-037)).
-    private var lessonShown = false
+    private var menuButtonState by mutableStateOf(MenuButtonState())
+
+    // The pop-up that asks what was wrong at the last mark; null while it is closed.
+    private var markQuestion by mutableStateOf<MarkQuestion?>(null)
+
+    // Whether a mark is being saved, before its pop-up shows.
+    private var isMarking = false
 
     // The path of the website's page shown, e.g. /learn, for the back gesture.
     private var currentPath: String? = null
@@ -173,7 +187,9 @@ class MainActivity : ComponentActivity() {
         onBackPressedDispatcher.addCallback(this, backInWebsite)
         showWebsite(savedInstanceState)
         setContent {
-            WebsiteScreen(webView, noConnectionState, ::reloadFailedPage, showsMicrophoneHint, ::onMicrophoneHintClosed)
+            WebsiteScreen(webView, noConnectionState, ::reloadFailedPage, showsMicrophoneHint, ::onMicrophoneHintClosed) {
+                MarkingControls()
+            }
         }
     }
 
@@ -389,11 +405,8 @@ class MainActivity : ComponentActivity() {
         startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
     }
 
-    // The fix status and its record come with the store
-    // ([REQ-042](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-042)).
-    // Until then every message also goes to Android's log, where a debug build shows that the engine runs.
     private fun onEngineMessage(message: EngineMessage) {
-        Log.i(LOG_TAG, message.toString())
+        store.record(message)
         when (message) {
             EngineMessage.LessonStarted -> onLessonStateChanged(isShown = true)
             EngineMessage.LessonEnded -> onLessonStateChanged(isShown = false)
@@ -401,11 +414,62 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    // The learner saw something wrong. The mark is saved first, then the pop-up asks what it was
+    // ([REQ-036](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-036)).
+    // Taps that arrive before the pop-up is there are ignored, so a double tap marks once.
+    private fun markProblem() {
+        if (isMarking) return
+        isMarking = true
+        store.mark { question ->
+            isMarking = false
+            markQuestion = question
+            if (question == null) tellNotSaved()
+        }
+    }
+
+    private fun answerMark(question: MarkQuestion, answer: MarkAnswer) {
+        markQuestion = null
+        store.answer(question.markTime, answer) { isSaved -> confirmMark(isSaved, MarkConfirmation.MARKED) }
+    }
+
+    private fun skipMarkQuestion() {
+        markQuestion = null
+        confirmMark(isSaved = true, MarkConfirmation.MARKED)
+    }
+
+    private fun removeMark(question: MarkQuestion) {
+        markQuestion = null
+        store.removeMark(question.markTime) { isSaved -> confirmMark(isSaved, MarkConfirmation.REMOVED) }
+    }
+
+    private fun confirmMark(isSaved: Boolean, confirmation: MarkConfirmation) {
+        if (isSaved) menuButtonState = menuButtonState.copy(confirmation = confirmation) else tellNotSaved()
+    }
+
+    private fun tellNotSaved() = Toast.makeText(this, R.string.problem_not_marked, Toast.LENGTH_LONG).show()
+
+    private fun onMarkConfirmed() {
+        menuButtonState = menuButtonState.copy(confirmation = null)
+    }
+
+    @Composable
+    private fun MarkingControls() {
+        MenuButton(menuButtonState, onMark = ::markProblem, onConfirmed = ::onMarkConfirmed)
+        val question = markQuestion ?: return
+        MarkQuestionDialog(
+            answers = question.answers,
+            hidesSystemBars = menuButtonState.isLessonShown,
+            onAnswer = { answer -> answerMark(question, answer) },
+            onSkip = ::skipMarkQuestion,
+            onRemove = { removeMark(question) },
+        )
+    }
+
     // Hides the system bars during a lesson and shows them outside one
     // ([REQ-013](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-013)).
     // While they are hidden, a swipe from the screen's edge shows them for a moment, as in a full-screen video.
     private fun onLessonStateChanged(isShown: Boolean) {
-        lessonShown = isShown
+        menuButtonState = menuButtonState.copy(isLessonShown = isShown)
         val bars = WindowCompat.getInsetsController(window, window.decorView)
         bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         if (isShown) bars.hide(WindowInsetsCompat.Type.systemBars()) else bars.show(WindowInsetsCompat.Type.systemBars())
@@ -413,7 +477,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun currentBackAction(): BackAction =
-        backGestureAction(currentPath, webView?.canGoBack() == true, lessonShown)
+        backGestureAction(currentPath, webView?.canGoBack() == true, menuButtonState.isLessonShown)
 
     private fun updateBackGesture() {
         backInWebsite.isEnabled = currentBackAction() != BackAction.CLOSE_APP
@@ -462,6 +526,7 @@ private fun UnsupportedWebViewWindow(missing: List<MissingWebViewFeature>, onOpe
  * @param showsMicrophoneHint whether to show the bar that says where to switch the microphone on
  *   ([REQ-049](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-049)).
  * @param onMicrophoneHintClosed called once the bar is gone, with whether the learner tapped its button.
+ * @param menuButton drawn over the website, and only over it: not over the no-connection screen, where there is nothing to mark.
  */
 @Composable
 private fun WebsiteScreen(
@@ -470,6 +535,7 @@ private fun WebsiteScreen(
     onReload: () -> Unit,
     showsMicrophoneHint: Boolean,
     onMicrophoneHintClosed: (learnerChoseSettings: Boolean) -> Unit,
+    menuButton: @Composable () -> Unit,
 ) {
     val colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
     MaterialTheme(colorScheme = colorScheme) {
@@ -480,7 +546,11 @@ private fun WebsiteScreen(
                 // it. Without a WebView, the window stays empty in the system's colours.
                 if (webView != null) key(webView) { AndroidView(factory = { webView }, modifier = Modifier.fillMaxSize()) }
                 // Drawn after the WebView, so it covers it. The WebView stays beneath, ready for the reload.
-                if (noConnectionState is NoConnectionState.Shown) NoConnectionScreen(noConnectionState, onReload)
+                if (noConnectionState is NoConnectionState.Shown) {
+                    NoConnectionScreen(noConnectionState, onReload)
+                } else {
+                    Box(modifier = Modifier.align(Alignment.TopEnd)) { menuButton() }
+                }
                 MicrophoneHint(showsMicrophoneHint, onMicrophoneHintClosed, Modifier.align(Alignment.BottomCenter))
             }
         }

@@ -1,13 +1,14 @@
 # Skip the Fluff: Verifiable Product Requirements
-Version: 0.17 | 21 December 2026
+Version: 0.18 | 22 December 2026
 
 **Status:**
 
-- Seventeenth version, during phase 3 of the [roadmap](roadmap.md) (21 December 2026).
+- Eighteenth version, during phases 3 and 4 of the [roadmap](roadmap.md) (22 December 2026).
   Version 0.3 was accepted by Thomas as good enough to design against on 8 November 2026.
   Design decisions are recorded as [ADRs](glossary.md#adr) in [docs/adr](adr/README.md), and the design as a whole in the [architecture overview](architecture.md).
-  This pass drops Skip the Fluff's own question before the back gesture ends a [lesson](glossary.md#lesson): [the website](glossary.md#the-website) asks itself ([REQ-037](#req-037)).
-  The pass before added [REQ-054](#req-054), a friend's achievement shown on the [learning path](glossary.md#learning-path), [REQ-055](#req-055), the course score's progress after a lesson, and [REQ-056](#req-056), the completed unit after a lesson.
+  This pass lets the learner mark a problem outside a [lesson](glossary.md#lesson) too, until the menu is built ([REQ-035](#req-035), [REQ-036](#req-036)).
+  The pass before dropped Skip the Fluff's own question before the back gesture ends a [lesson](glossary.md#lesson): [the website](glossary.md#the-website) asks itself ([REQ-037](#req-037)).
+  Another added [REQ-054](#req-054), a friend's achievement shown on the [learning path](glossary.md#learning-path), [REQ-055](#req-055), the course score's progress after a lesson, and [REQ-056](#req-056), the completed unit after a lesson.
   Earlier, a pass settled the scope of the first release: [REQ-008](#req-008) and [REQ-009](#req-009) are withdrawn, and [REQ-010](#req-010) waits for a [spike](glossary.md#spike) ([OPEN-L](#open-l)).
 - The first release is a sideloaded Android app that shows the Duolingo website with the distractions in [section 2](#2-distraction-removal) removed.
   It has a menu button for settings, about and problem reports, an opt-in update check, and handles the back gesture, the microphone, [autofill](glossary.md#autofill) and a missing network.
@@ -349,19 +350,29 @@ A later release COULD let the learner sign in with Google.
 Skip the Fluff SHALL show a small button over the website that opens its menu: settings ([REQ-018](#req-018)), about ([REQ-019](#req-019)) and reporting a problem ([REQ-033](#req-033)).
 On the reference device it SHALL cover no control of the website.
 WHILE a lesson is shown, the button SHALL be smaller and semi-transparent, placed where the website shows no control, and a tap on it SHALL mark the moment ([REQ-036](#req-036)) instead of opening the menu.
+BEFORE the menu is built, a tap on the button SHALL mark the moment outside a lesson too.
+AFTER that, the menu SHALL have an entry that marks a problem.
 
 - **Rationale:** the website fills the whole screen without browser interface ([REQ-013](#req-013)), so without the button the learner could not reach anything of Skip the Fluff's own.
 - **Decided:** Thomas, 8 November 2026.
+  Marking outside a lesson: Thomas, 22 December 2026.
 
 <a id="req-036"></a>**REQ-036 — Marking a problem during a lesson (SHOULD).**
-WHILE a lesson is shown, one tap on the menu button ([REQ-035](#req-035)) SHOULD mark that something is wrong at this moment, without leaving the lesson and without asking for any input.
-A brief confirmation SHALL show that the mark was taken.
+WHILE a lesson is shown, one tap on the menu button ([REQ-035](#req-035)) SHOULD mark that something is wrong at this moment, without leaving the lesson.
+Outside a lesson the learner SHOULD be able to mark a problem too, as [REQ-035](#req-035) says.
+The mark SHALL be saved at the tap.
+WHEN it is saved, THEN a pop-up SHALL say so and ask what was wrong, with the answers of a fixed list: each screen that a fix removes, something stuck, a new distraction, something else.
+The learner SHALL be able to close the pop-up without an answer, which keeps the mark, and to remove a mark taken by accident, which deletes it.
+AFTER the pop-up is closed, a brief confirmation SHALL show whether the mark was kept or removed.
 AFTER the lesson, the menu button SHALL show that marks are waiting, without a popup or any other interruption.
 The learner reports them from the menu ([REQ-033](#req-033)) or dismisses them.
-A mark SHALL hold only its time and the status of the fixes at that time ([REQ-042](#req-042)), never page content or a screenshot.
+A mark SHALL hold only its time, the status of the fixes at that time ([REQ-042](#req-042)) and the answer, never page content, typed text or a screenshot.
 
 - **Rationale:** a report is most useful when the problem is seen, but filling it in then would break the lesson.
+  Most screens the fixes remove come after a lesson or on the [learning path](glossary.md#learning-path), so a mark taken only during a lesson would miss them.
+  The learner does not remember later which screen a mark was about, so the pop-up asks at once.
 - **Decided:** asked for by Thomas, 8 November 2026.
+  Marking outside a lesson, the pop-up and removing a mark: Thomas, 22 December 2026.
 
 <a id="req-018"></a>**REQ-018 — Switching fixes on and off (SHALL).**
 Skip the Fluff SHALL have a settings screen on which the learner can switch each fix of [section 2](#2-distraction-removal) on or off individually.
@@ -717,3 +728,4 @@ Each decision is recorded, with who took it and when, in the requirement or open
 | 0.15 | 21 Dec 2026 | Scope of the first release | Withdraws [REQ-008](#req-008) and [REQ-009](#req-009): their screens were never seen, so they cannot be accepted. Each is cut to a stub that keeps its ID, says what it asked and why it was withdrawn; the [disputed-fix](#requirement-conventions) table, the reference device and [OPEN-F](#open-f) no longer depend on their text. [OPEN-A](#open-a) drops the puzzle animation, which shows only in Duolingo's app; the table names the streak screen as its example instead. [REQ-010](#req-010) records that the "important words" preview is the listening-lesson intro, not a screen of its own; the exercise that matches audio snippets to written words stays. [REQ-034](#req-034) no longer names [REQ-009](#req-009) as its example. [REQ-006](#req-006) records that the leaderboard welcome shows often. [REQ-010](#req-010) stays and opens [OPEN-L](#open-l): a spike shows whether the intro and outro can be removed. The conventions forbid MAY and keep IF for faults; the disputed-fix rule decides instead of MAY, and [REQ-033](#req-033), [REQ-038](#req-038), [REQ-045](#req-045), [REQ-048](#req-048) and [REQ-049](#req-049) use WHEN for conditions that are no faults. The settled open decisions [OPEN-C](#open-c), [OPEN-D](#open-d), [OPEN-E](#open-e), [OPEN-F](#open-f) and [OPEN-H](#open-h) drop their Needed by notes. Decided by Thomas, 21 December 2026. |
 | 0.16 | 21 Dec 2026 | Phase 3 | Adds [REQ-054](#req-054): a notification about a friend's achievement, such as a streak, is not shown; its own dismiss control is pressed only where hiding leaves the learner stuck, never the one that congratulates. Not disputed. Adds [REQ-055](#req-055): the screen with the progress towards the course's next score after a lesson is not shown; its own continue control is pressed where hiding leaves the learner stuck. Not disputed: the score shows on the learning path. Adds [REQ-056](#req-056): the screen that celebrates a completed unit is not shown; the lesson's continue control is pressed. Not disputed; [REQ-009](#req-009) points to it. [REQ-006](#req-006)'s evidence adds the welcome at the end of a story. [REQ-013](#req-013) and [REQ-037](#req-037) count a story as a lesson, defined in the glossary. All three seen and decided by Thomas, 21 December 2026; recorded in [OPEN-A](#open-a). |
 | 0.17 | 21 Dec 2026 | Phase 3 | Changes [REQ-037](#req-037): during a lesson the back gesture goes back in the website's history, which asks before it ends a lesson where the learner would lose something. Skip the Fluff no longer asks itself, so the learner no longer confirms twice. It never closes the app during a lesson. Decided by Thomas, 21 December 2026. |
+| 0.18 | 22 Dec 2026 | Phase 4 | Changes [REQ-035](#req-035) and [REQ-036](#req-036): until the menu is built, a tap on the menu button marks a problem outside a lesson too; the menu then gets an entry for it. Without this, no screen after a lesson could be marked. A mark is followed by a pop-up that asks what was wrong, with a fixed list of answers, and that can remove the mark. Decided by Thomas, 22 December 2026. |

@@ -9,10 +9,11 @@ What still waits for the phone, updated after each learning session. The record 
 
 | Check | Requirement | Count | What is still to see |
 |---|---|---|---|
-| The daily-quest update | [REQ-050](requirements.md#req-050) | 3 of 5 | It comes only when a [lesson](glossary.md#lesson) moves a daily quest on: the first lessons of a day are the best chance. |
+| The daily-quest update | [REQ-050](requirements.md#req-050) | failed, 22 December 2026 | Once the screen was hidden but its continue button stayed on an empty page. The count starts anew once that is repaired. It comes only when a [lesson](glossary.md#lesson) moves a daily quest on: the first lessons of a day are the best chance. |
 | A friend's achievement | [REQ-054](requirements.md#req-054) | 0 of 5 | Not seen since the [fix](glossary.md#fix). The first time: does the [learning path](glossary.md#learning-path) still scroll with the drawer hidden? |
-| The course score's progress | [REQ-055](requirements.md#req-055) | 0 of 5 | The fix acted once (21 December 2026, 14:29), not counted. |
-| The completed unit | [REQ-056](requirements.md#req-056) | 1 of 5 | Comes once per unit. |
+| The course score's progress | [REQ-055](requirements.md#req-055) | 1 of 5 | Comes after some lessons. |
+| The completed unit | [REQ-056](requirements.md#req-056) | 2 of 5 | Comes once per unit. |
+| The flag button that marks a problem | [REQ-035](requirements.md#req-035), [REQ-036](requirements.md#req-036) | in use since 22 December 2026 | Does it cover a control of [the website](glossary.md#the-website) in a lesson, a story or on the learning path? |
 
 ## How a check is recorded
 
@@ -22,23 +23,35 @@ Each check gets a row in the record below when it is first done. A later run on 
 - **Steps:** the steps and expected results, in short. The pull request that built the requirement has them in full.
 - **Result:** pass or fail, with what was seen where it differed from the expected result.
 
-A fix that removes a screen is counted from two sources ([REQ-034](requirements.md#req-034)):
+A fix that removes a screen is counted from the record the app keeps on the phone ([REQ-034](requirements.md#req-034)). It holds two things:
 
-- **The app's log** (logcat, tag `SkipTheFluff`) says which fixes took effect and when. It keeps only about the last 20 minutes, so it is read while the phone is connected or soon after the lesson.
-- **Thomas's note after each lesson** names only what he saw: a screen with a fix that still showed, even for a moment; a new distraction; anything stuck, such as a path that does not scroll. "Nothing" is a complete note.
+- **What the fixes did** ([REQ-042](requirements.md#req-042)): which [fix](glossary.md#fix) took effect or failed and when, and when each lesson started and ended.
+- **Thomas's marks** ([REQ-036](requirements.md#req-036)): one tap on the flag button when something is wrong. That is a screen with a fix that still showed, even for a moment, a new distraction, or anything stuck, such as a path that does not scroll. The pop-up that follows asks what was wrong. A mark taken by accident is removed there and leaves no trace. No mark means nothing was wrong.
 
-An occasion counts when the log shows the fix take effect and the note does not name that screen. Without the log, the occasion does not count. Claude updates the open checks above and the rows below.
+**An occasion counts when the record shows the fix take effect and no mark within 2 minutes before or after speaks against it.** One occasion is one time [the website](glossary.md#the-website) would have shown the screen. A fix file that hides and one that presses, acting on the same screen, make one occasion, not two.
+
+What a mark near the effect means depends on its answer:
+
+| Answer | The occasion |
+|---|---|
+| the screen this fix removes | fails |
+| another screen, or "A new distraction" | counts |
+| "Something is stuck", "Something else" or no answer | Claude asks Thomas: the fix may be the cause |
+
+The record keeps the last 2,000 events, about three weeks. Claude reads it from the connected phone ([how](development.md#fix-record)) and updates the open checks above and the rows below. This rule replaced logcat and a chat note after each lesson on 22 December 2026. The rows before that date were counted the old way.
 
 ```mermaid
 flowchart TD
-  lesson["Lesson done"] --> note["Thomas notes what he saw, or nothing"]
-  note --> log{"Log read while the<br/>lesson is in it?"}
-  log -- "no" --> skip["Occasion not counted"]
-  log -- "yes" --> acted{"Fix took effect<br/>in the log?"}
+  use["Thomas uses the app and taps<br/>the flag when something is wrong"] --> read["Claude reads the record<br/>from the connected phone"]
+  read --> acted{"Fix took effect<br/>in the record?"}
   acted -- "no" --> none["The screen did not come: nothing to count"]
-  acted -- "yes" --> seen{"Thomas's note<br/>names the screen?"}
-  seen -- "yes" --> fail["Fail: a row and a fix"]
-  seen -- "no" --> count["One more of 5"]
+  acted -- "yes" --> marked{"A mark within<br/>2 minutes?"}
+  marked -- "no" --> count["One more of 5"]
+  marked -- "another screen, or<br/>a new distraction" --> count
+  marked -- "this screen" --> fail["Fail: a row and a fix"]
+  marked -- "stuck, something else,<br/>or no answer" --> ask{"Claude asks:<br/>was it this fix?"}
+  ask -- "no" --> count
+  ask -- "yes" --> fail
 ```
 
 The rows for pull requests 19, 20, 21 and 23 were added afterwards, on 11 November 2026. Thomas ran each pull request's phone checks on its last commit and saw them pass before he merged it. For pull requests 19 to 21 he did not note the day, so their date is the day of the merge. Pull request 23's result was noted in its thread on the day.
@@ -58,10 +71,10 @@ The rows for pull requests 19, 20, 21 and 23 were added afterwards, on 11 Novemb
 | [REQ-045](requirements.md#req-045), screen orientation | With auto-rotate on, turn the phone in a lesson: the app turns with it, and the lesson can be used in landscape. | `3b38d19` (code as on `main` at `47f3287`) | 11 November 2026 | Thomas | Pass, with a finding: the website keeps its portrait layout at full width and does not fit its height. An exercise needs vertical scrolling to reach "Check". [REQ-045](requirements.md#req-045) promises no scrolling in portrait only, so this is allowed. Thomas rated it not important for now. |
 | [REQ-005](requirements.md#req-005), the "use the app" prompt ([REQ-034](requirements.md#req-034)) | Five occasions on which the website would show the prompt: a start of the app, a restart, or after some lessons. Each time, with the [fix](glossary.md#fix) in place: no prompt and no darkened page; the first tap acts on the page. Once in a lesson on the same occasion: tap the lesson's close button: its question appears and works, without a dark background (a known effect of hiding the website's dark layer). Steps in the pull request of the first fix. | `75acd47` (code as on `main` at `eabb9da`) | 19 December 2026 | Thomas | Pass, 5 of 5. The lesson's close button asks its question only once the first exercise is answered; before that it ends the lesson at once. That is the website's own behaviour, also without the fix. 21 December 2026: Thomas saw the prompt once, at 12:33, cause unknown. Afterwards, Thomas turned the phone to landscape and back three times (13:14, 14:15 and 14:30), about 10 seconds each. The prompt never showed. At 14:30 the website added the prompt anew in landscape, and the fix hid it at once. |
 | [REQ-005](requirements.md#req-005), the prompt closed so the page scrolls ([REQ-034](requirements.md#req-034)) | Five starts of the app, each after closing it from recent apps. Each time: no prompt and no darkened page; the [learning path](glossary.md#learning-path) scrolls at once; the first tap acts on the page. Once: tap the lesson's close button after the first exercise: its question shows and works, still without a dark background. Steps in the pull request of the second fix. | `2bab39e` | 20 December 2026 | Thomas | Pass, 5 of 5: no prompt, no flash, no darkened page, and the path scrolled at once every time. |
-| [REQ-007](requirements.md#req-007), the streak screen ([REQ-034](requirements.md#req-034)) | Five days, each with the day's first lesson in the app. Each time, after the lesson summary: no streak screen; the next screen shows by itself. Steps in the pull request of the fix. | (pending) | | Thomas | Pending: 0 of 5 |
-| [REQ-050](requirements.md#req-050), the daily-quest update ([REQ-034](requirements.md#req-034)) | Five lessons after which the website would show the daily-quest update. Each time: no "Daily Quests update!" screen; the next screen shows by itself, and the quests tab shows the progress. Steps in the pull request of the fix. | `38584df` ([PR 44](https://github.com/thomaswening/skip-the-fluff/pull/44)) | 21 December 2026 | Thomas | Pending: 3 of 5. 21 December 2026, three lessons: no daily-quest update, no flash; logcat showed both fixes take effect each time. Not shown again after 13:18: the update comes only when a lesson moves a daily quest on, so the last two occasions wait for another day's quests. |
+| [REQ-007](requirements.md#req-007), the streak screen ([REQ-034](requirements.md#req-034)) | Five days, each with the day's first lesson in the app. Each time, after the lesson summary: no streak screen; the next screen shows by itself. Steps in the pull request of the fix. | `8ac75f7` ([PR 52](https://github.com/thomaswening/skip-the-fluff/pull/52)) | 22 December 2026 | Thomas | Pending: 1 of 5. 22 December 2026, 11:29: the record shows both fixes take effect, no mark |
+| [REQ-050](requirements.md#req-050), the daily-quest update ([REQ-034](requirements.md#req-034)) | Five lessons after which the website would show the daily-quest update. Each time: no "Daily Quests update!" screen; the next screen shows by itself, and the quests tab shows the progress. Steps in the pull request of the fix. | `38584df` ([PR 44](https://github.com/thomaswening/skip-the-fluff/pull/44)) | 21 December 2026 | Thomas | Pending: 3 of 5. 21 December 2026, three lessons: no daily-quest update, no flash; logcat showed both fixes take effect each time. Not shown again after 13:18: the update comes only when a lesson moves a daily quest on, so the last two occasions wait for another day's quests. **Fail** on 22 December 2026 (`8ac75f7`): after the lesson that ended at 11:32, the record shows the hiding fix take effect at 11:32:22 but not the continue fix. Thomas saw an empty page with the continue button and marked it. It moved on only when he tapped. After three other lessons that day (11:29, 11:34, 11:40) both fixes took effect. Cause not found yet. |
 | [REQ-006](requirements.md#req-006), the leaderboard welcome ([REQ-034](requirements.md#req-034)) | Five lessons after which the website would welcome the learner to a leaderboard. Each time: no "Welcome to this week's leaderboard!" screen; the next screen shows by itself, and the leaderboard tab shows the standings. Steps in the pull request of the fix. | `d222ea2` ([PR 47](https://github.com/thomaswening/skip-the-fluff/pull/47)) | 21 December 2026 | Thomas | Pass, 5 of 5. 21 December 2026, five lessons after which the website showed the welcome (13:22, 13:26, 13:30, 13:35, 13:41; it comes only when the learner's place in the leaderboard changes): no welcome seen; the next screen showed by itself; logcat showed the fixes take effect each time. Twice the welcome came last, after the Legendary offer or the unit slide; the press then moved the website on before the hiding fix looked, so only the press is logged. Later the same day, at the end of a story, the welcome showed: the fixes only knew the lesson's continue button. Fixed in pull request 48 and confirmed after a story at 14:17 the same day: nothing shown; logcat showed the press take effect. |
 | [REQ-054](requirements.md#req-054), a friend's achievement ([REQ-034](requirements.md#req-034)) | Five occasions on which the website would show a friend's achievement on the [learning path](glossary.md#learning-path), at the start of the app or after a lesson. Each time: no notification with "Send congrats"; the learning path scrolls and the first tap acts on it. Steps in the pull request of the fix. | (pending) | | Thomas | Pending: 0 of 5. Not seen on 21 December 2026 after the fix was installed (13:31). |
-| [REQ-055](requirements.md#req-055), the course score's progress ([REQ-034](requirements.md#req-034)) | Five lessons after which the website would show the progress towards the course's next score. Each time: no "You're a step closer to increasing your … Score!" screen; the next screen shows by itself. Steps in the pull request of the fix. | (pending) | | Thomas | Pending: 0 of 5. 21 December 2026, 14:29: logcat showed the press take effect after a lesson; not counted, because Thomas did not look for the screen. |
-| [REQ-056](requirements.md#req-056), the completed unit ([REQ-034](requirements.md#req-034)) | Five lessons that complete a unit. Each time: no "You completed Unit …!" screen; the next screen shows by itself. Steps in the pull request of the fix. | (pending) | | Thomas | Pending: 1 of 5. 21 December 2026, 14:29, a lesson that completed a unit: no unit screen seen; logcat showed both fixes take effect. |
+| [REQ-055](requirements.md#req-055), the course score's progress ([REQ-034](requirements.md#req-034)) | Five lessons after which the website would show the progress towards the course's next score. Each time: no "You're a step closer to increasing your … Score!" screen; the next screen shows by itself. Steps in the pull request of the fix. | `8ac75f7` ([PR 52](https://github.com/thomaswening/skip-the-fluff/pull/52)) | 22 December 2026 | Thomas | Pending: 1 of 5. 22 December 2026, 11:48: the record shows the press take effect, no mark. 21 December 2026, 14:29: logcat showed the press take effect after a lesson; not counted, because Thomas did not look for the screen. |
+| [REQ-056](requirements.md#req-056), the completed unit ([REQ-034](requirements.md#req-034)) | Five lessons that complete a unit. Each time: no "You completed Unit …!" screen; the next screen shows by itself. Steps in the pull request of the fix. | `8ac75f7` ([PR 52](https://github.com/thomaswening/skip-the-fluff/pull/52)) | 22 December 2026 | Thomas | Pending: 2 of 5. 22 December 2026, 11:48: the record shows both fixes take effect, no mark. 21 December 2026, 14:29, a lesson that completed a unit: no unit screen seen; logcat showed both fixes take effect. |
 | [REQ-037](requirements.md#req-037), the back gesture without Skip the Fluff's own question | 1. Back before the first exercise of a normal lesson is answered: the lesson ends, no question. 2. Back after an answered exercise: only the website's question; rejected, the exercise stays. 3. Back in a story: only the website's question; rejected, the story stays. 4. Back on the learning path: the app closes. 5. Back on another page: one page back, here the learning path. | pull request 49, `2f7bafa`, built locally together with pull request 48; the same code as `aba9b98` after the rebase | 21 Dec 2026 | Thomas | Pass, each step 5 of 5. |

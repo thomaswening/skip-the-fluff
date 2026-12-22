@@ -4,6 +4,8 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    // Writes the local store as JSON ([ADR-0006](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/adr/0006-structure-and-build.md), point 5).
+    alias(libs.plugins.kotlin.serialization)
 }
 
 // The APK carries the app's name, skip-the-fluff-debug.apk, not Gradle's module name app-debug.apk.
@@ -74,7 +76,9 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     // Scripts before the website's own and the message listener ([ADR-0002](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/adr/0002-fix-engine.md), points 1 and 6).
     implementation(libs.androidx.webkit)
-    // Reads the fix files and the engine's messages as JSON.
+    // The local store ([ADR-0006](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/adr/0006-structure-and-build.md), point 5).
+    implementation(libs.androidx.datastore)
+    // Reads the fix files and the engine's messages, and writes the local store, as JSON.
     implementation(libs.kotlinx.serialization.json)
 
     testImplementation(libs.junit)
