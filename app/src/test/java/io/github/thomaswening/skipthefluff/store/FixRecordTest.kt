@@ -89,6 +89,18 @@ class FixRecordTest {
     }
 
     @Test
+    fun `REQ-036 a mark in the same second as others gets the next free second`() {
+        // Arrange
+        val record = FixRecord().afterMark(NOON).afterMark(NOON.plusSeconds(1))
+
+        // Act
+        val marked = record.afterMark(NOON)
+
+        // Assert
+        assertEquals(listOf(NOON, NOON.plusSeconds(1), NOON.plusSeconds(2)), marked.marks.map { it.time })
+    }
+
+    @Test
     fun `REQ-036 the oldest mark is dropped once there are too many`() {
         // Arrange
         val fullRecord = FixRecord(marks = List(MAX_MARKS) { Mark(NOON, emptyMap()) })

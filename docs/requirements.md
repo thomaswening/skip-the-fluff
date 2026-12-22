@@ -1,13 +1,14 @@
 # Skip the Fluff: Verifiable Product Requirements
-Version: 0.18 | 22 December 2026
+Version: 0.19 | 22 December 2026
 
 **Status:**
 
-- Eighteenth version, during phases 3 and 4 of the [roadmap](roadmap.md) (22 December 2026).
+- Nineteenth version, during phases 3 and 4 of the [roadmap](roadmap.md) (22 December 2026).
   Version 0.3 was accepted by Thomas as good enough to design against on 8 November 2026.
   Design decisions are recorded as [ADRs](glossary.md#adr) in [docs/adr](adr/README.md), and the design as a whole in the [architecture overview](architecture.md).
-  This pass lets the learner mark a problem outside a [lesson](glossary.md#lesson) too, until the menu is built ([REQ-035](#req-035), [REQ-036](#req-036)).
-  The pass before dropped Skip the Fluff's own question before the back gesture ends a [lesson](glossary.md#lesson): [the website](glossary.md#the-website) asks itself ([REQ-037](#req-037)).
+  This pass lets a [debug build](#debug-build) take a picture of the screen at each mark ([REQ-036](#req-036)); a release takes none.
+  The pass before let the learner mark a problem outside a [lesson](glossary.md#lesson) too, until the menu is built ([REQ-035](#req-035), [REQ-036](#req-036)).
+  An earlier one dropped Skip the Fluff's own question before the back gesture ends a [lesson](glossary.md#lesson): [the website](glossary.md#the-website) asks itself ([REQ-037](#req-037)).
   Another added [REQ-054](#req-054), a friend's achievement shown on the [learning path](glossary.md#learning-path), [REQ-055](#req-055), the course score's progress after a lesson, and [REQ-056](#req-056), the completed unit after a lesson.
   Earlier, a pass settled the scope of the first release: [REQ-008](#req-008) and [REQ-009](#req-009) are withdrawn, and [REQ-010](#req-010) waits for a [spike](glossary.md#spike) ([OPEN-L](#open-l)).
 - The first release is a sideloaded Android app that shows the Duolingo website with the distractions in [section 2](#2-distraction-removal) removed.
@@ -368,11 +369,25 @@ AFTER the lesson, the menu button SHALL show that marks are waiting, without a p
 The learner reports them from the menu ([REQ-033](#req-033)) or dismisses them.
 A mark SHALL hold only its time, the status of the fixes at that time ([REQ-042](#req-042)) and the answer, never page content, typed text or a screenshot.
 
+<a id="debug-build"></a>In a debug build, which is made for the project's own testing, a picture belongs to each mark as well:
+
+- WHEN the learner taps the button, THEN the app SHALL take a picture of what it shows at that moment, without the pop-up.
+- The picture SHALL be named after the time of its mark, and no two marks SHALL have the same time.
+- It SHALL stay in the app's private storage until the maintainer reads it over USB, and SHALL NOT leave the phone in any other way.
+- WHEN a mark is removed or dropped, THEN its picture SHALL be deleted too.
+- IF the picture cannot be taken or saved, THEN the mark SHALL be kept without one.
+
+A release SHALL NOT take a picture and SHALL NOT contain the code to take one.
+The debug build can be downloaded by anyone, so its download page SHALL say that it takes these pictures.
+
 - **Rationale:** a report is most useful when the problem is seen, but filling it in then would break the lesson.
   Most screens the fixes remove come after a lesson or on the [learning path](glossary.md#learning-path), so a mark taken only during a lesson would miss them.
   The learner does not remember later which screen a mark was about, so the pop-up asks at once.
 - **Decided:** asked for by Thomas, 8 November 2026.
   Marking outside a lesson, the pop-up and removing a mark: Thomas, 22 December 2026.
+  Pictures in a debug build only: Thomas, 22 December 2026.
+- **Rationale for the pictures:** Thomas took screenshots by hand and matched them to the marks by the clock in the status bar.
+  A picture can show the learner's profile and friends' names, so a release takes none.
 
 <a id="req-018"></a>**REQ-018 — Switching fixes on and off (SHALL).**
 Skip the Fluff SHALL have a settings screen on which the learner can switch each fix of [section 2](#2-distraction-removal) on or off individually.
@@ -397,6 +412,7 @@ In both cases the learner reviews the report, attaches a screenshot if they want
 The report SHALL be pre-filled with the app version, the Android version, the WebView version, the fixes switched on, the status of each fix ([REQ-042](#req-042)) and the marks waiting ([REQ-036](#req-036)).
 It SHALL NOT include the learner's account name, email address or page content.
 Skip the Fluff SHALL NOT take or attach a screenshot itself.
+The pictures that a debug build takes at a mark ([REQ-036](#req-036)) are the one exception, and a report SHALL NOT attach those either.
 Before the learner attaches a screenshot, the report SHALL tell them that a screenshot can show their name, profile picture and other learners' names, and ask them to crop or cover those.
 The issue SHALL also say that it is public.
 The email SHALL also say that the maintainer reads it, may copy it into a public issue without personal data, and deletes it once the problem is handled.
@@ -405,6 +421,7 @@ The email SHALL also say that the maintainer reads it, may copy it into a public
 - **Rationale for the warning:** GitHub issues are public and cannot be made private, so a careless screenshot publishes personal data of the learner and of others (raised by Thomas, 8 November 2026).
 - **Rationale for the report itself:** a report is most useful right when the problem is seen; opening the mail app or the browser keeps [REQ-020](#req-020), because Skip the Fluff itself sends nothing.
 - **Decided:** asked for by Thomas, 8 November 2026.
+  The exception for debug builds: Thomas, 22 December 2026.
 
 <a id="req-046"></a>**REQ-046 — Emailed reports become issues automatically (COULD).**
 A later release COULD turn emailed reports ([REQ-033](#req-033)) into issues in the repository without the maintainer copying them by hand.
@@ -512,6 +529,7 @@ WHEN a fix fails with an error, THEN Skip the Fluff SHOULD record the fix, the t
 The settings screen and the report SHOULD flag the fix as failed, and AFTER the lesson the menu button ([REQ-035](#req-035)) SHOULD show that something is waiting, as it does for marks ([REQ-036](#req-036)), without a popup or any other interruption.
 The record SHALL NOT include page content or account data.
 It SHALL leave the phone only inside a report the learner sends themselves ([REQ-033](#req-033)).
+The maintainer can also read the record of a debug build over USB, together with the pictures of its marks ([REQ-036](#req-036)).
 
 - **Rationale:** a fix that has not taken effect for many lessons has probably stopped matching the website ([REQ-025](#req-025)), so the record tells the maintainer which fix to repair first.
   Lessons are counted instead of days because days without use say nothing about a fix (raised by Thomas in his review, 8 November 2026).
@@ -729,3 +747,4 @@ Each decision is recorded, with who took it and when, in the requirement or open
 | 0.16 | 21 Dec 2026 | Phase 3 | Adds [REQ-054](#req-054): a notification about a friend's achievement, such as a streak, is not shown; its own dismiss control is pressed only where hiding leaves the learner stuck, never the one that congratulates. Not disputed. Adds [REQ-055](#req-055): the screen with the progress towards the course's next score after a lesson is not shown; its own continue control is pressed where hiding leaves the learner stuck. Not disputed: the score shows on the learning path. Adds [REQ-056](#req-056): the screen that celebrates a completed unit is not shown; the lesson's continue control is pressed. Not disputed; [REQ-009](#req-009) points to it. [REQ-006](#req-006)'s evidence adds the welcome at the end of a story. [REQ-013](#req-013) and [REQ-037](#req-037) count a story as a lesson, defined in the glossary. All three seen and decided by Thomas, 21 December 2026; recorded in [OPEN-A](#open-a). |
 | 0.17 | 21 Dec 2026 | Phase 3 | Changes [REQ-037](#req-037): during a lesson the back gesture goes back in the website's history, which asks before it ends a lesson where the learner would lose something. Skip the Fluff no longer asks itself, so the learner no longer confirms twice. It never closes the app during a lesson. Decided by Thomas, 21 December 2026. |
 | 0.18 | 22 Dec 2026 | Phase 4 | Changes [REQ-035](#req-035) and [REQ-036](#req-036): until the menu is built, a tap on the menu button marks a problem outside a lesson too; the menu then gets an entry for it. Without this, no screen after a lesson could be marked. A mark is followed by a pop-up that asks what was wrong, with a fixed list of answers, and that can remove the mark. Decided by Thomas, 22 December 2026. |
+| 0.19 | 22 Dec 2026 | Phase 4 | Changes [REQ-036](#req-036), [REQ-033](#req-033) and [REQ-042](#req-042): a debug build takes a picture of the screen at each mark, keeps it in the app's private storage and deletes it with its mark. The maintainer reads it over USB. A release takes none and does not contain the code, so nothing changes for learners. [REQ-020](#req-020) stays as it is: no picture is sent over a network. Decided by Thomas, 22 December 2026. |

@@ -40,6 +40,8 @@ What a mark near the effect means depends on its answer:
 
 The record keeps the last 2,000 events, about three weeks. Claude reads it from the connected phone ([how](development.md#fix-record)) and updates the open checks above and the rows below. This rule replaced logcat and a chat note after each lesson on 22 December 2026. The rows before that date were counted the old way.
 
+The debug build takes a picture of the screen at each mark ([REQ-036](requirements.md#req-036)), so Thomas no longer takes screenshots by hand. Claude copies the pictures with the record and sees which mark each belongs to ([how](development.md#pictures-of-the-marks)). They can show Thomas's profile and friends' names. A row describes what a picture shows. The picture itself never goes into the repository or a pull request.
+
 ```mermaid
 flowchart TD
   use["Thomas uses the app and taps<br/>the flag when something is wrong"] --> read["Claude reads the record<br/>from the connected phone"]

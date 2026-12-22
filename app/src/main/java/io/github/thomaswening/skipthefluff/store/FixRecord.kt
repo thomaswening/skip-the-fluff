@@ -42,8 +42,15 @@ internal data class FixRecord(
             .withStatus(message.fixName) { it.copy(lastFailure = FixFailure(time, message.errorKind)) }
     }
 
-    /** The record once the learner has marked the moment [time]. */
-    fun afterMark(time: Timestamp): FixRecord = copy(marks = (marks + Mark(time, statuses)).takeLast(MAX_MARKS))
+    /**
+     * The record once the learner has marked the moment [time]. The new mark is its last. A mark is known by its time, so
+     * if another one has that second already, this one gets the next free second.
+     */
+    fun afterMark(time: Timestamp): FixRecord {
+        val takenTimes = marks.map { it.time }.toSet()
+        val freeTime = generateSequence(time) { it.plusSeconds(1) }.first { it !in takenTimes }
+        return copy(marks = (marks + Mark(freeTime, statuses)).takeLast(MAX_MARKS))
+    }
 
     /** The record once the learner has said what was wrong at the mark taken at [markTime]. */
     fun afterAnswer(markTime: Timestamp, answer: MarkAnswer): FixRecord =

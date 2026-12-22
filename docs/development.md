@@ -85,7 +85,9 @@ What to read in a pull request: `app/build.gradle.kts`, `AndroidManifest.xml`, t
 | `app/src/test/` | unit tests, run on the computer, not on a phone, with JUnit 4 | a separate xUnit test project |
 | `app/src/androidTest/` | [instrumented tests](glossary.md#instrumented-test), run inside the app on an emulator ([Instrumented test](#instrumented-test)) | a UI test project that drives the real WebView2 control |
 | `buildSrc/` | build logic Gradle compiles before the app's build: the [fix-file check](#fix-file-check), with its own tests | an MSBuild task assembly in the same repository |
-| `app/src/debug/` | code and manifest entries in the debug build only, e.g. the screen demo of [The debug build](#the-debug-build) | code under `#if DEBUG` |
+| `app/src/debug/` | code and manifest entries in the debug build only, e.g. the screen demo of [The debug build](#the-debug-build) and the [pictures of the marks](#pictures-of-the-marks) | code under `#if DEBUG` |
+| `app/src/release/` | code in a release only: the function that says a release takes no pictures | code under `#if !DEBUG` |
+| `app/src/testDebug/` | unit tests of the code in `app/src/debug/` | tests under `#if DEBUG` |
 | `engine/fix-engine.js` | the fix engine, shipped as written | a script in `wwwroot` |
 | `engine/package.json`, `engine/tsconfig.json` | the engine's type check, in CI only | a Roslyn analyser's configuration |
 | `engine/package-lock.json` | *generated* by `npm install`: the exact versions of TypeScript and what it needs | `packages.lock.json` |
@@ -224,7 +226,7 @@ When the release PR is merged, the same workflow creates the tag and the GitHub 
 
 ```mermaid
 flowchart LR
-  pr["pull request or<br/>push to main"] --> app["job app:<br/>gradlew assembleDebug testDebugUnitTest,<br/>gradlew -p buildSrc test"]
+  pr["pull request or<br/>push to main"] --> app["job app:<br/>gradlew assembleDebug compileReleaseKotlin testDebugUnitTest,<br/>gradlew -p buildSrc test"]
   pr --> types["job engine-types:<br/>npm ci, npm run typecheck"]
   pr --> engineTests["job engine-tests:<br/>npm ci, npm test"]
   engineTests -->|"on failure"| engineResults["artifact engine-test-results"]
@@ -247,6 +249,13 @@ A new push to a pull request cancels the run still going for its older commit. R
 | `libs.okhttp` in `app/build.gradle.kts` without an entry in `gradle/libs.versions.toml` | reported | the catalog has no such entry |
 | `versionName = "0.2"` | reported | `versionCodeOf` needs major.minor.patch |
 
+**Rule: the release's Kotlin compiles too.** `app/src/release/` is not part of the debug build, so without `compileReleaseKotlin` a mistake there would show only at a release.
+
+| Change | Result | Why |
+|---|---|---|
+| a function that both `app/src/debug/` and `app/src/release/` define | accepted | each build finds its own |
+| a function used in `app/src/main/` that only `app/src/debug/` defines | reported | a release has no such function |
+
 **Rule: every unit test passes, the architecture tests included.**
 
 | Change | Result | Why |
@@ -255,6 +264,8 @@ A new push to a pull request cancels the run still going for its older commit. R
 | a file in `shell` that imports `java.net.URL` | reported | `NetworkAccessTest`: only `update` may talk to the network |
 | `addWebMessageListener` in `shell/FixEngineRegistration.kt` | accepted | `PageAccessTest`: the one file that registers the [fix engine](glossary.md#fix-engine) and its listener |
 | `addDocumentStartJavaScript` in any other file, even in a comment | reported | `PageAccessTest`: only the fix engine acts on the page |
+| `PixelCopy` in a file in `app/src/debug/` | accepted | `ScreenPictureTest`: the debug build may take pictures of the screen |
+| `PixelCopy` in any other file, even in a comment | reported | `ScreenPictureTest`: a release takes none ([REQ-036](requirements.md#req-036)) |
 | a unit test whose assertion fails | reported | |
 
 **When it fails:** the log of the step "Build the debug APK and run the tests" names the file and line of a compile error. A failed test is named above `> Task :app:testDebugUnitTest FAILED`. An architecture test also names the rule and the files that break it, e.g. `Assert 'only the update package imports java_net or an HTTP library' was violated`. Download `test-reports` for the full report. Fix the code, not the test. A test changes only when its rule changed, which needs the ADR or the [architecture](architecture.md#dependency-rules) changed first.
@@ -293,7 +304,7 @@ flowchart LR
 
 Thomas's phone finds new builds by itself this way: [Obtainium](glossary.md#obtainium) watches GitHub releases, but cannot see the files attached to a workflow run. Decided by Thomas, 22 December 2026, after a trial in his project abendkasse.
 
-The job runs after the job `app` succeeds, on every pull request from this repository and on every push to `main`. It creates the pre-release if it does not exist, replaces the APK and then sets the title and the notes. The title is exactly the APK's [version](#version-of-a-test-build), such as `0.1.0-debug.123`: Obtainium compares it with the version installed on the phone. The notes name the pull request and the commit. The job is separate because it may write to the repository, which the job that runs Gradle and its plugins may not.
+The job runs after the job `app` succeeds, on every pull request from this repository and on every push to `main`. It creates the pre-release if it does not exist, replaces the APK and then sets the title and the notes. The title is exactly the APK's [version](#version-of-a-test-build), such as `0.1.0-debug.123`: Obtainium compares it with the version installed on the phone. The notes name the pull request and the commit, and say that the test build takes [pictures of the marks](#pictures-of-the-marks). The job is separate because it may write to the repository, which the job that runs Gradle and its plugins may not.
 
 ```mermaid
 flowchart LR
@@ -661,9 +672,38 @@ python tools/read_fix_record.py --since 2026-12-22
 
 **Without the script,** the file itself can be read with `adb exec-out run-as io.github.thomaswening.skipthefluff.debug cat files/datastore/store.json`. Android's `run-as` runs a command as the app, which is the only way into the app's private storage. It works for a debug build only, so nobody can read a release's record this way.
 
-**What the file holds:** times, names of fixes, names of error types, lesson counts and the answers chosen from the fixed list. It never holds page content or account data. It keeps the newest 2,000 events and the newest 100 marks (`store/FixRecord.kt`). Uninstalling the app deletes it. An update keeps it.
+**What the file holds:** times, names of fixes, names of error types, lesson counts and the answers chosen from the fixed list. It never holds page content or account data. The [pictures](#pictures-of-the-marks) of a debug build are separate files. It keeps the newest 2,000 events and the newest 100 marks (`store/FixRecord.kt`). Uninstalling the app deletes it. An update keeps it.
 
 **When it fails:** `no devices/emulators found` means that no phone is connected or USB debugging is off. `more than one device/emulator` asks for `--serial`. `unauthorized` means the phone waits for its own question about USB debugging to be answered. `run-as: unknown package` means the debug build is not installed. `No such file or directory` means nothing has been recorded since the app was installed: the first lesson or mark creates the file. `adb not found` asks for `ANDROID_HOME` to be set to the SDK's folder. A failure of the build workflow's step "Test the test-build status script" can also name a test of this script.
+
+#### Pictures of the marks
+
+The debug build takes a picture of what the app shows at each mark, before the pop-up opens ([REQ-036](requirements.md#req-036)). It keeps them in its private storage, in `files/mark-pictures/`, one `.jpg` file per mark. A release takes none. With `--pictures`, the script also copies them from the phone:
+
+```bash
+python tools/read_fix_record.py --since 2026-12-22 --pictures
+```
+
+The pictures go to `mark-pictures/` in the repository's root, which git ignores. `--pictures <folder>` picks another folder. Each mark's line then ends with the name of its picture, or with `(no picture)` if there is none:
+
+```text
+2026-12-22 14:20:52  MARK             dailyQuests; 2026-12-22T14-20-52+01-00.jpg
+2026-12-22 14:31:07  MARK             stuck; (no picture)
+pictures copied to C:\Users\you\skip-the-fluff\mark-pictures: 1
+```
+
+- **Which mark a picture belongs to.** Its name is the mark's time, with `-` for each `:`, which Windows does not allow in file names. Two marks never share a time: a second mark within the same second is recorded one second later.
+- **What a picture shows.** The app's own window only, with the flag button: no status bar, no notification, no pop-up.
+- **When it is deleted.** "Remove mark" deletes the picture with the mark. When the oldest of 100 marks is dropped, its picture goes too. Uninstalling the app deletes them all. Copies on the computer stay until someone deletes them.
+- **When there is none.** The mark was taken with a build before this one, or the picture could not be taken or saved. The phone's log then says why, under the tag `SkipTheFluff`.
+
+**The pictures never enter the repository, a pull request or CI.** They can show the learner's profile and friends' names, and the repository is public. Delete the copies once they have been looked at. The script refuses a folder that git would commit:
+
+| Folder | Result | Why |
+|---|---|---|
+| none named | accepted | `.gitignore` lists `/mark-pictures/` |
+| a folder outside any repository | accepted | git does not see it |
+| `docs/pictures` | refused: `no pictures copied: git does not ignore …` | the next commit could include it |
 
 ### Instrumented test
 
