@@ -13,7 +13,7 @@ What still waits for the phone, updated after each learning session. The record 
 | A friend's achievement | [REQ-054](requirements.md#req-054) | 0 of 5 | Not seen since the [fix](glossary.md#fix). The first time: does the [learning path](glossary.md#learning-path) still scroll with the drawer hidden? |
 | The course score's progress | [REQ-055](requirements.md#req-055) | 0 of 5 | The fix acted once (21 December 2026, 14:29), not counted. |
 | The completed unit | [REQ-056](requirements.md#req-056) | 1 of 5 | Comes once per unit. |
-| The flag button that marks a problem | [REQ-035](requirements.md#req-035), [REQ-036](requirements.md#req-036) | not started | Does it cover a control of the website in a lesson, a story or on the learning path? |
+| The flag button that marks a problem | [REQ-035](requirements.md#req-035), [REQ-036](requirements.md#req-036) | not started | Does it cover a control of [the website](glossary.md#the-website) in a lesson, a story or on the learning path? |
 
 ## How a check is recorded
 
