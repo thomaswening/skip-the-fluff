@@ -6,7 +6,7 @@ Version: 0.20 | 24 December 2026
 - Twentieth version, during phases 3 and 4 of the [roadmap](roadmap.md) (24 December 2026).
   Version 0.3 was accepted by Thomas as good enough to design against on 8 November 2026.
   Design decisions are recorded as [ADRs](glossary.md#adr) in [docs/adr](adr/README.md), and the design as a whole in the [architecture overview](architecture.md).
-  This pass lets a fix both hide the Legendary challenge offer and press its decline control ([REQ-052](#req-052)).
+  This pass has the Legendary challenge offer both hidden and declined through its own control ([REQ-052](#req-052)).
   The pass before let a [debug build](#debug-build) take a picture of the screen at each mark ([REQ-036](#req-036)); a release takes none.
   An earlier one let the learner mark a problem outside a [lesson](glossary.md#lesson) too, until the menu is built ([REQ-035](#req-035), [REQ-036](#req-036)).
   Another dropped Skip the Fluff's own question before the back gesture ends a [lesson](glossary.md#lesson): [the website](glossary.md#the-website) asks itself ([REQ-037](#req-037)).
