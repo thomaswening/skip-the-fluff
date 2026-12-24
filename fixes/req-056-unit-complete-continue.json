@@ -2,7 +2,7 @@
   "requirement": "REQ-056",
   "disputed": false,
   "markers": [
-    { "selector": "body:not(:has(#overlays [role='progressbar'])) #root:has([data-test='unit-test-results-slide']):not(:has([data-test='session-complete-slide'], [data-test='streak-slide'], [data-test='daily-quest-progress-slide'], img[src*='/images/leagues/'] + h2)) [data-test='player-next']" },
+    { "selector": "body:not(:has(#overlays [role='progressbar'])) #root:has([data-test='unit-test-results-slide']):not(:has([data-test='session-complete-slide'], [data-test='daily-quest-reward-slide'], [data-test='streak-slide'], [data-test='daily-quest-progress-slide'], img[src*='/images/leagues/'] + h2)) [data-test='player-next']" },
     { "selector": "[data-test='unit-test-results-slide']" }
   ],
   "action": "press",

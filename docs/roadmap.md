@@ -37,7 +37,7 @@ Updated after each completed slice. As of 22 December 2026:
 | [4: Menu, settings and reports](#phase-4-menu-settings-and-reports) | in progress: the fix record and the one-tap mark | |
 | [5: First release](#phase-5-first-release) | not started | |
 
-Next: acceptance of the streak, daily-quest and leaderboard-welcome fixes, then the [spike](glossary.md#spike) on the listening-lesson intro and outro ([OPEN-L](requirements.md#open-l)), the Legendary challenge offer and the chest reward after a lesson. The chest on the [learning path](glossary.md#learning-path) comes last.
+Next: acceptance of the streak, daily-quest and leaderboard-welcome fixes, then the [spike](glossary.md#spike) on the listening-lesson intro and outro ([OPEN-L](requirements.md#open-l)) and the Legendary challenge offer. The chest on the [learning path](glossary.md#learning-path) comes last.
 
 ### The fixes
 
@@ -51,7 +51,7 @@ Every screen that phase 3 removes, with the state of its [fix](glossary.md#fix).
 | Leaderboard welcome after a lesson | [REQ-006](requirements.md#req-006) | [req-006-leaderboard-welcome.json](../fixes/req-006-leaderboard-welcome.json), [req-006-leaderboard-welcome-continue.json](../fixes/req-006-leaderboard-welcome-continue.json) | accepted 5 of 5 |
 | Listening-lesson intro (the ["important words" preview](glossary.md#important-words-preview)) and outro | [REQ-010](requirements.md#req-010) | none yet | to build, after the spike of [OPEN-L](requirements.md#open-l) |
 | Legendary challenge offer after a lesson | [REQ-052](requirements.md#req-052) | none yet | to build |
-| Chest reward after a lesson | [REQ-051](requirements.md#req-051) | none yet | to build |
+| Chest reward after a lesson | [REQ-051](requirements.md#req-051) | [req-051-chest-reward.json](../fixes/req-051-chest-reward.json), [req-051-chest-reward-continue.json](../fixes/req-051-chest-reward-continue.json) | built, awaiting acceptance (0 of 5) |
 | A friend's achievement on the learning path | [REQ-054](requirements.md#req-054) | [req-054-friend-notification.json](../fixes/req-054-friend-notification.json) | built, awaiting acceptance (0 of 5) |
 | The course score's progress after a lesson | [REQ-055](requirements.md#req-055) | [req-055-score-progress.json](../fixes/req-055-score-progress.json), [req-055-score-progress-continue.json](../fixes/req-055-score-progress-continue.json) | built, awaiting acceptance (1 of 5) |
 | The completed unit after a lesson | [REQ-056](requirements.md#req-056) | [req-056-unit-complete.json](../fixes/req-056-unit-complete.json), [req-056-unit-complete-continue.json](../fixes/req-056-unit-complete-continue.json) | built, awaiting acceptance (2 of 5) |

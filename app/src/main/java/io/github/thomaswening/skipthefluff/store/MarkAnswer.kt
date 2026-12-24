@@ -15,6 +15,9 @@ internal enum class MarkAnswer(val fixPrefix: String? = null) {
     @SerialName("dailyQuests")
     DAILY_QUESTS("req-050-"),
 
+    @SerialName("chestReward")
+    CHEST_REWARD("req-051-"),
+
     @SerialName("scoreProgress")
     SCORE_PROGRESS("req-055-"),
 

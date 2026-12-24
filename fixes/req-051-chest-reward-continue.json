@@ -1,0 +1,10 @@
+{
+  "requirement": "REQ-051",
+  "disputed": false,
+  "markers": [
+    { "selector": "#root:has([data-test='daily-quest-reward-slide']):not(:has([data-test='session-complete-slide'], [data-test='streak-slide'], [data-test='daily-quest-progress-slide'], [data-test='unit-test-results-slide'], img[src*='/images/leagues/'] + h2)) [data-test='player-next'], #root:has([data-test='daily-quest-reward-slide']) [data-test='stories-player-done']" },
+    { "selector": "[data-test='daily-quest-reward-slide']" }
+  ],
+  "action": "press",
+  "possiblyBrokenAfterLessons": 5
+}
