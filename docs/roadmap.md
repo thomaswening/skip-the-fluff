@@ -1,5 +1,5 @@
 # Skip the Fluff: Implementation Roadmap
-Draft | 22 December 2026 | Based on requirements v0.18
+Draft | 24 December 2026 | Based on requirements v0.20
 
 This document says in which order Skip the Fluff is built. **What** it must do is in [requirements.md](requirements.md), **how** it is built in the [architecture overview](architecture.md), and **why** in the [architecture decision records](adr/README.md) ([ADRs](glossary.md#adr)).
 
