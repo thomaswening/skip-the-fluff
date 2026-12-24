@@ -1,0 +1,9 @@
+{
+  "requirement": "REQ-052",
+  "disputed": false,
+  "markers": [
+    { "selector": "#root:not(:has([data-test='player-next'], [data-test='stories-player-done'], [data-test$='-slide'])) div:has(> img[src*='/images/legendary/'] + h2):has(> a[data-test='legendary-start-button']):has(+ div button)" }
+  ],
+  "action": "hide",
+  "possiblyBrokenAfterLessons": 5
+}

@@ -24,6 +24,9 @@ internal enum class MarkAnswer(val fixPrefix: String? = null) {
     @SerialName("unitComplete")
     UNIT_COMPLETE("req-056-"),
 
+    @SerialName("legendaryOffer")
+    LEGENDARY_OFFER("req-052-"),
+
     @SerialName("friendAchievement")
     FRIEND_ACHIEVEMENT("req-054-"),
 

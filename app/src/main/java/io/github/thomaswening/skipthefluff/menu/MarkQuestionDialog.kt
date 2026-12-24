@@ -94,6 +94,7 @@ private val MarkAnswer.label: Int
         MarkAnswer.CHEST_REWARD -> R.string.mark_answer_chest_reward
         MarkAnswer.SCORE_PROGRESS -> R.string.mark_answer_score_progress
         MarkAnswer.UNIT_COMPLETE -> R.string.mark_answer_unit_complete
+        MarkAnswer.LEGENDARY_OFFER -> R.string.mark_answer_legendary_offer
         MarkAnswer.FRIEND_ACHIEVEMENT -> R.string.mark_answer_friend_achievement
         MarkAnswer.STREAK -> R.string.mark_answer_streak
         MarkAnswer.LEADERBOARD -> R.string.mark_answer_leaderboard
