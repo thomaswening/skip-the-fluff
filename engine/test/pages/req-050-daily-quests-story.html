@@ -1,0 +1,19 @@
+<!doctype html>
+<!-- Test page for the daily-quest update (REQ-050) at the end of a story, written by hand on 24 December 2026 and
+     observed in the WebView's DevTools (chrome://inspect) on the reference device the same day. The story's lines
+     (data-test="stories-element") and the lesson summary (data-test="session-complete-slide"), already passed, stay
+     on the page above the update (data-test="daily-quest-progress-slide"). The story's own continue button
+     (data-test="stories-player-done") moves on. The texts are made up. -->
+<div id="root">
+  <div data-test="made-up-story">
+    <div data-test="stories-element">Made-up story line</div>
+    <div data-test="session-complete-slide">Made-up summary</div>
+    <div data-test="daily-quest-progress-slide">
+      <h2>Made-up heading</h2>
+      <div role="progressbar">Made-up quest bar</div>
+    </div>
+  </div>
+  <div>
+    <button data-test="stories-player-done">Made-up continue</button>
+  </div>
+</div>
