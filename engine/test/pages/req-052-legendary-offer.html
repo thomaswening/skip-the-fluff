@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- Test page for fixes/req-052-legendary-offer.json, written by hand on 24 December 2026. It stands for the offer of
+     a Legendary challenge after a lesson (REQ-052), observed in the WebView's DevTools on the reference device the same
+     day: one element with an image from the website's legendary images, a heading, a text and the link that starts the
+     challenge (data-test="legendary-start-button"). The next element is a bar with the screen's only button, which has
+     no data-test and declines. The closed "use the app" prompt stays in the overlay container with a button of its own,
+     which must not count. The texts and the numbers in the address are made up. -->
+<div id="root">
+  <div>
+    <div>
+      <img src="made-up/images/legendary/made-up.svg" alt="">
+      <h2>Made-up offer heading</h2>
+      <div>Made-up offer text</div>
+      <a data-test="legendary-start-button" href="#/lesson/unit/1/legendary/1">Made-up start</a>
+    </div>
+    <div><div><button>Made-up decline</button></div></div>
+  </div>
+</div>
+<div id="overlays">
+  <div style="display: none"><button>Made-up closed prompt</button></div>
+</div>
