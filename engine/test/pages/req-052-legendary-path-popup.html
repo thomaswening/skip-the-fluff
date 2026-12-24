@@ -1,0 +1,16 @@
+<!doctype html>
+<!-- Test page for the two REQ-052 fixes, written by hand on 24 December 2026. It stands for a popup on the learning path
+     that offers the same challenge with the same link. Such a popup has not been observed: the page is invented to check
+     that the fixes act only on the screen after a lesson. The texts and the numbers in the address are made up. -->
+<div id="root">
+  <div>
+    <button>Made-up path lesson</button>
+    <div data-test="made-up-path-popup">
+      <img src="made-up/images/legendary/made-up.svg" alt="">
+      <h2>Made-up popup heading</h2>
+      <a data-test="legendary-start-button" href="#/lesson/unit/1/legendary/1">Made-up start</a>
+    </div>
+  </div>
+  <div><button>Made-up next path lesson</button></div>
+</div>
+<div id="overlays"></div>

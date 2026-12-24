@@ -1,15 +1,16 @@
 # Skip the Fluff: Verifiable Product Requirements
-Version: 0.19 | 22 December 2026
+Version: 0.20 | 24 December 2026
 
 **Status:**
 
-- Nineteenth version, during phases 3 and 4 of the [roadmap](roadmap.md) (22 December 2026).
+- Twentieth version, during phases 3 and 4 of the [roadmap](roadmap.md) (24 December 2026).
   Version 0.3 was accepted by Thomas as good enough to design against on 8 November 2026.
   Design decisions are recorded as [ADRs](glossary.md#adr) in [docs/adr](adr/README.md), and the design as a whole in the [architecture overview](architecture.md).
-  This pass lets a [debug build](#debug-build) take a picture of the screen at each mark ([REQ-036](#req-036)); a release takes none.
-  The pass before let the learner mark a problem outside a [lesson](glossary.md#lesson) too, until the menu is built ([REQ-035](#req-035), [REQ-036](#req-036)).
-  An earlier one dropped Skip the Fluff's own question before the back gesture ends a [lesson](glossary.md#lesson): [the website](glossary.md#the-website) asks itself ([REQ-037](#req-037)).
-  Another added [REQ-054](#req-054), a friend's achievement shown on the [learning path](glossary.md#learning-path), [REQ-055](#req-055), the course score's progress after a lesson, and [REQ-056](#req-056), the completed unit after a lesson.
+  This pass has the Legendary challenge offer both hidden and declined through its own control ([REQ-052](#req-052)).
+  The pass before let a [debug build](#debug-build) take a picture of the screen at each mark ([REQ-036](#req-036)); a release takes none.
+  An earlier one let the learner mark a problem outside a [lesson](glossary.md#lesson) too, until the menu is built ([REQ-035](#req-035), [REQ-036](#req-036)).
+  Another dropped Skip the Fluff's own question before the back gesture ends a [lesson](glossary.md#lesson): [the website](glossary.md#the-website) asks itself ([REQ-037](#req-037)).
+  Another one added [REQ-054](#req-054), a friend's achievement shown on the [learning path](glossary.md#learning-path), [REQ-055](#req-055), the course score's progress after a lesson, and [REQ-056](#req-056), the completed unit after a lesson.
   Earlier, a pass settled the scope of the first release: [REQ-008](#req-008) and [REQ-009](#req-009) are withdrawn, and [REQ-010](#req-010) waits for a [spike](glossary.md#spike) ([OPEN-L](#open-l)).
 - The first release is a sideloaded Android app that shows the Duolingo website with the distractions in [section 2](#2-distraction-removal) removed.
   It has a menu button for settings, about and problem reports, an opt-in update check, and handles the back gesture, the microphone, [autofill](glossary.md#autofill) and a missing network.
@@ -180,12 +181,12 @@ The reward is kept.
 
 <a id="req-052"></a>**REQ-052 — Legendary challenge offer after a lesson (SHALL).**
 WHEN, after a lesson, the website offers an extra-hard challenge that raises the lesson to Legendary, THEN Skip the Fluff SHALL NOT display the offer.
-WHEN hiding the offer would leave the learner stuck, THEN Skip the Fluff SHALL press the offer's own control that declines it instead of hiding it.
+WHEN hiding the offer would leave the learner stuck, THEN Skip the Fluff SHALL press the offer's own control that declines it.
 It SHALL NOT start the challenge.
 Its fix is not disputed, although the offer asks for a choice: the challenge stays available on the [learning path](glossary.md#learning-path), so declining it loses nothing.
 
 - **Evidence:** seen by Thomas, 19 December 2026.
-- **Decided:** Thomas, 19 December 2026.
+- **Decided:** Thomas, 19 December 2026; hiding the offer as well as pressing its control, 24 December 2026.
 
 <a id="req-053"></a>**REQ-053 — Chest on the learning path (SHALL).**
 WHEN the [learning path](glossary.md#learning-path) shows a chest that the website marks as ready to open, and that must be opened before the next lesson can start, THEN Skip the Fluff SHALL open it as the learner's tap would.
@@ -748,3 +749,4 @@ Each decision is recorded, with who took it and when, in the requirement or open
 | 0.17 | 21 Dec 2026 | Phase 3 | Changes [REQ-037](#req-037): during a lesson the back gesture goes back in the website's history, which asks before it ends a lesson where the learner would lose something. Skip the Fluff no longer asks itself, so the learner no longer confirms twice. It never closes the app during a lesson. Decided by Thomas, 21 December 2026. |
 | 0.18 | 22 Dec 2026 | Phase 4 | Changes [REQ-035](#req-035) and [REQ-036](#req-036): until the menu is built, a tap on the menu button marks a problem outside a lesson too; the menu then gets an entry for it. Without this, no screen after a lesson could be marked. A mark is followed by a pop-up that asks what was wrong, with a fixed list of answers, and that can remove the mark. Decided by Thomas, 22 December 2026. |
 | 0.19 | 22 Dec 2026 | Phase 4 | Changes [REQ-036](#req-036), [REQ-033](#req-033) and [REQ-042](#req-042): a debug build takes a picture of the screen at each mark, keeps it in the app's private storage and deletes it with its mark. The maintainer reads it over USB. A release takes none and does not contain the code, so nothing changes for learners. [REQ-020](#req-020) stays as it is: no picture is sent over a network. Decided by Thomas, 22 December 2026. |
+| 0.20 | 24 Dec 2026 | Phase 3 | Changes [REQ-052](#req-052): where hiding the Legendary offer would leave the learner stuck, its own decline control is pressed; the requirement no longer says that this happens instead of hiding. The offer is hidden too, as [REQ-012](#req-012) allows, because pressing alone could show it for a moment. Decided by Thomas, 24 December 2026. |
