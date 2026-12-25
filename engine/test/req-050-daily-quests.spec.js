@@ -10,7 +10,9 @@ const { PAGES_DIRECTORY, openWithEngine, settle, clickCounts, removeElements } =
 const FIXES_DIRECTORY = path.join(__dirname, "..", "..", "fixes");
 const PAGE = "req-050-daily-quests.html";
 const CONTINUE_PAGE = "req-050-daily-quests-continue.html";
+const STORY_PAGE = "req-050-daily-quests-story.html";
 const CONTINUE_BUTTON = "[data-test='player-next']";
+const STORY_CONTINUE_BUTTON = "[data-test='stories-player-done']";
 
 /** @param {string} name */
 function namedFix(name) {
@@ -106,4 +108,49 @@ test("REQ-050: after the streak screen's fixes, the same continue button is pres
   expect(clicksOnStreakScreen).toEqual([1]);
   expect(await clickCounts(page, CONTINUE_BUTTON)).toEqual([2]);
   await expect(page.locator("[data-test='daily-quest-progress-slide']")).toBeHidden();
+});
+
+test("REQ-050: at the end of a story, the update is hidden and the story's continue button pressed once", async ({ page }) => {
+  // Act
+  await openWithEngine(page, STORY_PAGE, [hideFix, continueFix], { exerciseMarkers });
+  await settle(page);
+
+  // Assert
+  await expect(page.locator("[data-test='daily-quest-progress-slide']")).toBeHidden();
+  await expect(page.locator("[data-test='stories-element']")).toBeVisible();
+  expect(await clickCounts(page, STORY_CONTINUE_BUTTON)).toEqual([1]);
+});
+
+test("REQ-050: at the end of a story, the leaderboard welcome after the update gets a press of its own", async ({ page }) => {
+  // Arrange
+  const welcomeFix = namedFix("req-006-leaderboard-welcome-continue");
+  await openWithEngine(page, STORY_PAGE, [hideFix, continueFix, welcomeFix], { exerciseMarkers });
+  await settle(page);
+  const clicksForUpdate = await clickCounts(page, STORY_CONTINUE_BUTTON);
+
+  // Act
+  await page.evaluate(() => {
+    const welcome = document.createElement("div");
+    welcome.innerHTML = '<img src="made-up/images/leagues/made-up-league.svg" alt=""><h2>Made-up heading</h2>';
+    document.querySelector("[data-test='made-up-story']")?.append(welcome);
+  });
+  await settle(page);
+
+  // Assert
+  expect(clicksForUpdate).toEqual([1]);
+  expect(await clickCounts(page, STORY_CONTINUE_BUTTON)).toEqual([2]);
+});
+
+test("REQ-050: at the end of a story, nothing is pressed before the update shows", async ({ page }, testInfo) => {
+  // Arrange
+  const html = fs.readFileSync(path.join(PAGES_DIRECTORY, STORY_PAGE), "utf8");
+  const pagePath = testInfo.outputPath(STORY_PAGE);
+  fs.writeFileSync(pagePath, html.replace("daily-quest-progress-slide\">", "made-up-unknown-slide\">"));
+
+  // Act
+  await openWithEngine(page, pagePath, [hideFix, continueFix], { exerciseMarkers });
+  await settle(page);
+
+  // Assert
+  expect(await clickCounts(page, STORY_CONTINUE_BUTTON)).toEqual([0]);
 });

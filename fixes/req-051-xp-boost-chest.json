@@ -1,0 +1,9 @@
+{
+  "requirement": "REQ-051",
+  "disputed": false,
+  "markers": [
+    { "selector": "#root:has([data-test='player-next'], [data-test='stories-player-done']) div:has(> h2):has(> div > img[src*='/images/icons/68c1fd0f467456a4c607ecc0ac040533'])" }
+  ],
+  "action": "hide",
+  "possiblyBrokenAfterLessons": 5
+}

@@ -91,6 +91,7 @@ private fun HideSystemBarsOfDialog() {
 private val MarkAnswer.label: Int
     get() = when (this) {
         MarkAnswer.DAILY_QUESTS -> R.string.mark_answer_daily_quests
+        MarkAnswer.CHEST_REWARD -> R.string.mark_answer_chest_reward
         MarkAnswer.SCORE_PROGRESS -> R.string.mark_answer_score_progress
         MarkAnswer.UNIT_COMPLETE -> R.string.mark_answer_unit_complete
         MarkAnswer.BADGE_PROGRESS -> R.string.mark_answer_badge_progress
