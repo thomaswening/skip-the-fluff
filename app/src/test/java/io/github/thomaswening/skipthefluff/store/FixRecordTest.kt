@@ -39,6 +39,21 @@ class FixRecordTest {
     }
 
     @Test
+    fun `REQ-042 a lesson does not count towards a fix that is switched off`() {
+        // Arrange
+        val record = FixRecord()
+            .afterMessage(EngineMessage.FixTookEffect(FIX), NOON)
+            .afterMessage(EngineMessage.FixTookEffect(OTHER_FIX), NOON)
+
+        // Act
+        val afterLesson = record.afterMessage(EngineMessage.LessonEnded, LATER, isSwitchedOn = { it != FIX })
+
+        // Assert
+        val lessonsSince = afterLesson.statuses.mapValues { (_, status) -> status.lastEffect?.lessonsSince }
+        assertEquals(mapOf(FIX to 0, OTHER_FIX to 1), lessonsSince)
+    }
+
+    @Test
     fun `REQ-042 a fix that takes effect again starts its lesson count anew`() {
         // Arrange
         val record = FixRecord().afterMessage(EngineMessage.FixTookEffect(FIX), NOON).afterMessage(EngineMessage.LessonEnded, NOON)

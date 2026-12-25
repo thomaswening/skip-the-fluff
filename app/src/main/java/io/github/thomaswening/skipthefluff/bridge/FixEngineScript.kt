@@ -23,7 +23,8 @@ const val LESSON_MARKERS_FILE = "lesson-markers.json"
 /** The files in fixes/ that are no fix. */
 val MARKER_FILES: Set<String> = setOf(EXERCISE_MARKERS_FILE, LESSON_MARKERS_FILE)
 
-private const val FIX_FILE_EXTENSION = ".json"
+/** What the name of every file in fixes/ ends with. A fix is named after its file without it. */
+internal const val FIX_FILE_EXTENSION = ".json"
 
 /**
  * The script the WebView runs before the website's own: the engine wrapped in a function, so nothing in it

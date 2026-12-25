@@ -31,11 +31,16 @@ internal data class FixRecord(
     val statuses: Map<String, FixStatus> = emptyMap(),
     val marks: List<Mark> = emptyList(),
 ) {
-    /** The record once the engine has sent [message] at [time]. */
-    fun afterMessage(message: EngineMessage, time: Timestamp): FixRecord = when (message) {
+    /**
+     * The record once the engine has sent [message] at [time].
+     *
+     * @param isSwitchedOn whether the fix of a name is switched on. A lesson says nothing about a fix that was off, so it
+     *   does not count towards that fix's lessons without effect.
+     */
+    fun afterMessage(message: EngineMessage, time: Timestamp, isSwitchedOn: (fixName: String) -> Boolean = { true }): FixRecord = when (message) {
         EngineMessage.LessonStarted -> withEvent(FixEvent.LessonStarted(time))
         EngineMessage.LessonEnded -> withEvent(FixEvent.LessonEnded(time))
-            .copy(statuses = statuses.mapValues { (_, status) -> status.afterLesson() })
+            .copy(statuses = statuses.mapValues { (fixName, status) -> if (isSwitchedOn(fixName)) status.afterLesson() else status })
         is EngineMessage.FixTookEffect -> withEvent(FixEvent.FixTookEffect(time, message.fixName))
             .withStatus(message.fixName) { it.copy(lastEffect = FixEffect(time, lessonsSince = 0)) }
         is EngineMessage.FixFailed -> withEvent(FixEvent.FixFailed(time, message.fixName, message.errorKind))
@@ -101,7 +106,7 @@ internal data class FixStatus(val lastEffect: FixEffect? = null, val lastFailure
     fun afterLesson(): FixStatus = copy(lastEffect = lastEffect?.let { it.copy(lessonsSince = it.lessonsSince + 1) })
 }
 
-/** @property lessonsSince the lessons that ended after the fix took effect, those the learner quit included. */
+/** @property lessonsSince the lessons that ended after the fix took effect while it was switched on, those the learner quit included. */
 @Serializable
 internal data class FixEffect(val time: Timestamp, val lessonsSince: Int)
 

@@ -59,6 +59,39 @@ class LocalStoreTest {
     }
 
     @Test
+    fun `REQ-018 the file holds only the settings the learner changed`() {
+        // Arrange
+        val settings = AppSettings(showsFlagInLessons = false).withChoice(SkippableScreen.STREAK, isSkipped = false)
+
+        // Act
+        val text = written(StoreDocument(settings = settings))
+
+        // Assert
+        assertEquals("""{"settings":{"screenChoices":{"streak":false},"showsFlagInLessons":false}}""", text)
+    }
+
+    @Test
+    fun `REQ-043 the settings are read back`() {
+        // Arrange
+        val document = StoreDocument(settings = AppSettings(skipsDistractions = false).withChoice(SkippableScreen.STREAK, isSkipped = false))
+
+        // Act
+        val readBack = read(written(document))
+
+        // Assert
+        assertEquals(document, readBack)
+    }
+
+    @Test
+    fun `REQ-043 a choice for a screen of another release changes no other screen`() {
+        // Act
+        val document = read("""{"settings":{"screenChoices":{"screenOfAnotherRelease":false}}}""")
+
+        // Assert
+        assertEquals(SkippableScreen.entries.toSet(), document.settings.skippedScreens)
+    }
+
+    @Test
     fun `text that is no store document is reported as corrupt`() {
         // Act and assert
         assertThrows(CorruptionException::class.java) { read("not JSON") }

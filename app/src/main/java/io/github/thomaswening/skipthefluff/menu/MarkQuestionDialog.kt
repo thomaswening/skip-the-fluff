@@ -37,7 +37,7 @@ private const val DOUBLE_TAP_MILLIS = 500L
  * @param answers what the learner can choose, in this order.
  * @param hidesSystemBars whether a lesson is shown, in which the system bars stay hidden behind the pop-up too.
  * @param onAnswer called with the answer the learner tapped.
- * @param onSkip called when the learner closes the pop-up without an answer.
+ * @param onSkip called when the learner closes the pop-up without an answer, with "Just mark it" or a tap beside it.
  * @param onRemove called when the learner took the mark by accident.
  */
 @Composable
@@ -90,16 +90,16 @@ private fun HideSystemBarsOfDialog() {
 
 private val MarkAnswer.label: Int
     get() = when (this) {
-        MarkAnswer.DAILY_QUESTS -> R.string.mark_answer_daily_quests
-        MarkAnswer.CHEST_REWARD -> R.string.mark_answer_chest_reward
-        MarkAnswer.SCORE_PROGRESS -> R.string.mark_answer_score_progress
-        MarkAnswer.UNIT_COMPLETE -> R.string.mark_answer_unit_complete
-        MarkAnswer.BADGE_PROGRESS -> R.string.mark_answer_badge_progress
-        MarkAnswer.LEGENDARY_OFFER -> R.string.mark_answer_legendary_offer
-        MarkAnswer.FRIEND_ACHIEVEMENT -> R.string.mark_answer_friend_achievement
-        MarkAnswer.STREAK -> R.string.mark_answer_streak
-        MarkAnswer.LEADERBOARD -> R.string.mark_answer_leaderboard
-        MarkAnswer.APP_PROMPT -> R.string.mark_answer_app_prompt
+        MarkAnswer.DAILY_QUESTS -> R.string.screen_daily_quests
+        MarkAnswer.CHEST_REWARD -> R.string.screen_chest_reward
+        MarkAnswer.SCORE_PROGRESS -> R.string.screen_score_progress
+        MarkAnswer.UNIT_COMPLETE -> R.string.screen_unit_complete
+        MarkAnswer.BADGE_PROGRESS -> R.string.screen_badge_progress
+        MarkAnswer.LEGENDARY_OFFER -> R.string.screen_legendary_offer
+        MarkAnswer.FRIEND_ACHIEVEMENT -> R.string.screen_friend_achievement
+        MarkAnswer.STREAK -> R.string.screen_streak
+        MarkAnswer.LEADERBOARD -> R.string.screen_leaderboard
+        MarkAnswer.APP_PROMPT -> R.string.screen_app_prompt
         MarkAnswer.STUCK -> R.string.mark_answer_stuck
         MarkAnswer.NEW_DISTRACTION -> R.string.mark_answer_new_distraction
         MarkAnswer.SOMETHING_ELSE -> R.string.mark_answer_something_else

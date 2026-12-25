@@ -28,29 +28,58 @@
     <string name="unsupported_webview_open_store">Open in Play Store</string>
     <string name="unsupported_webview_no_update">If the Play Store offers no update, this phone is not supported. To uninstall Skip the Fluff, touch and hold its icon, then tap Uninstall.</string>
     <!-- The button that marks "something is wrong now" (REQ-035, REQ-036). The first text is read out by a screen
-         reader only. The second and third replace the button for a moment once the pop-up is closed, so they must stay
+         reader and names the entry in the menu. The second and third replace the button for a moment once the pop-up is closed, so they must stay
          short. The last is a toast, shown only when the phone could not write the mark, the answer or the
          removal, e.g. because its storage is full. -->
     <string name="mark_problem">Mark a problem</string>
     <string name="problem_marked">Marked</string>
     <string name="mark_removed">Mark removed</string>
     <string name="problem_not_marked">This could not be saved. Check that the phone has free storage.</string>
-    <!-- The pop-up after a tap on the flag (REQ-036). The mark is saved already: "Skip" keeps it without an answer,
-         "Remove mark" deletes it. Each screen is named by what it shows. -->
+    <!-- The pop-up after a tap on the flag (REQ-036). The mark is saved already: "Just mark it" keeps it without
+         an answer, "Remove mark" deletes it. The answers that name a screen are the screen_ texts below. -->
     <string name="mark_question">Marked. What was wrong?</string>
-    <string name="mark_question_skip">Skip</string>
+    <string name="mark_question_skip">Just mark it</string>
     <string name="mark_question_remove">Remove mark</string>
-    <string name="mark_answer_daily_quests">Daily quests screen</string>
-    <string name="mark_answer_chest_reward">Chest with a reward</string>
-    <string name="mark_answer_score_progress">Score progress screen</string>
-    <string name="mark_answer_unit_complete">Unit completed screen</string>
-    <string name="mark_answer_badge_progress">Monthly badge screen</string>
-    <string name="mark_answer_legendary_offer">Legendary offer</string>
-    <string name="mark_answer_friend_achievement">Friend\'s achievement</string>
-    <string name="mark_answer_streak">Streak screen</string>
-    <string name="mark_answer_leaderboard">Leaderboard screen</string>
-    <string name="mark_answer_app_prompt">\"Use the app\" prompt</string>
     <string name="mark_answer_stuck">Something is stuck</string>
     <string name="mark_answer_new_distraction">A new distraction</string>
     <string name="mark_answer_something_else">Something else</string>
+    <!-- The screens the app can skip (REQ-018), each with one switch. The name is used in the settings and as an answer
+         of the pop-up after a mark (REQ-036). The explanation says what the screen is and what the learner keeps. -->
+    <string name="screen_daily_quests">Daily quests screen</string>
+    <string name="screen_daily_quests_explanation">How far today\'s quests have come. Your quests stay on the quests page.</string>
+    <string name="screen_chest_reward">Chest with a reward</string>
+    <string name="screen_chest_reward_explanation">The chest you open after a quest. You still get the reward.</string>
+    <string name="screen_score_progress">Score progress screen</string>
+    <string name="screen_score_progress_explanation">How close you are to your next course score. The score stays at the top of the learning path.</string>
+    <string name="screen_unit_complete">Unit completed screen</string>
+    <string name="screen_unit_complete_explanation">The celebration after the last lesson of a unit.</string>
+    <string name="screen_badge_progress">Monthly badge screen</string>
+    <string name="screen_badge_progress_explanation">How close you are to the month\'s badge. It stays on the quests page.</string>
+    <string name="screen_legendary_offer">Legendary offer</string>
+    <string name="screen_legendary_offer_explanation">The offer to repeat a level as a harder challenge. You can still start it from the learning path.</string>
+    <string name="screen_friend_achievement">Friend\'s achievement</string>
+    <string name="screen_friend_achievement_explanation">The message that a friend achieved something. No congratulations are sent.</string>
+    <string name="screen_streak">Streak screen</string>
+    <string name="screen_streak_explanation">The celebration of your streak. Your streak stays at the top of the learning path.</string>
+    <string name="screen_leaderboard">Leaderboard screen</string>
+    <string name="screen_leaderboard_explanation">The welcome to the week\'s leaderboard. The standings stay in the leaderboard tab.</string>
+    <string name="screen_app_prompt">\"Use the app\" prompt</string>
+    <string name="screen_app_prompt_explanation">The request to switch to Duolingo\'s own app.</string>
+    <!-- The menu behind the button over the website (REQ-035). The first text is read out by a screen reader only.
+         The second shows only while the switch for everything is off, and opens the settings. -->
+    <string name="menu_open">Skip the Fluff menu</string>
+    <string name="menu_all_fixes_off">All fixes are off</string>
+    <string name="menu_settings">Settings</string>
+    <!-- The settings screen (REQ-018). -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_back">Back</string>
+    <string name="settings_skip_distractions">Skip distractions</string>
+    <string name="settings_skip_distractions_off">Off: the website shows all its screens</string>
+    <string name="settings_after_lesson">Skip after a lesson</string>
+    <string name="settings_learning_path">Skip on the learning path</string>
+    <string name="settings_during_lessons">During lessons</string>
+    <string name="settings_flag">Show the flag</string>
+    <string name="settings_flag_explanation">Tap it to mark a problem. Without it, you can still mark one from the menu after the lesson.</string>
+    <!-- A toast, shown only when the phone could not write a change of the settings, e.g. because its storage is full. -->
+    <string name="settings_not_saved">This setting could not be saved. Check that the phone has free storage.</string>
 </resources>

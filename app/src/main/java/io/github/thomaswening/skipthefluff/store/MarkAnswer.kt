@@ -8,39 +8,39 @@ import kotlinx.serialization.Serializable
  * text enters the record ([REQ-036](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-036)).
  * Listed in the order the pop-up shows them.
  *
- * @property fixPrefix how the names of the screen's fixes start, or null for an answer that names no screen.
+ * @property screen the screen the answer names, or null for an answer that names none.
  */
 @Serializable
-internal enum class MarkAnswer(val fixPrefix: String? = null) {
+internal enum class MarkAnswer(val screen: SkippableScreen? = null) {
     @SerialName("dailyQuests")
-    DAILY_QUESTS("req-050-"),
+    DAILY_QUESTS(SkippableScreen.DAILY_QUESTS),
 
     @SerialName("chestReward")
-    CHEST_REWARD("req-051-"),
+    CHEST_REWARD(SkippableScreen.CHEST_REWARD),
 
     @SerialName("scoreProgress")
-    SCORE_PROGRESS("req-055-"),
+    SCORE_PROGRESS(SkippableScreen.SCORE_PROGRESS),
 
     @SerialName("unitComplete")
-    UNIT_COMPLETE("req-056-"),
+    UNIT_COMPLETE(SkippableScreen.UNIT_COMPLETE),
 
     @SerialName("badgeProgress")
-    BADGE_PROGRESS("req-057-"),
+    BADGE_PROGRESS(SkippableScreen.BADGE_PROGRESS),
 
     @SerialName("legendaryOffer")
-    LEGENDARY_OFFER("req-052-"),
+    LEGENDARY_OFFER(SkippableScreen.LEGENDARY_OFFER),
 
     @SerialName("friendAchievement")
-    FRIEND_ACHIEVEMENT("req-054-"),
+    FRIEND_ACHIEVEMENT(SkippableScreen.FRIEND_ACHIEVEMENT),
 
     @SerialName("streak")
-    STREAK("req-007-"),
+    STREAK(SkippableScreen.STREAK),
 
     @SerialName("leaderboard")
-    LEADERBOARD("req-006-"),
+    LEADERBOARD(SkippableScreen.LEADERBOARD),
 
     @SerialName("appPrompt")
-    APP_PROMPT("req-005-"),
+    APP_PROMPT(SkippableScreen.APP_PROMPT),
 
     @SerialName("stuck")
     STUCK,
@@ -53,5 +53,5 @@ internal enum class MarkAnswer(val fixPrefix: String? = null) {
     ;
 
     /** Whether this answer names the screen that the fix [fixName] removes. */
-    fun isScreenOf(fixName: String): Boolean = fixPrefix != null && fixName.startsWith(fixPrefix)
+    fun isScreenOf(fixName: String): Boolean = screen?.isSkippedBy(fixName) == true
 }

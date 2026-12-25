@@ -1,13 +1,14 @@
 # Skip the Fluff: Verifiable Product Requirements
-Version: 0.21 | 25 December 2026
+Version: 0.22 | 25 December 2026
 
 **Status:**
 
-- Twenty-first version, during phases 3 and 4 of the [roadmap](roadmap.md) (25 December 2026).
+- Twenty-second version, during phases 3 and 4 of the [roadmap](roadmap.md) (25 December 2026).
   Version 0.3 was accepted by Thomas as good enough to design against on 8 November 2026.
   Design decisions are recorded as [ADRs](glossary.md#adr) in [docs/adr](adr/README.md), and the design as a whole in the [architecture overview](architecture.md).
-  This pass adds [REQ-057](#req-057), the monthly badge's progress after a [lesson](glossary.md#lesson).
-  The pass before had the Legendary challenge offer both hidden and declined through its own control ([REQ-052](#req-052)).
+  This pass settles the menu and the settings: one switch per screen and one for everything ([REQ-018](#req-018)), a flag that can be hidden during a [lesson](glossary.md#lesson) ([REQ-035](#req-035)) and no menu button without a connection ([REQ-044](#req-044)).
+  The pass before added [REQ-057](#req-057), the monthly badge's progress after a lesson.
+  Another had the Legendary challenge offer both hidden and declined through its own control ([REQ-052](#req-052)).
   An earlier one let a [debug build](#debug-build) take a picture of the screen at each mark ([REQ-036](#req-036)); a release takes none.
   Another let the learner mark a problem outside a [lesson](glossary.md#lesson) too, until the menu is built ([REQ-035](#req-035), [REQ-036](#req-036)).
   Another dropped Skip the Fluff's own question before the back gesture ends a [lesson](glossary.md#lesson): [the website](glossary.md#the-website) asks itself ([REQ-037](#req-037)).
@@ -330,9 +331,12 @@ Skip the Fluff SHALL NOT use the website's skip option on the learner's behalf (
 <a id="req-044"></a>**REQ-044 — No connection (SHALL).**
 IF the website cannot be reached, because the phone is offline or duolingo.com does not answer, THEN Skip the Fluff SHALL show its own screen saying so, with a button that tries again, instead of Android's raw error page.
 It SHALL NOT retry by itself in a loop.
-The menu button ([REQ-035](#req-035)) SHALL stay available on that screen.
+The menu button ([REQ-035](#req-035)) SHALL NOT show on that screen.
 
+- **Rationale for no menu button:** there is nothing to mark, and a switch takes effect only once the website loads.
 - **Decided:** level SHALL decided by Thomas, 8 November 2026, because the screen is small to build.
+  No menu button: Thomas, 25 December 2026.
+  Whether a problem can be reported from that screen is looked at again with [REQ-033](#req-033).
 
 ## 4. Account and sign-in
 
@@ -362,19 +366,23 @@ A later release COULD let the learner sign in with Google.
 Skip the Fluff SHALL show a small button over the website that opens its menu: settings ([REQ-018](#req-018)), about ([REQ-019](#req-019)) and reporting a problem ([REQ-033](#req-033)).
 On the reference device it SHALL cover no control of the website.
 WHILE a lesson is shown, the button SHALL be smaller and semi-transparent, placed where the website shows no control, and a tap on it SHALL mark the moment ([REQ-036](#req-036)) instead of opening the menu.
-BEFORE the menu is built, a tap on the button SHALL mark the moment outside a lesson too.
-AFTER that, the menu SHALL have an entry that marks a problem.
+The menu SHALL have an entry that marks a problem.
+The settings screen SHALL have a switch that hides the button during a lesson, on by default.
+Outside a lesson the button SHALL NOT be hidden, except on the no-connection screen ([REQ-044](#req-044)).
 
 - **Rationale:** the website fills the whole screen without browser interface ([REQ-013](#req-013)), so without the button the learner could not reach anything of Skip the Fluff's own.
+- **Rationale for hiding it in a lesson only:** a learner whom nothing bothers does not need the flag.
+  Outside a lesson the button is the only way back to the switch.
 - **Decided:** Thomas, 8 November 2026.
   Marking outside a lesson: Thomas, 22 December 2026.
+  Hiding the button during a lesson: Thomas, 25 December 2026.
 
 <a id="req-036"></a>**REQ-036 — Marking a problem during a lesson (SHOULD).**
 WHILE a lesson is shown, one tap on the menu button ([REQ-035](#req-035)) SHOULD mark that something is wrong at this moment, without leaving the lesson.
 Outside a lesson the learner SHOULD be able to mark a problem too, as [REQ-035](#req-035) says.
 The mark SHALL be saved at the tap.
 WHEN it is saved, THEN a pop-up SHALL say so and ask what was wrong, with the answers of a fixed list: each screen that a fix removes, something stuck, a new distraction, something else.
-The learner SHALL be able to close the pop-up without an answer, which keeps the mark, and to remove a mark taken by accident, which deletes it.
+The learner SHALL be able to close the pop-up without an answer ("Just mark it"), which keeps the mark, and to remove a mark taken by accident, which deletes it.
 AFTER the pop-up is closed, a brief confirmation SHALL show whether the mark was kept or removed.
 AFTER the lesson, the menu button SHALL show that marks are waiting, without a popup or any other interruption.
 The learner reports them from the menu ([REQ-033](#req-033)) or dismisses them.
@@ -401,15 +409,24 @@ The debug build can be downloaded by anyone, so its download page SHALL say that
   A picture can show the learner's profile and friends' names, so a release takes none.
 
 <a id="req-018"></a>**REQ-018 — Switching fixes on and off (SHALL).**
-Skip the Fluff SHALL have a settings screen on which the learner can switch each fix of [section 2](#2-distraction-removal) on or off individually.
+Skip the Fluff SHALL have a settings screen on which the learner can switch the skipping of each screen of [section 2](#2-distraction-removal) on or off individually.
+One switch SHALL cover every [fix](glossary.md#fix) of its screen.
+Below each switch the settings screen SHALL say what the screen is and, where the learner could fear a loss, what they keep or where they still find it.
+A switch above the others SHALL turn off all fixes at once.
+WHILE it is off, the other switches SHALL keep their positions and take no tap, and the menu ([REQ-035](#req-035)) SHALL say that all fixes are off.
 Every fix SHALL be on by default, except a [disputed fix](#requirement-conventions), which SHALL be off by default ([REQ-001](#req-001)).
-WHEN the learner leaves the settings screen after a change, THEN Skip the Fluff SHALL reload the website so that the change takes effect.
+WHEN the learner leaves the settings screen after a change of what is skipped, THEN Skip the Fluff SHALL reload the website so that the change takes effect.
 Settings cannot be opened during a lesson ([REQ-035](#req-035)), so the reload never ends one.
 Full screen ([REQ-013](#req-013)) and keeping the lesson across an app switch ([REQ-014](#req-014)) SHALL NOT have switches.
 
+- **Rationale for one switch per screen:** a screen can have several fixes, one that hides it and one that presses its button.
+  Switching off only one of them could leave a lesson stuck.
+- **Rationale for the switch for everything:** when something looks odd, it shows whether the cause is the website or Skip the Fluff.
+  A fix once left the [learning path](glossary.md#learning-path) unable to scroll ([REQ-012](#req-012)).
 - **Rationale for the reload:** the website is a [single-page app](glossary.md#single-page-app) that rarely loads a new page, so a change that waited for the next page load might never take effect.
 - **Rationale for the missing switches:** those two are why the app exists, not optional fixes, and each switch adds a state to test.
 - **Decided:** Thomas, 8 November 2026.
+  One switch per screen, the switch for everything and the explanations: Thomas, 25 December 2026, after a click dummy.
 
 <a id="req-019"></a>**REQ-019 — About and disclaimer (SHALL).**
 Skip the Fluff SHALL have an about screen stating that it is unofficial, not affiliated with or endorsed by Duolingo, and used at the user's own risk, with its version, licence and a link to its repository.
@@ -422,7 +439,7 @@ A learner with a GitHub account SHALL be able to choose a pre-filled new issue i
 In both cases the learner reviews the report, attaches a screenshot if they want and sends it themselves.
 The report SHALL be pre-filled with the app version, the Android version, the WebView version, the fixes switched on, the status of each fix ([REQ-042](#req-042)) and the marks waiting ([REQ-036](#req-036)).
 It SHALL NOT include the learner's account name, email address or page content.
-Skip the Fluff SHALL NOT take or attach a screenshot itself.
+Skip the Fluff SHALL NOT take or attach a screenshot itself ([REQ-058](#req-058) could change that later).
 The pictures that a debug build takes at a mark ([REQ-036](#req-036)) are the one exception, and a report SHALL NOT attach those either.
 Before the learner attaches a screenshot, the report SHALL tell them that a screenshot can show their name, profile picture and other learners' names, and ask them to crop or cover those.
 The issue SHALL also say that it is public.
@@ -456,6 +473,16 @@ Skip the Fluff SHALL NOT make any network request other than these:
 It SHALL NOT contain analytics, tracking, advertising or crash reporting.
 
 - **Decided:** Safe Browsing kept switched on by Thomas, 8 November 2026.
+
+<a id="req-058"></a>**REQ-058 — A picture with a mark in a release (COULD).**
+A later release COULD take a picture of the screen at each mark ([REQ-036](#req-036)), once the learner has switched it on.
+WHEN it does, THEN the picture SHALL stay on the phone until the learner attaches it to a report themselves.
+
+- **Rationale:** a mark's answer alone can say too little: the monthly badge ([REQ-057](#req-057)) was marked as "Something else", and only a recording showed what it was.
+- **Note:** not planned for the first release.
+  Whoever receives a picture that shows a name or a profile answers for keeping that personal data safe, even when the learner sent it by choice.
+  This is not legal advice; it is to be checked against sources before this is built.
+- **Decided:** left out for now by Thomas, 25 December 2026.
 
 <a id="req-040"></a>**REQ-040 — Opt-in update check (SHALL).**
 Skip the Fluff SHALL have a setting "Check for new releases", off until the learner switches it on.
@@ -535,6 +562,7 @@ IF a fix no longer matches the website, THEN Skip the Fluff SHALL show the websi
 <a id="req-042"></a>**REQ-042 — Fix status (SHOULD).**
 Skip the Fluff SHOULD record, on the phone only, how many lessons the learner has completed since each fix last took effect, and SHOULD show this on the settings screen, e.g. "leaderboard popup: last hidden 12 lessons ago".
 Each fix's requirement SHOULD state after how many lessons without effect the fix counts as possibly broken, e.g. 5 for [REQ-005](#req-005), whose prompt appears after every session.
+A lesson during which a fix was switched off ([REQ-018](#req-018)) SHALL NOT count towards it.
 WHEN a fix passes that count, THEN the settings screen and the report ([REQ-033](#req-033)) SHOULD flag it as possibly broken.
 WHEN a fix fails with an error, THEN Skip the Fluff SHOULD record the fix, the time and the kind of error.
 The settings screen and the report SHOULD flag the fix as failed, and AFTER the lesson the menu button ([REQ-035](#req-035)) SHOULD show that something is waiting, as it does for marks ([REQ-036](#req-036)), without a popup or any other interruption.
@@ -762,3 +790,4 @@ Each decision is recorded, with who took it and when, in the requirement or open
 | 0.19 | 22 Dec 2026 | Phase 4 | Changes [REQ-036](#req-036), [REQ-033](#req-033) and [REQ-042](#req-042): a debug build takes a picture of the screen at each mark, keeps it in the app's private storage and deletes it with its mark. The maintainer reads it over USB. A release takes none and does not contain the code, so nothing changes for learners. [REQ-020](#req-020) stays as it is: no picture is sent over a network. Decided by Thomas, 22 December 2026. |
 | 0.20 | 24 Dec 2026 | Phase 3 | Changes [REQ-052](#req-052): where hiding the Legendary offer would leave the learner stuck, its own decline control is pressed; the requirement no longer says that this happens instead of hiding. The offer is hidden too, as [REQ-012](#req-012) allows, because pressing alone could show it for a moment. Decided by Thomas, 24 December 2026. |
 | 0.21 | 25 Dec 2026 | Phase 3 | Adds [REQ-057](#req-057): the screen with the progress towards the month's badge after a lesson is not shown; its own continue control is pressed where hiding leaves the learner stuck. Not disputed: the progress shows on the quests page. Seen and decided by Thomas, 22 December 2026; recorded in [OPEN-A](#open-a), with the chest reward of [REQ-051](#req-051) seen the same day. |
+| 0.22 | 25 Dec 2026 | Phase 4 | Changes [REQ-018](#req-018): one switch per screen instead of one per fix, a switch for everything that keeps the others' positions, and an explanation below each switch. Changes [REQ-035](#req-035): the menu has an entry that marks a problem, and the button can be hidden during a lesson. Changes [REQ-044](#req-044): no menu button on the no-connection screen. Changes [REQ-042](#req-042): lessons during which a fix was switched off do not count. [REQ-036](#req-036) names the pop-up's button "Just mark it". Adds [REQ-058](#req-058) (COULD): a picture with a mark in a release, left out for now. Decided by Thomas, 25 December 2026, from five real cases and a click dummy. |
