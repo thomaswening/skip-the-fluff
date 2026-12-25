@@ -1,14 +1,15 @@
 # Skip the Fluff: Verifiable Product Requirements
-Version: 0.20 | 24 December 2026
+Version: 0.21 | 25 December 2026
 
 **Status:**
 
-- Twentieth version, during phases 3 and 4 of the [roadmap](roadmap.md) (24 December 2026).
+- Twenty-first version, during phases 3 and 4 of the [roadmap](roadmap.md) (25 December 2026).
   Version 0.3 was accepted by Thomas as good enough to design against on 8 November 2026.
   Design decisions are recorded as [ADRs](glossary.md#adr) in [docs/adr](adr/README.md), and the design as a whole in the [architecture overview](architecture.md).
-  This pass has the Legendary challenge offer both hidden and declined through its own control ([REQ-052](#req-052)).
-  The pass before let a [debug build](#debug-build) take a picture of the screen at each mark ([REQ-036](#req-036)); a release takes none.
-  An earlier one let the learner mark a problem outside a [lesson](glossary.md#lesson) too, until the menu is built ([REQ-035](#req-035), [REQ-036](#req-036)).
+  This pass adds [REQ-057](#req-057), the monthly badge's progress after a [lesson](glossary.md#lesson).
+  The pass before had the Legendary challenge offer both hidden and declined through its own control ([REQ-052](#req-052)).
+  An earlier one let a [debug build](#debug-build) take a picture of the screen at each mark ([REQ-036](#req-036)); a release takes none.
+  Another let the learner mark a problem outside a [lesson](glossary.md#lesson) too, until the menu is built ([REQ-035](#req-035), [REQ-036](#req-036)).
   Another dropped Skip the Fluff's own question before the back gesture ends a [lesson](glossary.md#lesson): [the website](glossary.md#the-website) asks itself ([REQ-037](#req-037)).
   Another one added [REQ-054](#req-054), a friend's achievement shown on the [learning path](glossary.md#learning-path), [REQ-055](#req-055), the course score's progress after a lesson, and [REQ-056](#req-056), the completed unit after a lesson.
   Earlier, a pass settled the scope of the first release: [REQ-008](#req-008) and [REQ-009](#req-009) are withdrawn, and [REQ-010](#req-010) waits for a [spike](glossary.md#spike) ([OPEN-L](#open-l)).
@@ -227,6 +228,15 @@ Its fix is not disputed: the screen only celebrates.
 - **Decided:** Thomas, 21 December 2026.
 - **Note:** [REQ-009](#req-009), withdrawn the same morning, asked only that the learner can continue within 1 second of a unit-completion animation.
   The screen seen later is still and is removed instead.
+
+<a id="req-057"></a>**REQ-057 — Monthly badge progress after a lesson (SHALL).**
+WHEN, after a lesson, the website shows a screen with the progress towards the month's badge, THEN Skip the Fluff SHALL NOT display it.
+WHEN hiding the screen would leave the learner stuck, THEN Skip the Fluff SHALL press the screen's own continue control.
+Its fix is not disputed: the same progress shows on the website's quests page at any time.
+
+- **Evidence:** seen by Thomas after a lesson, after the chest reward: a bar at 40 of 70 and "Keep it up to earn the December badge!" (22 December 2026).
+  Seen again at 50 of 70, after the chest reward and before the completed unit ([REQ-056](#req-056)) (25 December 2026).
+- **Decided:** Thomas, 22 December 2026.
 
 <a id="req-012"></a>**REQ-012 — Acting only on non-exercise screens (SHALL).**
 To remove a non-exercise screen, Skip the Fluff SHALL hide it wherever hiding alone lets the learner continue.
@@ -620,6 +630,7 @@ Which further non-exercise screens should Skip the Fluff remove?
 - **Dropped:** the puzzle animation and its screen, reported by Thomas on 8 November 2026: it shows only in Duolingo's app, not on the website (Thomas, 21 December 2026).
 - **Reported with screenshots on 19 December 2026:** the streak screen, which [REQ-007](#req-007) covers as written; the daily-quest update ([REQ-050](#req-050)); the chest reward after a lesson ([REQ-051](#req-051)); the Legendary challenge offer ([REQ-052](#req-052)); the chest on the learning path ([REQ-053](#req-053)).
 - **Seen by Thomas on 21 December 2026:** the leaderboard welcome after a lesson, which [REQ-006](#req-006) covers as written; a friend's achievement on the learning path ([REQ-054](#req-054)); the course score's progress after a lesson ([REQ-055](#req-055)); the completed unit after a lesson ([REQ-056](#req-056)).
+- **Seen by Thomas on 22 December 2026:** the chest reward after a lesson, which [REQ-051](#req-051) covers as written; the monthly badge's progress after a lesson ([REQ-057](#req-057)).
 - **Decided:** the screens after the last exercise of a lesson (lesson summary, streak extended, daily-quest progress, chests, XP-boost and friend-quest offers) get no general rule: each is collected here like any other screen.
   Decided by Thomas, 8 November 2026.
 - **Needed by:** [Phase 3](roadmap.md#phase-3-the-remaining-fixes), one screen at a time; collected continuously.
@@ -750,3 +761,4 @@ Each decision is recorded, with who took it and when, in the requirement or open
 | 0.18 | 22 Dec 2026 | Phase 4 | Changes [REQ-035](#req-035) and [REQ-036](#req-036): until the menu is built, a tap on the menu button marks a problem outside a lesson too; the menu then gets an entry for it. Without this, no screen after a lesson could be marked. A mark is followed by a pop-up that asks what was wrong, with a fixed list of answers, and that can remove the mark. Decided by Thomas, 22 December 2026. |
 | 0.19 | 22 Dec 2026 | Phase 4 | Changes [REQ-036](#req-036), [REQ-033](#req-033) and [REQ-042](#req-042): a debug build takes a picture of the screen at each mark, keeps it in the app's private storage and deletes it with its mark. The maintainer reads it over USB. A release takes none and does not contain the code, so nothing changes for learners. [REQ-020](#req-020) stays as it is: no picture is sent over a network. Decided by Thomas, 22 December 2026. |
 | 0.20 | 24 Dec 2026 | Phase 3 | Changes [REQ-052](#req-052): where hiding the Legendary offer would leave the learner stuck, its own decline control is pressed; the requirement no longer says that this happens instead of hiding. The offer is hidden too, as [REQ-012](#req-012) allows, because pressing alone could show it for a moment. Decided by Thomas, 24 December 2026. |
+| 0.21 | 25 Dec 2026 | Phase 3 | Adds [REQ-057](#req-057): the screen with the progress towards the month's badge after a lesson is not shown; its own continue control is pressed where hiding leaves the learner stuck. Not disputed: the progress shows on the quests page. Seen and decided by Thomas, 22 December 2026; recorded in [OPEN-A](#open-a), with the chest reward of [REQ-051](#req-051) seen the same day. |
