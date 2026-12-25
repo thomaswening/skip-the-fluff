@@ -20,7 +20,7 @@ Skip the Fluff is unofficial and is not affiliated with or endorsed by Duolingo.
 
 🟩🟩🟩🟨⬜⬜ **3 of 6 phases done**, phases 3 (the remaining [fixes](docs/glossary.md#fix)) and 4 (menu, settings and reports) in progress.
 
-No release yet. The app opens [the website](docs/glossary.md#the-website) full screen, keeps your lesson through an app switch and already skips several distracting screens. The listening-lesson intro, the settings and the problem reports are still missing ([where the project stands](docs/roadmap.md#where-the-project-stands)). The project is described in:
+No release yet. The app opens [the website](docs/glossary.md#the-website) full screen, keeps your lesson through an app switch and already skips several distracting screens. A settings screen turns each of them off again. The listening-lesson intro and the problem reports are still missing ([where the project stands](docs/roadmap.md#where-the-project-stands)). The project is described in:
 
 - [Requirements](docs/requirements.md): what Skip the Fluff must do, verifiably
 - [Architecture](docs/architecture.md): how the app is built, its parts and its risks

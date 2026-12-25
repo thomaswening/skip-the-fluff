@@ -1,0 +1,43 @@
+package io.github.thomaswening.skipthefluff.store
+
+import io.github.thomaswening.skipthefluff.bridge.MARKER_FILES
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import java.io.File
+
+/**
+ * [REQ-018](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-018) against the shipped fix files.
+ * A new fix without a screen, and so without a switch, fails here: add its screen to SkippableScreen.
+ */
+class SkippableScreenTest {
+    @Test
+    fun `REQ-018 every shipped fix belongs to exactly one screen`() {
+        // Act
+        val screenCounts = shippedFixes().associate { file ->
+            file.nameWithoutExtension to SkippableScreen.entries.count { it.isSkippedBy(file.nameWithoutExtension) }
+        }
+
+        // Assert
+        assertEquals(shippedFixes().associate { it.nameWithoutExtension to 1 }, screenCounts)
+    }
+
+    /** Every switch starts on. The first disputed fix needs a screen whose switch starts off. */
+    @Test
+    fun `REQ-018 no shipped fix is disputed`() {
+        // Act
+        val disputedFixes = shippedFixes().filter { Json.parseToJsonElement(it.readText()).jsonObject.getValue("disputed").jsonPrimitive.boolean }
+
+        // Assert
+        assertEquals(emptyList<File>(), disputedFixes)
+    }
+
+    private fun shippedFixes(): List<File> {
+        val files = File("../fixes").listFiles { file -> file.extension == "json" && file.name !in MARKER_FILES }.orEmpty().toList()
+        check(files.isNotEmpty()) { "no fix files found: the test must run in app/" }
+        return files
+    }
+}

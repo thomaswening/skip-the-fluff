@@ -27,6 +27,7 @@ class FixEngineWiringTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val messages = LinkedBlockingQueue<EngineMessage>()
     private var webView: WebView? = null
+    private var registration: FixEngineRegistration? = null
 
     @After
     fun destroyWebView() {
@@ -60,16 +61,49 @@ class FixEngineWiringTest {
         assertTrue(messages.poll(SILENCE_SECONDS, TimeUnit.SECONDS) == null)
     }
 
+    // [REQ-018](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-018)
+    @Test
+    fun replacedScriptRunsAfterAReloadInsteadOfTheFirst() {
+        // Arrange
+        loadTestPage(WEBSITE_PAGE)
+        assertEquals(EngineMessage.FixTookEffect(TEST_FIX_NAME), messages.poll(MESSAGE_TIMEOUT_SECONDS, TimeUnit.SECONDS))
+
+        // Act
+        instrumentation.runOnMainSync {
+            registration?.replaceScript(testScript(OTHER_FIX_NAME))
+            webView?.reload()
+        }
+
+        // Assert
+        assertEquals(EngineMessage.FixTookEffect(OTHER_FIX_NAME), messages.poll(MESSAGE_TIMEOUT_SECONDS, TimeUnit.SECONDS))
+        assertTrue(messages.poll(SILENCE_SECONDS, TimeUnit.SECONDS) == null)
+    }
+
+    // [REQ-018](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-018)
+    @Test
+    fun shippedScriptHoldsOnlyTheFixesSwitchedOn() {
+        // Act
+        val script = fixEngineScriptFromAssets(instrumentation.targetContext.assets) { it.startsWith("req-007-") }
+
+        // Assert
+        val fixNames = Regex(""""name":"([^"]+)"""").findAll(script).map { it.groupValues[1] }.toList()
+        assertEquals(listOf("req-007-streak-screen", "req-007-streak-screen-continue"), fixNames.sorted())
+    }
+
+    /** The shipped engine with the one test fix under the name [fixName]. */
+    private fun testScript(fixName: String): String {
+        val engineSource = instrumentation.targetContext.assets.open(ENGINE_ASSET).bufferedReader().use { it.readText() }
+        return fixEngineScript(engineSource, EXERCISE_MARKERS, LESSON_MARKERS, mapOf("$fixName.json" to TEST_FIX))
+    }
+
     /** Loads [address] with the shipped engine and one test fix registered as the app registers them. */
     private fun loadTestPage(address: String) {
         val context = instrumentation.targetContext
-        val engineSource = context.assets.open(ENGINE_ASSET).bufferedReader().use { it.readText() }
-        val script = fixEngineScript(engineSource, EXERCISE_MARKERS, LESSON_MARKERS, mapOf("$TEST_FIX_NAME.json" to TEST_FIX))
         instrumentation.runOnMainSync {
             val view = WebView(context)
             view.settings.javaScriptEnabled = true
             view.webViewClient = TestPageServer()
-            registerFixEngine(view, script) { messages.add(it) }
+            registration = registerFixEngine(view, testScript(TEST_FIX_NAME)) { messages.add(it) }
             view.loadUrl(address)
             webView = view
         }
@@ -92,6 +126,7 @@ class FixEngineWiringTest {
         const val WEBSITE_LESSON_PAGE = "https://www.duolingo.com/skip-the-fluff-wiring-test-lesson"
         const val LESSON_MARKERS = """[{"selector":"#lesson-close"}]"""
         const val TEST_FIX_NAME = "wiring-test-prompt"
+        const val OTHER_FIX_NAME = "wiring-test-other-prompt"
         const val EXERCISE_MARKERS = """[{"selector":"[data-test^='challenge']"}]"""
         const val TEST_FIX = """{"requirement":"REQ-005","disputed":false,"markers":[{"selector":"#prompt","text":"Made-up prompt"}],"action":"hide","possiblyBrokenAfterLessons":5}"""
         const val TEST_PAGE = """<!DOCTYPE html><html><body><div id="prompt">Made-up prompt</div></body></html>"""

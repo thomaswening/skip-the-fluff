@@ -39,8 +39,7 @@ private val SPINNER_SIZE = 20.dp
  * system's colours. Its texts name what the learner can check and what the button does.
  *
  * The menu button ([REQ-035](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-035))
- * does not exist yet. Phase 4 draws it above both the website and this screen, so that it stays
- * available here.
+ * is not shown here: there is nothing to mark, and no switch takes effect before the website loads.
  *
  * @param state the shown screen: what the button reloads and whether it is reloading.
  * @param onReload called when the learner taps the button.
