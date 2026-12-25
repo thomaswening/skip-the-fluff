@@ -41,6 +41,7 @@
     <string name="mark_question_skip">Skip</string>
     <string name="mark_question_remove">Remove mark</string>
     <string name="mark_answer_daily_quests">Daily quests screen</string>
+    <string name="mark_answer_chest_reward">Chest with a reward</string>
     <string name="mark_answer_score_progress">Score progress screen</string>
     <string name="mark_answer_unit_complete">Unit completed screen</string>
     <string name="mark_answer_legendary_offer">Legendary offer</string>

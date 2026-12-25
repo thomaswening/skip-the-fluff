@@ -1,0 +1,19 @@
+<!doctype html>
+<!-- Test page for fixes/req-051-chest-reward-continue.json, written by hand on 24 December 2026. It stands for the
+     chest with a reward after a lesson (REQ-051), observed in the WebView's DevTools (chrome://inspect) on the
+     reference device the same day:
+     one slide (data-test="daily-quest-reward-slide") among the slides after a lesson, with the lesson's one continue
+     button (data-test="player-next") below them, which moves on to the next slide. The slide before it has already
+     left the page. The texts are made up. -->
+<div id="root">
+  <div data-test="made-up-slides">
+    <div data-test="daily-quest-reward-slide">
+      <canvas></canvas>
+      <h2>Made-up reward</h2>
+      <div>Made-up advice</div>
+    </div>
+  </div>
+  <div>
+    <button data-test="player-next">Made-up continue</button>
+  </div>
+</div>
