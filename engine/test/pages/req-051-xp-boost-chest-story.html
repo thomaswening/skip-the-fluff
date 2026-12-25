@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- Test page for fixes/req-051-xp-boost-chest-continue.json, written by hand on 24 December 2026. It stands for the
+     chest with an XP boost after a completed level (REQ-051), observed in the WebView's DevTools (chrome://inspect) on
+     the reference device the same day: no data-test, but one element with the drawn chest, the boost's image and a
+     heading. At the end of a story it has not been observed: the story's button
+     (data-test="stories-player-done") is taken from the other screens there. The texts and the host of the image are made up. -->
+<div id="root">
+  <div data-test="made-up-boost-chest">
+    <div>
+      <div><span><svg></svg></span></div>
+      <img src="made-up/images/icons/68c1fd0f467456a4c607ecc0ac040533.svg" alt="">
+    </div>
+    <h2>Made-up reward</h2>
+    <div>Made-up advice</div>
+  </div>
+  <div>
+    <button data-test="stories-player-done">Made-up continue</button>
+  </div>
+</div>
+<div id="overlays"></div>

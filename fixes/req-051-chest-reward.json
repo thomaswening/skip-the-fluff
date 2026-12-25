@@ -1,0 +1,9 @@
+{
+  "requirement": "REQ-051",
+  "disputed": false,
+  "markers": [
+    { "selector": "[data-test='daily-quest-reward-slide']" }
+  ],
+  "action": "hide",
+  "possiblyBrokenAfterLessons": 5
+}

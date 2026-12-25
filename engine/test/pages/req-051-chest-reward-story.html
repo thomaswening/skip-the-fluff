@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- Test page for the chest with a reward (REQ-051) at the end of a story, written by hand on 24 December 2026. Not
+     observed: it joins the chest's slide (data-test="daily-quest-reward-slide"), seen after a lesson, with the end of
+     a story as seen with the daily-quest update the same day. There the lines (data-test="stories-element") and every
+     slide already passed stay on the page, and the story's own continue button (data-test="stories-player-done") moves
+     on. The texts are made up. -->
+<div id="root">
+  <div data-test="made-up-story">
+    <div data-test="stories-element">Made-up story line</div>
+    <div data-test="session-complete-slide">Made-up summary</div>
+    <div data-test="daily-quest-progress-slide">Made-up quests</div>
+    <div data-test="daily-quest-reward-slide">
+      <canvas></canvas>
+      <h2>Made-up reward</h2>
+      <div>Made-up advice</div>
+    </div>
+  </div>
+  <div>
+    <button data-test="stories-player-done">Made-up continue</button>
+  </div>
+</div>
