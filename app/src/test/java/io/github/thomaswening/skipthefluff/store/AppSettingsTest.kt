@@ -29,15 +29,15 @@ class AppSettingsTest {
     }
 
     @Test
-    fun `REQ-018 a screen's own switch keeps its position while everything is off`() {
+    fun `REQ-018 the learner's choices come back once everything is on again`() {
         // Arrange
-        val settings = AppSettings().withChoice(SkippableScreen.STREAK, isSkipped = false)
+        val withEverythingOff = AppSettings().withChoice(SkippableScreen.STREAK, isSkipped = false).copy(skipsDistractions = false)
 
         // Act
-        val withEverythingOff = settings.copy(skipsDistractions = false)
+        val settings = withEverythingOff.copy(skipsDistractions = true)
 
         // Assert
-        assertEquals(listOf(SkippableScreen.STREAK), SkippableScreen.entries.filterNot(withEverythingOff::isChosen))
+        assertEquals(SkippableScreen.entries.toSet() - SkippableScreen.STREAK, settings.skippedScreens)
     }
 
     @Test

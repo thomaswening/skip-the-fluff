@@ -97,13 +97,13 @@ private fun MainSwitch(settings: AppSettings, onChange: (AppSettings) -> Unit) {
     )
 }
 
-/** The switch of one screen. While everything is off it keeps its position and takes no tap. */
+/** The switch of one screen. While everything is off it shows as off and takes no tap; the learner's choice comes back with the main switch. */
 @Composable
 private fun ScreenSwitch(screen: SkippableScreen, settings: AppSettings, onChange: (AppSettings) -> Unit) {
     SwitchRow(
         title = screen.title,
         explanation = screen.explanation,
-        isOn = settings.isChosen(screen),
+        isOn = screen in settings.skippedScreens,
         onSwitch = { isOn -> onChange(settings.withChoice(screen, isSkipped = isOn)) },
         isEnabled = settings.skipsDistractions,
     )

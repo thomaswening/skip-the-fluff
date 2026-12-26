@@ -1,9 +1,9 @@
 # Skip the Fluff: Verifiable Product Requirements
-Version: 0.22 | 25 December 2026
+Version: 0.22 | 26 December 2026
 
 **Status:**
 
-- Twenty-second version, during phases 3 and 4 of the [roadmap](roadmap.md) (25 December 2026).
+- Twenty-second version, during phases 3 and 4 of the [roadmap](roadmap.md) (26 December 2026).
   Version 0.3 was accepted by Thomas as good enough to design against on 8 November 2026.
   Design decisions are recorded as [ADRs](glossary.md#adr) in [docs/adr](adr/README.md), and the design as a whole in the [architecture overview](architecture.md).
   This pass settles the menu and the settings: one switch per screen and one for everything ([REQ-018](#req-018)), a flag that can be hidden during a [lesson](glossary.md#lesson) ([REQ-035](#req-035)) and no menu button without a connection ([REQ-044](#req-044)).
@@ -413,7 +413,8 @@ Skip the Fluff SHALL have a settings screen on which the learner can switch the 
 One switch SHALL cover every [fix](glossary.md#fix) of its screen.
 Below each switch the settings screen SHALL say what the screen is and, where the learner could fear a loss, what they keep or where they still find it.
 A switch above the others SHALL turn off all fixes at once.
-WHILE it is off, the other switches SHALL keep their positions and take no tap, and the menu ([REQ-035](#req-035)) SHALL say that all fixes are off.
+WHILE it is off, the switches of the screens SHALL show as off and take no tap, and the menu ([REQ-035](#req-035)) SHALL say that all fixes are off.
+WHEN it is turned on again, THEN each of them SHALL return to the position the learner chose.
 Every fix SHALL be on by default, except a [disputed fix](#requirement-conventions), which SHALL be off by default ([REQ-001](#req-001)).
 WHEN the learner leaves the settings screen after a change of what is skipped, THEN Skip the Fluff SHALL reload the website so that the change takes effect.
 Settings cannot be opened during a lesson ([REQ-035](#req-035)), so the reload never ends one.
@@ -423,10 +424,13 @@ Full screen ([REQ-013](#req-013)) and keeping the lesson across an app switch ([
   Switching off only one of them could leave a lesson stuck.
 - **Rationale for the switch for everything:** when something looks odd, it shows whether the cause is the website or Skip the Fluff.
   A fix once left the [learning path](glossary.md#learning-path) unable to scroll ([REQ-012](#req-012)).
+- **Rationale for showing the switches as off:** they kept their positions at first.
+  A grey switch that looked on then read as a fix that was still running.
 - **Rationale for the reload:** the website is a [single-page app](glossary.md#single-page-app) that rarely loads a new page, so a change that waited for the next page load might never take effect.
 - **Rationale for the missing switches:** those two are why the app exists, not optional fixes, and each switch adds a state to test.
 - **Decided:** Thomas, 8 November 2026.
   One switch per screen, the switch for everything and the explanations: Thomas, 25 December 2026, after a click dummy.
+  Switches that show as off while everything is off: Thomas, 26 December 2026, after trying the build.
 
 <a id="req-019"></a>**REQ-019 — About and disclaimer (SHALL).**
 Skip the Fluff SHALL have an about screen stating that it is unofficial, not affiliated with or endorsed by Duolingo, and used at the user's own risk, with its version, licence and a link to its repository.
@@ -790,4 +794,4 @@ Each decision is recorded, with who took it and when, in the requirement or open
 | 0.19 | 22 Dec 2026 | Phase 4 | Changes [REQ-036](#req-036), [REQ-033](#req-033) and [REQ-042](#req-042): a debug build takes a picture of the screen at each mark, keeps it in the app's private storage and deletes it with its mark. The maintainer reads it over USB. A release takes none and does not contain the code, so nothing changes for learners. [REQ-020](#req-020) stays as it is: no picture is sent over a network. Decided by Thomas, 22 December 2026. |
 | 0.20 | 24 Dec 2026 | Phase 3 | Changes [REQ-052](#req-052): where hiding the Legendary offer would leave the learner stuck, its own decline control is pressed; the requirement no longer says that this happens instead of hiding. The offer is hidden too, as [REQ-012](#req-012) allows, because pressing alone could show it for a moment. Decided by Thomas, 24 December 2026. |
 | 0.21 | 25 Dec 2026 | Phase 3 | Adds [REQ-057](#req-057): the screen with the progress towards the month's badge after a lesson is not shown; its own continue control is pressed where hiding leaves the learner stuck. Not disputed: the progress shows on the quests page. Seen and decided by Thomas, 22 December 2026; recorded in [OPEN-A](#open-a), with the chest reward of [REQ-051](#req-051) seen the same day. |
-| 0.22 | 25 Dec 2026 | Phase 4 | Changes [REQ-018](#req-018): one switch per screen instead of one per fix, a switch for everything that keeps the others' positions, and an explanation below each switch. Changes [REQ-035](#req-035): the menu has an entry that marks a problem, and the button can be hidden during a lesson. Changes [REQ-044](#req-044): no menu button on the no-connection screen. Changes [REQ-042](#req-042): lessons during which a fix was switched off do not count. [REQ-036](#req-036) names the pop-up's button "Just mark it". Adds [REQ-058](#req-058) (COULD): a picture with a mark in a release, left out for now. Decided by Thomas, 25 December 2026, from five real cases and a click dummy. |
+| 0.22 | 26 Dec 2026 | Phase 4 | Changes [REQ-018](#req-018): one switch per screen instead of one per fix, a switch for everything that shows the others as off and brings the learner's choices back, and an explanation below each switch. Changes [REQ-035](#req-035): the menu has an entry that marks a problem, and the button can be hidden during a lesson. Changes [REQ-044](#req-044): no menu button on the no-connection screen. Changes [REQ-042](#req-042): lessons during which a fix was switched off do not count. [REQ-036](#req-036) names the pop-up's button "Just mark it". Adds [REQ-058](#req-058) (COULD): a picture with a mark in a release, left out for now. Decided by Thomas, 25 December 2026, from five real cases and a click dummy; how the switches look while everything is off, 26 December 2026. |

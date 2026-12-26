@@ -21,8 +21,8 @@ internal data class AppSettings(
     val skippedScreens: Set<SkippableScreen>
         get() = if (skipsDistractions) SkippableScreen.entries.filter(::isChosen).toSet() else emptySet()
 
-    /** Whether [screen]'s own switch is on, even while [skipsDistractions] is off. Every switch is on until the learner turns it off. */
-    fun isChosen(screen: SkippableScreen): Boolean = screenChoices[screen.id] ?: true
+    /** Whether the learner wants [screen] skipped, whatever [skipsDistractions] says. Every screen is until they switch it off. */
+    private fun isChosen(screen: SkippableScreen): Boolean = screenChoices[screen.id] ?: true
 
     /** The settings once the learner has switched [screen]. */
     fun withChoice(screen: SkippableScreen, isSkipped: Boolean): AppSettings = copy(screenChoices = screenChoices + (screen.id to isSkipped))
