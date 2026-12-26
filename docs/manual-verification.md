@@ -13,7 +13,8 @@ What still waits for the phone, updated after each learning session. The record 
 | The chest reward after a lesson | [REQ-051](requirements.md#req-051) | 4 of 5 | Comes when a [lesson](glossary.md#lesson) completes a daily quest. A second kind, with an XP boost, comes when a lesson completes a level. Does the reward arrive each time? Both kinds have been seen, with gems and with a boost. Still to see: a chest at the end of a story. |
 | A friend's achievement | [REQ-054](requirements.md#req-054) | 0 of 5 | Not seen since the [fix](glossary.md#fix). The first time: does the [learning path](glossary.md#learning-path) still scroll with the drawer hidden? |
 | The monthly badge's progress | [REQ-057](requirements.md#req-057) | 0 of 5 | Not seen since the [fix](glossary.md#fix). Seen at 40 and at 50 of 70 quests, so it probably comes with every tenth completed daily quest. Still to see: another month's badge, and whether earning the badge brings a screen of its own. |
-| The flag button that marks a problem | [REQ-035](requirements.md#req-035), [REQ-036](requirements.md#req-036) | in use since 22 December 2026 | Does it cover a control of [the website](glossary.md#the-website) in a lesson, a story or on the learning path? |
+| The menu button, a flag during lessons | [REQ-035](requirements.md#req-035), [REQ-036](requirements.md#req-036) | in use since 22 December 2026 | Does it cover a control of [the website](glossary.md#the-website) in a lesson, a story or on the learning path? |
+| The settings on a signed-in account | [REQ-018](requirements.md#req-018) | open | A screen switched off shows again after the next lesson that brings it, and is skipped again once switched on. Steps in the pull request of the menu. |
 
 ## How a check is recorded
 
@@ -26,7 +27,7 @@ Each check gets a row in the record below when it is first done. A later run on 
 A fix that removes a screen is counted from the record the app keeps on the phone ([REQ-034](requirements.md#req-034)). It holds two things:
 
 - **What the fixes did** ([REQ-042](requirements.md#req-042)): which [fix](glossary.md#fix) took effect or failed and when, and when each lesson started and ended.
-- **Thomas's marks** ([REQ-036](requirements.md#req-036)): one tap on the flag button when something is wrong. That is a screen with a fix that still showed, even for a moment, a new distraction, or anything stuck, such as a path that does not scroll. The pop-up that follows asks what was wrong. A mark taken by accident is removed there and leaves no trace. No mark means nothing was wrong.
+- **Thomas's marks** ([REQ-036](requirements.md#req-036)): one tap on the flag button in a lesson, or "Mark a problem" in the menu outside one, when something is wrong. That is a screen with a fix that still showed, even for a moment, a new distraction, or anything stuck, such as a path that does not scroll. The pop-up that follows asks what was wrong. A mark taken by accident is removed there and leaves no trace. No mark means nothing was wrong.
 
 **An occasion counts when the record shows the fix take effect and no mark within 2 minutes before or after speaks against it.** One occasion is one time [the website](glossary.md#the-website) would have shown the screen. A fix file that hides and one that presses, acting on the same screen, make one occasion, not two.
 

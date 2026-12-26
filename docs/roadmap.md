@@ -1,5 +1,5 @@
 # Skip the Fluff: Implementation Roadmap
-Draft | 25 December 2026 | Based on requirements v0.21
+Draft | 25 December 2026 | Based on requirements v0.22
 
 This document says in which order Skip the Fluff is built. **What** it must do is in [requirements.md](requirements.md), **how** it is built in the [architecture overview](architecture.md), and **why** in the [architecture decision records](adr/README.md) ([ADRs](glossary.md#adr)).
 
@@ -26,7 +26,7 @@ Phases 3 and 4 depend only on phase 2, so their work can interleave.
 
 ## Where the project stands
 
-Updated after each completed slice. As of 22 December 2026:
+Updated after each completed slice. As of 25 December 2026:
 
 | Phase | State | Finished |
 |---|---|---|
@@ -34,7 +34,7 @@ Updated after each completed slice. As of 22 December 2026:
 | [1: The shell](#phase-1-the-shell) | done | 11 November 2026 |
 | [2: Fix engine and first fix](#phase-2-fix-engine-and-first-fix) | done; [REQ-005](requirements.md#req-005) accepted 5 of 5 | 19 December 2026 |
 | [3: The remaining fixes](#phase-3-the-remaining-fixes) | in progress: see [the fixes](#the-fixes) below | |
-| [4: Menu, settings and reports](#phase-4-menu-settings-and-reports) | in progress: the fix record and the one-tap mark | |
+| [4: Menu, settings and reports](#phase-4-menu-settings-and-reports) | in progress: the fix record, the one-tap mark, the menu and the settings | |
 | [5: First release](#phase-5-first-release) | not started | |
 
 Next: acceptance of the streak, daily-quest, chest and monthly-badge fixes, then the [spike](glossary.md#spike) on the listening-lesson intro and outro ([OPEN-L](requirements.md#open-l)). The chest on the [learning path](glossary.md#learning-path) comes last.
@@ -122,9 +122,18 @@ A fix is built only after Thomas has seen its screen in the debug app and taken 
 
 ### Phase 4: Menu, settings and reports
 
-The app's own parts around the website: the menu button, with its smaller lesson mode that marks a problem, also shown over the no-connection screen of [REQ-044](requirements.md#req-044); the settings screen with a switch per fix and the reload after a change; the about screen; the fix status, counted in lessons, and failures recorded by the engine; the report by email or GitHub issue, with the warning about screenshots; the opt-in update check, its first-start dialog and the "Check for updates now" button. At the end of this phase every network request the app makes is checked against [REQ-020](requirements.md#req-020).
+The app's own parts around the website: the menu button, with its smaller lesson mode that marks a problem; the settings screen with a switch per screen and the reload after a change; the about screen; the fix status, counted in lessons, and failures recorded by the engine; the report by email or GitHub issue, with the warning about screenshots; the opt-in update check, its first-start dialog and the "Check for updates now" button. At the end of this phase every network request the app makes is checked against [REQ-020](requirements.md#req-020).
 
-The first slice was brought forward on 22 December 2026, so that accepting the fixes of phase 3 no longer depends on Android's log: the record of what the fixes did, and a button that marks a problem with one tap. Until the menu exists, the button marks outside lessons too ([REQ-035](requirements.md#req-035)). A second slice of the same day lets a debug build take a picture at each mark ([REQ-036](requirements.md#req-036)). Still to come of [REQ-036](requirements.md#req-036) and [REQ-042](requirements.md#req-042): the button showing that marks or failures are waiting, dismissing marks later from the menu, the status on the settings screen and the "possibly broken" flag.
+The first slice was brought forward on 22 December 2026, so that accepting the fixes of phase 3 no longer depends on Android's log: the record of what the fixes did, and a button that marks a problem with one tap. Until the menu existed, the button marked outside lessons too ([REQ-035](requirements.md#req-035)). A second slice of the same day lets a debug build take a picture at each mark ([REQ-036](requirements.md#req-036)).
+
+On 25 December 2026 Thomas went through five real cases and cut the rest of the phase into four slices, one pull request each:
+
+| Slice | What it brings | State |
+|---|---|---|
+| Menu and settings | the menu with "Mark a problem" and "Settings", a switch per screen with its explanation, the switch for everything, the switch for the flag during lessons ([REQ-018](requirements.md#req-018), [REQ-035](requirements.md#req-035)) | built |
+| Status and waiting marks | the status of each [fix](glossary.md#fix) and the "possibly broken" flag on the settings screen; the button shows that marks or failures are waiting; a list of the marks, in which the learner adds a missing answer or dismisses one or all; each mark says what was skipped just before it ([REQ-036](requirements.md#req-036), [REQ-042](requirements.md#req-042)) | next |
+| Report | the pre-filled report, which asks for one sentence on what the learner saw ([REQ-033](requirements.md#req-033)); before it, Thomas decides whether to accept reports by email at all, because each one brings personal data | to build |
+| About and update check | the about screen, the update check and its first-start dialog ([REQ-019](requirements.md#req-019), [REQ-040](requirements.md#req-040)) | to build |
 
 - Requirements: [REQ-018](requirements.md#req-018), [REQ-019](requirements.md#req-019), [REQ-020](requirements.md#req-020), [REQ-033](requirements.md#req-033), [REQ-035](requirements.md#req-035), [REQ-036](requirements.md#req-036), [REQ-040](requirements.md#req-040), [REQ-042](requirements.md#req-042)
 - Resolves: nothing

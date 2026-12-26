@@ -1,5 +1,7 @@
 package io.github.thomaswening.skipthefluff.menu
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -9,12 +11,19 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -47,9 +56,40 @@ private enum class ButtonLook(val distanceFromTop: Dp, val diameter: Dp, val ico
 /**
  * What the menu button shows.
  * @property isLessonShown whether a lesson is on screen.
- * @property confirmation what the button says was just done, or null while it is the flag. It takes no tap then.
+ * @property showsFlagInLessons whether the learner wants the button during a lesson.
+ * @property isEverythingOff whether the learner has switched off all fixes at once, which the menu then says.
+ * @property confirmation what the button says was just done, or null. It takes no tap while it says so.
  */
-internal data class MenuButtonState(val isLessonShown: Boolean = false, val confirmation: MarkConfirmation? = null)
+internal data class MenuButtonState(
+    val isLessonShown: Boolean = false,
+    val showsFlagInLessons: Boolean = true,
+    val isEverythingOff: Boolean = false,
+    val confirmation: MarkConfirmation? = null,
+) {
+    /** Which button to draw now. */
+    val kind: MenuButtonKind
+        get() = when {
+            confirmation != null -> MenuButtonKind.Confirmation(confirmation)
+            !isLessonShown -> MenuButtonKind.Menu
+            showsFlagInLessons -> MenuButtonKind.Flag
+            else -> MenuButtonKind.Hidden
+        }
+}
+
+/** What the button over the website is at the moment. */
+internal sealed interface MenuButtonKind {
+    /** Outside a lesson: opens the menu. */
+    data object Menu : MenuButtonKind
+
+    /** In a lesson: marks a problem. */
+    data object Flag : MenuButtonKind
+
+    /** In a lesson, when the learner does not want the flag. */
+    data object Hidden : MenuButtonKind
+
+    /** For a moment after a mark, in place of the button: says what was done. */
+    data class Confirmation(val confirmation: MarkConfirmation) : MenuButtonKind
+}
 
 /** What the button confirms once the pop-up is closed: the mark is kept, or it is gone. */
 internal enum class MarkConfirmation(val text: Int) {
@@ -59,23 +99,64 @@ internal enum class MarkConfirmation(val text: Int) {
 
 /**
  * The button over the website ([REQ-035](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-035)).
- * Until the menu is built, a tap marks a problem everywhere, not only in a lesson
+ * Outside a lesson it opens the menu. In a lesson, one tap marks a problem
  * ([REQ-036](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-036)).
  *
- * @param onMark called on a tap.
+ * @param onMark called when the learner marks a problem, with the flag or from the menu.
+ * @param onOpenSettings called when the learner chooses the settings in the menu.
  * @param onConfirmed called once the confirmation has been shown long enough.
  */
 @Composable
-internal fun MenuButton(state: MenuButtonState, onMark: () -> Unit, onConfirmed: () -> Unit, modifier: Modifier = Modifier) {
+internal fun MenuButton(
+    state: MenuButtonState,
+    onMark: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onConfirmed: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val look = if (state.isLessonShown) ButtonLook.IN_LESSON else ButtonLook.OUTSIDE_LESSON
     Box(modifier = modifier.padding(top = look.distanceFromTop).heightIn(min = TOUCH_TARGET), contentAlignment = Alignment.CenterEnd) {
-        if (state.confirmation != null) ConfirmationLabel(state.confirmation, onConfirmed) else MarkButton(look, onMark)
+        when (val kind = state.kind) {
+            MenuButtonKind.Menu -> ButtonWithMenu(look, state.isEverythingOff, onMark, onOpenSettings)
+            MenuButtonKind.Flag -> RoundButton(look, R.drawable.ic_mark_problem, R.string.mark_problem, onMark)
+            MenuButtonKind.Hidden -> Unit
+            is MenuButtonKind.Confirmation -> ConfirmationLabel(kind.confirmation, onConfirmed)
+        }
     }
 }
 
 @Composable
-private fun MarkButton(look: ButtonLook, onMark: () -> Unit) {
-    IconButton(onClick = onMark, modifier = Modifier.size(TOUCH_TARGET)) {
+private fun ButtonWithMenu(look: ButtonLook, isEverythingOff: Boolean, onMark: () -> Unit, onOpenSettings: () -> Unit) {
+    var isOpen by remember { mutableStateOf(false) }
+    fun closeThen(action: () -> Unit) {
+        isOpen = false
+        action()
+    }
+    Box {
+        RoundButton(look, R.drawable.ic_menu, R.string.menu_open, onClick = { isOpen = true })
+        DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
+            if (isEverythingOff) {
+                MenuEntry(R.string.menu_all_fixes_off, R.drawable.ic_info, onClick = { closeThen(onOpenSettings) })
+                HorizontalDivider()
+            }
+            MenuEntry(R.string.mark_problem, R.drawable.ic_mark_problem, onClick = { closeThen(onMark) })
+            MenuEntry(R.string.menu_settings, R.drawable.ic_settings, onClick = { closeThen(onOpenSettings) })
+        }
+    }
+}
+
+@Composable
+private fun MenuEntry(@StringRes text: Int, @DrawableRes icon: Int, onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(stringResource(text)) },
+        onClick = onClick,
+        leadingIcon = { Icon(painterResource(icon), contentDescription = null) },
+    )
+}
+
+@Composable
+private fun RoundButton(look: ButtonLook, @DrawableRes icon: Int, @StringRes description: Int, onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = Modifier.size(TOUCH_TARGET)) {
         Box(
             // The website has its own light and dark mode, which need not match the phone's. The outline keeps the
             // button visible on either.
@@ -87,8 +168,8 @@ private fun MarkButton(look: ButtonLook, onMark: () -> Unit) {
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                painter = painterResource(R.drawable.ic_mark_problem),
-                contentDescription = stringResource(R.string.mark_problem),
+                painter = painterResource(icon),
+                contentDescription = stringResource(description),
                 modifier = Modifier.size(look.iconSize),
                 tint = MaterialTheme.colorScheme.inverseOnSurface,
             )

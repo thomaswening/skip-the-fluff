@@ -53,6 +53,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import io.github.thomaswening.skipthefluff.R
@@ -72,11 +73,15 @@ import io.github.thomaswening.skipthefluff.screens.MissingWebViewFeature
 import io.github.thomaswening.skipthefluff.screens.NoConnectionScreen
 import io.github.thomaswening.skipthefluff.screens.NoConnectionState
 import io.github.thomaswening.skipthefluff.screens.PageAddress
+import io.github.thomaswening.skipthefluff.screens.SettingsScreen
 import io.github.thomaswening.skipthefluff.screens.UnsupportedWebViewScreen
+import io.github.thomaswening.skipthefluff.store.AppSettings
 import io.github.thomaswening.skipthefluff.store.LocalStore
 import io.github.thomaswening.skipthefluff.store.MarkAnswer
 import io.github.thomaswening.skipthefluff.store.MarkQuestion
+import io.github.thomaswening.skipthefluff.store.SkippableScreen
 import io.github.thomaswening.skipthefluff.store.markPictures
+import kotlinx.coroutines.launch
 
 /** The WebView's app in the Play Store when the phone does not name its own. */
 private const val DEFAULT_WEBVIEW_PACKAGE = "com.google.android.webview"
@@ -99,8 +104,16 @@ class MainActivity : ComponentActivity() {
     // recovery. Compose state, so the screen swaps in the new WebView when it changes.
     private var webView by mutableStateOf<WebView?>(null)
 
-    // The fix engine with its configuration, read from the APK's assets once, when the first WebView needs it.
-    private val engineScript by lazy { fixEngineScriptFromAssets(assets) }
+    // The fix engine in the current WebView, to exchange its fixes after a change of the settings.
+    private var engineRegistration: FixEngineRegistration? = null
+
+    // What the learner chose on the settings screen, read from the store before the first WebView is created
+    // ([REQ-018](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-018)). Compose state, so the switches follow it.
+    private var settings by mutableStateOf(AppSettings())
+
+    // The screens skipped when the settings screen was opened; null while it is closed. The website is reloaded
+    // on leaving only if they have changed.
+    private var skippedScreensBefore by mutableStateOf<Set<SkippableScreen>?>(null)
 
     // The last page of the website the WebView showed, kept outside it so that it survives the WebView's loss.
     private var lastWebsiteAddress: String? = null
@@ -190,11 +203,16 @@ class MainActivity : ComponentActivity() {
             return
         }
         onBackPressedDispatcher.addCallback(this, backInWebsite)
-        showWebsite(savedInstanceState)
+        // The fixes to register depend on the settings, so the website waits the moment it takes to read them.
+        lifecycleScope.launch {
+            showSettings(store.settings())
+            showWebsite(savedInstanceState)
+        }
         setContent {
             WebsiteScreen(webView, noConnectionState, ::reloadFailedPage, showsMicrophoneHint, ::onMicrophoneHintClosed) {
-                MarkingControls()
+                MenuControls()
             }
+            if (skippedScreensBefore != null) SettingsWindow(settings, ::changeSettings, ::leaveSettings)
         }
     }
 
@@ -247,6 +265,7 @@ class MainActivity : ComponentActivity() {
         (deadView.parent as? ViewGroup)?.removeView(deadView)
         deadView.destroy()
         webView = null
+        engineRegistration = null
         backInWebsite.isEnabled = false
         // The new WebView loads its page afresh, so no lesson is shown until the engine reports one.
         onLessonStateChanged(isShown = false)
@@ -295,8 +314,39 @@ class MainActivity : ComponentActivity() {
         view.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
         view.webViewClient = WebsiteClient()
         view.webChromeClient = DeviceRequestClient()
-        registerFixEngine(view, engineScript, ::onEngineMessage)
+        engineRegistration = registerFixEngine(view, engineScript(), ::onEngineMessage)
         return view
+    }
+
+    private fun engineScript(): String = fixEngineScriptFromAssets(assets, settings::isSwitchedOn)
+
+    private fun openSettings() {
+        skippedScreensBefore = settings.skippedScreens
+    }
+
+    private fun changeSettings(changed: AppSettings) {
+        showSettings(changed)
+        store.saveSettings(changed) { isSaved ->
+            if (!isSaved) Toast.makeText(this, R.string.settings_not_saved, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun showSettings(shown: AppSettings) {
+        settings = shown
+        menuButtonState = menuButtonState.copy(showsFlagInLessons = shown.showsFlagInLessons, isEverythingOff = !shown.skipsDistractions)
+    }
+
+    // The website is a single page that hardly ever loads anew, so a change of the fixes needs a reload
+    // ([REQ-018](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-018)). If the connection was lost meanwhile,
+    // the no-connection screen shows, and its button loads the page with the new fixes. Without a WebView,
+    // after a lost renderer process, the next one is created with them.
+    private fun leaveSettings() {
+        val hasChanged = skippedScreensBefore != settings.skippedScreens
+        skippedScreensBefore = null
+        if (!hasChanged) return
+        val view = webView ?: return
+        engineRegistration?.replaceScript(engineScript())
+        if (noConnectionState == NoConnectionState.Hidden) view.reload()
     }
 
     /**
@@ -461,8 +511,8 @@ class MainActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun MarkingControls() {
-        MenuButton(menuButtonState, onMark = ::markProblem, onConfirmed = ::onMarkConfirmed)
+    private fun MenuControls() {
+        MenuButton(menuButtonState, onMark = ::markProblem, onOpenSettings = ::openSettings, onConfirmed = ::onMarkConfirmed)
         val question = markQuestion ?: return
         MarkQuestionDialog(
             answers = question.answers,
@@ -524,6 +574,13 @@ private fun UnsupportedWebViewWindow(missing: List<MissingWebViewFeature>, onOpe
     }
 }
 
+/** The settings screen over the website, in the system's colours. The website beneath stays as it is. */
+@Composable
+private fun SettingsWindow(settings: AppSettings, onChange: (AppSettings) -> Unit, onLeave: () -> Unit) {
+    val colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
+    MaterialTheme(colorScheme = colorScheme) { SettingsScreen(settings, onChange, onLeave) }
+}
+
 /**
  * The WebView fills the window inside the system bars and the keyboard, in the system's colours.
  *
@@ -534,7 +591,7 @@ private fun UnsupportedWebViewWindow(missing: List<MissingWebViewFeature>, onOpe
  * @param showsMicrophoneHint whether to show the bar that says where to switch the microphone on
  *   ([REQ-049](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-049)).
  * @param onMicrophoneHintClosed called once the bar is gone, with whether the learner tapped its button.
- * @param menuButton drawn over the website, and only over it: not over the no-connection screen, where there is nothing to mark.
+ * @param menuButton drawn over the website, and only over it: not over the no-connection screen, where there is nothing to mark and no switch takes effect.
  */
 @Composable
 private fun WebsiteScreen(

@@ -11,6 +11,7 @@ import io.github.thomaswening.skipthefluff.bridge.EngineMessage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Serializable
@@ -31,7 +32,7 @@ private const val STORE_FILE = "store.json"
  * Every property has a default, so a file written by an older release still loads.
  */
 @Serializable
-internal data class StoreDocument(val fixRecord: FixRecord = FixRecord())
+internal data class StoreDocument(val fixRecord: FixRecord = FixRecord(), val settings: AppSettings = AppSettings())
 
 internal object StoreDocumentSerializer : Serializer<StoreDocument> {
     // Unknown fields are skipped and an unknown answer becomes none, so another release's file still loads.
@@ -73,10 +74,25 @@ private val storeScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immed
 internal class LocalStore(context: Context, private val onMarksChanged: (markTimes: List<Timestamp>) -> Unit) {
     private val document = context.applicationContext.storeDocument
 
+    /** The learner's settings, or the default ones if the phone cannot read them now. */
+    suspend fun settings(): AppSettings = try {
+        document.data.first().settings
+    } catch (notRead: IOException) {
+        Log.w(LOG_TAG, "The settings could not be read", notRead)
+        AppSettings()
+    }
+
+    /** Saves [settings], then calls [onResult] with whether that worked. */
+    fun saveSettings(settings: AppSettings, onResult: (isSaved: Boolean) -> Unit) {
+        storeScope.launch { onResult(updatedDocument { it.copy(settings = settings) } != null) }
+    }
+
     /** Adds [message] with the current time to the fix record. */
     fun record(message: EngineMessage) {
         val time = currentTimestamp()
-        storeScope.launch { updatedFixRecord { it.afterMessage(message, time) } }
+        storeScope.launch {
+            updatedDocument { it.copy(fixRecord = it.fixRecord.afterMessage(message, time, it.settings::isSwitchedOn)) }
+        }
     }
 
     /** Marks the current moment, then calls [onResult] with the question to ask about it, or null if the mark was not saved. */
@@ -105,11 +121,14 @@ internal class LocalStore(context: Context, private val onMarksChanged: (markTim
         return record
     }
 
-    /** The changed record, or null if it could not be saved. A full disk must not end the lesson, so it is only logged. */
-    private suspend fun updatedFixRecord(change: (FixRecord) -> FixRecord): FixRecord? = try {
-        document.updateData { it.copy(fixRecord = change(it.fixRecord)) }.fixRecord
+    private suspend fun updatedFixRecord(change: (FixRecord) -> FixRecord): FixRecord? =
+        updatedDocument { it.copy(fixRecord = change(it.fixRecord)) }?.fixRecord
+
+    /** The changed document, or null if it could not be saved. A full disk must not end the lesson, so it is only logged. */
+    private suspend fun updatedDocument(change: (StoreDocument) -> StoreDocument): StoreDocument? = try {
+        document.updateData(change)
     } catch (notWritten: IOException) {
-        Log.w(LOG_TAG, "The fix record could not be written", notWritten)
+        Log.w(LOG_TAG, "The store could not be written", notWritten)
         null
     }
 }

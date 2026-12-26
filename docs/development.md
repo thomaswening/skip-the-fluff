@@ -668,11 +668,11 @@ python tools/read_fix_record.py --since 2026-12-22
 | `lesson started`, `lesson ended` | The lesson's close control came on screen or left it. A lesson the learner quit ends too. A page loaded anew during a lesson gives no `lesson ended`. |
 | `fix took effect` | The fix hid or pressed something it had not acted on before. |
 | `FIX FAILED` | The fix threw an error and is off until the page is loaded again. The kind of error follows, e.g. `TypeError`. |
-| `MARK` | The learner tapped the flag button. Behind it stands what they said was wrong, or `(no answer)`, and then the fixes that had failed at any time before. The answers are listed in `store/MarkAnswer.kt`. A mark the learner removed is not shown: it is deleted. |
+| `MARK` | The learner tapped the flag button, or "Mark a problem" in the menu. Behind it stands what they said was wrong, or `(no answer)`, and then the fixes that had failed at any time before. The answers are listed in `store/MarkAnswer.kt`. A mark the learner removed is not shown: it is deleted. |
 
 **Without the script,** the file itself can be read with `adb exec-out run-as io.github.thomaswening.skipthefluff.debug cat files/datastore/store.json`. Android's `run-as` runs a command as the app, which is the only way into the app's private storage. It works for a debug build only, so nobody can read a release's record this way.
 
-**What the file holds:** times, names of fixes, names of error types, lesson counts and the answers chosen from the fixed list. It never holds page content or account data. The [pictures](#pictures-of-the-marks) of a debug build are separate files. It keeps the newest 2,000 events and the newest 100 marks (`store/FixRecord.kt`). Uninstalling the app deletes it. An update keeps it.
+**What the file holds:** times, names of fixes, names of error types, lesson counts, the answers chosen from the fixed list and the settings the learner changed. It never holds page content or account data. The [pictures](#pictures-of-the-marks) of a debug build are separate files. It keeps the newest 2,000 events and the newest 100 marks (`store/FixRecord.kt`). Uninstalling the app deletes it. An update keeps it.
 
 **When it fails:** `no devices/emulators found` means that no phone is connected or USB debugging is off. `more than one device/emulator` asks for `--serial`. `unauthorized` means the phone waits for its own question about USB debugging to be answered. `run-as: unknown package` means the debug build is not installed. `No such file or directory` means nothing has been recorded since the app was installed: the first lesson or mark creates the file. `adb not found` asks for `ANDROID_HOME` to be set to the SDK's folder. A failure of the build workflow's step "Test the test-build status script" can also name a test of this script.
 
@@ -736,6 +736,8 @@ A new fix, a change to the engine's guard or actions, navigation or documents do
 | a page at `https://www.duolingo.com/…` whose element the test fix hides | "fix took effect" for the test fix arrives within 20 seconds | the engine and the listener are registered for `https://*.duolingo.com` |
 | the same page at `https://example.com/…` | no message within 5 seconds | the engine runs on the website's origins only |
 | a page at `https://www.duolingo.com/…` with a visible lesson marker | "lesson started" arrives within 20 seconds | the lesson state reaches the app |
+| the first page, reloaded after the script was exchanged for one with another test fix | "fix took effect" for the other test fix only | a change of the settings takes effect ([REQ-018](requirements.md#req-018)) |
+| none: the shipped script with only the streak screen switched on | it holds the two streak fixes and no other | switched-off fixes are left out ([REQ-018](requirements.md#req-018)) |
 
 **When it fails:** Gradle names the failed test above `> Task :app:connectedDebugAndroidTest FAILED`. The report is in `app/build/reports/androidTests/connected/debug/index.html`. A missing message on the website's page means the engine did not run, or its message was dropped: check the origins in `bridge/FixEngineScript.kt` and `parseEngineMessage` against what `fix-engine.js` sends. A message on the other site means the origins are too wide. `No connected devices!` means the emulator is not running.
 
