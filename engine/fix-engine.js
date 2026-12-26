@@ -28,9 +28,10 @@
  */
 
 /**
- * For each control a press fix clicked, the names of the fixes that clicked it. Several fixes may name the same
- * control, such as the one continue button below all the screens after a lesson.
- * @typedef {WeakMap<Element, Set<string>>} PressedControls
+ * For each element a press fix's markers matched when it clicked, the names of the fixes that clicked: the control and
+ * the screen it was clicked for. Several fixes may name the same control, such as the one continue button below all the
+ * screens after a lesson. A passed screen can stay in the page below a new control, as at the end of a story.
+ * @typedef {WeakMap<Element, Set<string>>} PressRecord
  */
 
 /**
@@ -73,13 +74,13 @@ function startFixEngine(configuration) {
   const appChannel = findAppChannel();
   const activeFixes = [...configuration.fixes];
   const lessonState = { isShown: false };
-  /** @type {PressedControls} */
-  const pressedControls = new WeakMap();
+  /** @type {PressRecord} */
+  const pressRecord = new WeakMap();
 
   addHidingStyleSheet();
   const checkPage = () => {
     reportLessonChange(configuration.lessonMarkers, lessonState, appChannel);
-    applyFixes(configuration.exerciseMarkers, activeFixes, pressedControls, appChannel);
+    applyFixes(configuration.exerciseMarkers, activeFixes, pressRecord, appChannel);
   };
   // Tagging an element is a change too. It starts one more round, which finds nothing new to tag.
   const observer = new MutationObserver(checkPage);
@@ -116,15 +117,15 @@ function reportLessonChange(lessonMarkers, lessonState, appChannel) {
  * A fix that throws is removed from `activeFixes`.
  * @param {Marker[]} exerciseMarkers
  * @param {NamedFix[]} activeFixes changed: a failed fix is removed
- * @param {PressedControls} pressedControls changed: every control a press fix clicked
+ * @param {PressRecord} pressRecord changed: every control and screen a press fix clicked for
  * @param {AppChannel | undefined} appChannel
  */
-function applyFixes(exerciseMarkers, activeFixes, pressedControls, appChannel) {
+function applyFixes(exerciseMarkers, activeFixes, pressRecord, appChannel) {
   if (isHtmlStillArriving() || isExerciseVisibleOrUnknown(exerciseMarkers)) {
     return;
   }
   for (const fix of [...activeFixes]) {
-    applyFixSafely(fix, activeFixes, pressedControls, appChannel);
+    applyFixSafely(fix, activeFixes, pressRecord, appChannel);
   }
 }
 
@@ -157,12 +158,12 @@ function isExerciseVisibleOrUnknown(exerciseMarkers) {
  * ([REQ-025](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-025)).
  * @param {NamedFix} fix
  * @param {NamedFix[]} activeFixes changed: the fix is removed when it fails
- * @param {PressedControls} pressedControls changed: the control a press fix clicked
+ * @param {PressRecord} pressRecord changed: the control and screen a press fix clicked for
  * @param {AppChannel | undefined} appChannel
  */
-function applyFixSafely(fix, activeFixes, pressedControls, appChannel) {
+function applyFixSafely(fix, activeFixes, pressRecord, appChannel) {
   try {
-    const changedCount = fix.action === "press" ? applyPressFix(fix, pressedControls) : applyHideFix(fix);
+    const changedCount = fix.action === "press" ? applyPressFix(fix, pressRecord) : applyHideFix(fix);
     if (changedCount > 0) {
       sendToApp(appChannel, { type: MessageType.FIX_TOOK_EFFECT, fix: fix.name });
     }
@@ -191,15 +192,16 @@ function applyHideFix(fix) {
 
 /**
  * Clicks the one control the fix's first marker matches when all its markers match, once for each control element
- * and fix. Another fix may still click the same control once.
+ * and fix, and once for each screen the other markers match. Another fix may still click the same control once.
+ * A new control below a screen already clicked for belongs to a later screen, which this fix may not know.
  * IF the first marker matches more than one element, THEN nothing is clicked: the control is not identified with
  * confidence ([REQ-012](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-012)).
  * The control may be hidden by another fix: a click still reaches the website's own handler.
  * @param {NamedFix} fix
- * @param {PressedControls} pressedControls changed: the fix is recorded for the clicked control
+ * @param {PressRecord} pressRecord changed: the fix is recorded for the clicked control and its screen
  * @returns {number} 1 when a control was clicked, otherwise 0
  */
-function applyPressFix(fix, pressedControls) {
+function applyPressFix(fix, pressRecord) {
   const matchesPerMarker = fix.markers.map(matchingElements);
   if (matchesPerMarker.some((matches) => matches.length === 0)) {
     return 0;
@@ -208,13 +210,14 @@ function applyPressFix(fix, pressedControls) {
   if (controls.length !== 1) {
     return 0;
   }
-  const control = controls[0];
-  const fixesThatPressed = pressedControls.get(control) ?? new Set();
-  if (fixesThatPressed.has(fix.name)) {
+  const isPressedFor = (/** @type {Element} */ element) => pressRecord.get(element)?.has(fix.name) ?? false;
+  if (matchesPerMarker.some((matches) => matches.every(isPressedFor))) {
     return 0;
   }
-  fixesThatPressed.add(fix.name);
-  pressedControls.set(control, fixesThatPressed);
+  for (const element of matchesPerMarker.flat()) {
+    pressRecord.set(element, (pressRecord.get(element) ?? new Set()).add(fix.name));
+  }
+  const control = controls[0];
   if (control instanceof HTMLElement) {
     control.click();
   } else {

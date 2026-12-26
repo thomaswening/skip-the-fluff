@@ -171,6 +171,37 @@ test("REQ-012: a press fix clicks its one control once, however often the page c
   expect(await clickedElementCount(page)).toBe(1);
 });
 
+test("REQ-012: a press fix clicks no new control while the screen it clicked for is still on the page", async ({ page }) => {
+  // Arrange
+  await openWithEngine(page, "engine-press.html", [closeFix]);
+  await settle(page);
+
+  // Act
+  await removeElements(page, "made-up-close");
+  await addElement(page, "made-up-close", "Made-up close of a later screen");
+  await settle(page);
+
+  // Assert
+  expect(await clickCounts(page, CLOSE_CONTROL)).toEqual([0]);
+});
+
+test("REQ-012: a press fix clicks again once its screen comes anew with a new control", async ({ page }) => {
+  // Arrange
+  await openWithEngine(page, "engine-press.html", [closeFix]);
+  await settle(page);
+
+  // Act
+  await removeElements(page, "made-up-sheet");
+  await addElementsTogether(page, [
+    { dataTest: "made-up-sheet", text: "Made-up sheet" },
+    { dataTest: "made-up-close", text: "Made-up close" },
+  ]);
+  await settle(page);
+
+  // Assert
+  expect(await clickCounts(page, CLOSE_CONTROL)).toEqual([1]);
+});
+
 test("REQ-012: two press fixes that name the same control each click it once, in turn", async ({ page }) => {
   // Arrange
   const firstSlideFix = pressFix("made-up-first", [{ selector: "body:has([data-test='made-up-first-slide']) [data-test='made-up-continue']" }]);

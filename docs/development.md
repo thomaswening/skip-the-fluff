@@ -470,6 +470,10 @@ Each test loads a [test page](glossary.md#test-page) from `engine/test/pages/`. 
 | a visible exercise | nothing is clicked | the guard |
 | the control hidden by a `hide` fix | it is still clicked once | a hidden screen's close control must still reach the website |
 | two fixes name the same control, each for its own screen | each fix clicks it once, when its own screen shows | the website moves through the screens after a lesson with one continue button |
+| a new control comes while the screen the fix clicked for is still on the page | the new control is not clicked | at the end of a [story](glossary.md#lesson) a passed screen stays on the page, and the new control belongs to a later screen |
+| the fix's screen comes anew with a new control | the new control is clicked once | the same screen comes after a later [lesson](glossary.md#lesson) |
+
+The screen is what the fix's [markers](glossary.md#marker) after the first one match. `engine/test/story-end.spec.js` checks the end of a story with all real fixes: both of the story's buttons, no press while the story runs, and none for an unknown screen.
 
 **Rule: the engine tells the app when a lesson starts and ends** ([REQ-013](requirements.md#req-013), [REQ-037](requirements.md#req-037)). A lesson is shown while any marker of `fixes/lesson-markers.json` matches a visible element. The tests are in `engine/test/lesson-state.spec.js`.
 
