@@ -1,22 +1,23 @@
 # Skip the Fluff: Verifiable Product Requirements
-Version: 0.23 | 31 December 2026
+Version: 0.24 | 31 December 2026
 
 **Status:**
 
-- Twenty-third version, during phases 3 and 4 of the [roadmap](roadmap.md) (31 December 2026).
+- Twenty-fourth version, during phases 3 and 4 of the [roadmap](roadmap.md) (31 December 2026).
   Version 0.3 was accepted by Thomas as good enough to design against on 8 November 2026.
   Design decisions are recorded as [ADRs](glossary.md#adr) in [docs/adr](adr/README.md), and the design as a whole in the [architecture overview](architecture.md).
-  This pass settles the list of marks ([REQ-036](#req-036)) and what the settings say about each screen's [fixes](glossary.md#fix) ([REQ-042](#req-042)).
-  The pass before settled the menu and the settings: one switch per screen and one for everything ([REQ-018](#req-018)), a flag that can be hidden during a [lesson](glossary.md#lesson) ([REQ-035](#req-035)) and no menu button without a connection ([REQ-044](#req-044)).
+  This pass settles how the intro and outro of a listening [lesson](glossary.md#lesson) are skipped ([REQ-010](#req-010), [REQ-012](#req-012)).
+  The pass before settled the list of marks ([REQ-036](#req-036)) and what the settings say about each screen's [fixes](glossary.md#fix) ([REQ-042](#req-042)).
+  Another settled the menu and the settings: one switch per screen and one for everything ([REQ-018](#req-018)), a flag that can be hidden during a [lesson](glossary.md#lesson) ([REQ-035](#req-035)) and no menu button without a connection ([REQ-044](#req-044)).
   Another had the Legendary challenge offer both hidden and declined through its own control ([REQ-052](#req-052)).
   An earlier one let a [debug build](#debug-build) take a picture of the screen at each mark ([REQ-036](#req-036)); a release takes none.
   Another let the learner mark a problem outside a [lesson](glossary.md#lesson) too, until the menu is built ([REQ-035](#req-035), [REQ-036](#req-036)).
   Another dropped Skip the Fluff's own question before the back gesture ends a [lesson](glossary.md#lesson): [the website](glossary.md#the-website) asks itself ([REQ-037](#req-037)).
   Another one added [REQ-054](#req-054), a friend's achievement shown on the [learning path](glossary.md#learning-path), [REQ-055](#req-055), the course score's progress after a lesson, and [REQ-056](#req-056), the completed unit after a lesson.
-  Earlier, a pass settled the scope of the first release: [REQ-008](#req-008) and [REQ-009](#req-009) are withdrawn, and [REQ-010](#req-010) waits for a [spike](glossary.md#spike) ([OPEN-L](#open-l)).
+  Earlier, a pass settled the scope of the first release: [REQ-008](#req-008) and [REQ-009](#req-009) are withdrawn, and [REQ-010](#req-010) waited for a [spike](glossary.md#spike) ([OPEN-L](#open-l)).
 - The first release is a sideloaded Android app that shows the Duolingo website with the distractions in [section 2](#2-distraction-removal) removed.
   It has a menu button for settings, about and problem reports, an opt-in update check, and handles the back gesture, the microphone, [autofill](glossary.md#autofill) and a missing network.
-- Still open: [OPEN-A](#open-a), [OPEN-B](#open-b), [OPEN-G](#open-g), [OPEN-I](#open-i), [OPEN-J](#open-j), [OPEN-K](#open-k) and [OPEN-L](#open-l).
+- Still open: [OPEN-A](#open-a), [OPEN-B](#open-b), [OPEN-G](#open-g), [OPEN-I](#open-i), [OPEN-J](#open-j) and [OPEN-K](#open-k).
   Open decisions are collected in [section 10](#open-decisions); how the document got here is in the [revision history](#revision-history).
 
 ## Requirement conventions
@@ -146,18 +147,28 @@ The screen that celebrates a completed unit was seen later the same day and is c
 
 <a id="req-010"></a>**REQ-010 — Listening-lesson intro and outro (SHALL).**
 WHEN a listening lesson starts, THEN the first screen the learner sees SHALL be its first exercise.
-Its intro, the ["important words" preview](glossary.md#important-words-preview), SHALL NOT be shown; Duolingo's app lets the learner skip it, unlike the website.
-WHEN the learner has answered the last exercise of a listening lesson, THEN Skip the Fluff SHALL NOT display the outro, the animation that closes the lesson, and SHALL NOT play its audio.
+Its intro, the ["important words" preview](glossary.md#important-words-preview), SHALL NOT be shown, neither before the first exercise nor behind it; Duolingo's app lets the learner skip it, unlike the website.
+WHEN the learner has answered the last exercise of a listening lesson, THEN Skip the Fluff SHALL NOT display the outro, the animation that closes the lesson.
 The learner SHALL reach the screen the website shows after the outro.
-The intro SHALL NOT play its audio either.
-The fix is not disputed: the intro and the outro are animations whose spoken audio is the same in every lesson.
+Skip the Fluff SHALL end the audio of the intro and of the outro within 0.2 seconds of its start.
+WHILE the website saves the lesson after the outro, Skip the Fluff SHALL show a waiting indicator in place of the outro.
+IF the next screen has not come 10 seconds after the outro was skipped, THEN Skip the Fluff SHALL remove the indicator and show the website's own screen.
+The audio clips between the exercises SHALL be shown and heard in full.
+Skip the Fluff SHALL NOT mute any audio.
+The learner SHALL be able to tap at any time without disturbing any of this.
+The fix is not disputed: the outro and the start of the intro are the same in every lesson of a course.
+The end of the intro introduces the lesson's topic; it is skipped too.
 
 - **Evidence:** intro and outro seen by Thomas on 20 December 2026, the outro added at his request the same day.
   The "important words" preview is that intro, not a screen of its own (Thomas, 21 December 2026).
 - **Decided:** clarified by Thomas, 8 November 2026.
 - **Note:** the exercise in which the learner matches audio snippets to the written words is not the preview.
   It is an exercise and stays: [REQ-012](#req-012) forbids touching it.
-- **Open:** whether it can be met within [REQ-012](#req-012): the website offers no control that skips the intro ([OPEN-L](#open-l)).
+- **Rationale:** the website moves on by itself when the audio ends, so ending the audio early skips the screen ([spike](spikes/2026-12-31-listening-lesson.md)).
+  A mute carried over to the next clip in a trial.
+  Saving takes the website 3 to 4 seconds, for which a still, silent outro looks broken.
+- **Decided:** ending the audio, skipping the whole intro, the waiting indicator and tapping at any time by Thomas, 31 December 2026 ([OPEN-L](#open-l)).
+  The limits of 0.2 and 10 seconds are Claude's proposal.
 
 <a id="req-011"></a>**REQ-011 — Further distractions (SHOULD).**
 Further non-exercise screens that Thomas identifies from screenshots taken during use SHOULD be removed.
@@ -244,13 +255,17 @@ To remove a non-exercise screen, Skip the Fluff SHALL hide it wherever hiding al
 WHEN hiding would leave the lesson or the website stuck, for example a page that no longer scrolls, THEN Skip the Fluff SHALL press the website's own skip, continue or close control on that screen, whether or not the screen is hidden.
 It SHALL NOT press a control in any other case, except those [REQ-051](#req-051) and [REQ-053](#req-053) name, in which a press keeps a reward the learner would otherwise lose or not get.
 It SHALL NOT press a control that changes a setting, buys anything or subscribes to anything.
+WHEN a screen named by [REQ-010](#req-010) plays audio, THEN Skip the Fluff SHALL end that audio early, so that the website moves on by itself.
+It SHALL NOT end, mute or change any other audio.
 It SHALL NOT interact with an exercise in any way.
 IF a screen cannot be identified with confidence as a non-exercise screen, THEN Skip the Fluff SHALL leave it displayed and SHALL NOT act on it.
 Actions the learner takes, such as the back gesture of [REQ-037](#req-037), are the learner's own and not covered by this requirement.
 
 - **Rationale:** pressing a control on the wrong screen could answer or skip an exercise, which [REQ-003](#req-003) excludes; showing a distraction is the cheaper failure.
   Hiding comes first because Duolingo's terms forbid accessing the service by automated means: hiding changes only what the phone shows, while pressing a control acts on the service for the learner.
-- **Decided:** Thomas in the intake conversation and confirmed in the first elicitation pass, 8 November 2026; hiding first decided by Thomas in the second pass, 8 November 2026.
+  Ending the audio of a listening lesson's intro or outro is like a press: the website moves on, and after the outro it saves the lesson a few seconds sooner.
+  Those screens offer no control to press, and hidden they would keep playing.
+- **Decided:** Thomas in the intake conversation and confirmed in the first elicitation pass, 8 November 2026; hiding first decided by Thomas in the second pass, 8 November 2026; ending audio decided by Thomas, 31 December 2026 ([OPEN-L](#open-l)).
 
 ## 3. Display and lesson flow
 
@@ -776,13 +791,13 @@ How should emailed reports become issues?
 Can Skip the Fluff skip the intro of a listening lesson, remove its outro and silence the audio of both, within what [REQ-012](#req-012) allows?
 
 - **Note:** the website offers no control that skips the intro; the app does ([REQ-010](#req-010)).
-  The audio may play without an element on the page that a fix could hide.
-- **Candidates:** hide the intro and outro, and press a continue control where the website offers one; this covers the picture, perhaps not the audio.
-- **Candidates:** a new engine action that silences the page's audio while the intro or outro is shown; it acts on the phone only, but it is a third kind of action beside hide and press, so [REQ-012](#req-012) would have to allow it.
-- **Candidates:** neither works: [REQ-010](#req-010) moves to a later release or is withdrawn.
-- **Proposed:** a short [spike](glossary.md#spike) on the reference device, in DevTools during a listening lesson, before the fix of [REQ-010](#req-010) is built.
-  Proposed by Claude and accepted by Thomas, 21 December 2026.
-- **Needed by:** [Phase 3](roadmap.md#phase-3-the-remaining-fixes), before the fix of [REQ-010](#req-010).
+- **Resolved** (31 December 2026): yes, by moving the audio to its end as soon as it starts.
+  The website then moves on by itself.
+  [REQ-012](#req-012) allows this third kind of action for these two screens only.
+  Decided by Thomas, 31 December 2026.
+- **Evidence:** the [spike](spikes/2026-12-31-listening-lesson.md) on the reference device: nothing of the intro and 0.02 seconds of the outro were heard, and every clip played in full.
+- **Rejected:** hiding the screens and pressing a continue control, because there is no such control and the audio plays on.
+- **Rejected:** silencing the audio, because the learner still waits and a mute carried over to the next clip.
 
 <a id="revision-history"></a>
 ## 11. Revision history
@@ -815,3 +830,4 @@ Each decision is recorded, with who took it and when, in the requirement or open
 | 0.21 | 25 Dec 2026 | Phase 3 | Adds [REQ-057](#req-057): the screen with the progress towards the month's badge after a lesson is not shown; its own continue control is pressed where hiding leaves the learner stuck. Not disputed: the progress shows on the quests page. Seen and decided by Thomas, 22 December 2026; recorded in [OPEN-A](#open-a), with the chest reward of [REQ-051](#req-051) seen the same day. |
 | 0.22 | 26 Dec 2026 | Phase 4 | Changes [REQ-018](#req-018): one switch per screen instead of one per fix, a switch for everything that shows the others as off and brings the learner's choices back, and an explanation below each switch. Changes [REQ-035](#req-035): the menu has an entry that marks a problem, and the button can be hidden during a lesson. Changes [REQ-044](#req-044): no menu button on the no-connection screen. Changes [REQ-042](#req-042): lessons during which a fix was switched off do not count. [REQ-036](#req-036) names the pop-up's button "Just mark it". Adds [REQ-058](#req-058) (COULD): a picture with a mark in a release, left out for now. Decided by Thomas, 25 December 2026, from five real cases and a click dummy; how the switches look while everything is off, 26 December 2026. |
 | 0.23 | 31 Dec 2026 | Phase 4 | Changes [REQ-036](#req-036): the menu opens a list of the marks, in which the learner adds or changes an answer and deletes one mark or all, with an undo; only a mark without an answer counts as waiting; "Just mark it" becomes "Answer later". Changes [REQ-042](#req-042): the status belongs to a screen instead of a fix; a screen is possibly broken when it was hidden but not closed within 5 seconds, no longer after a number of lessons without effect; the menu names a failed screen and leads to it. Decided by Thomas, 30 December 2026, after a click dummy. |
+| 0.24 | 31 Dec 2026 | Phase 3 | Resolves [OPEN-L](#open-l) with a [spike](spikes/2026-12-31-listening-lesson.md). Changes [REQ-012](#req-012): Skip the Fluff may end the audio of a listening lesson's intro and outro early, a third kind of action beside hiding and pressing. Changes [REQ-010](#req-010): the whole intro is skipped, its introduction to the topic included; a waiting indicator replaces the outro while the website saves the lesson; clips play in full, nothing is muted and the learner may tap at any time. It no longer says that the intro's audio is the same in every lesson. Decided by Thomas, 31 December 2026. |

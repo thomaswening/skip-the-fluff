@@ -37,7 +37,7 @@ Updated after each completed slice. As of 31 December 2026:
 | [4: Menu, settings and reports](#phase-4-menu-settings-and-reports) | in progress: the fix record, the one-tap mark, the menu and the settings | |
 | [5: First release](#phase-5-first-release) | not started | |
 
-Next: acceptance of the streak, daily-quest, chest and monthly-badge fixes, then the [spike](glossary.md#spike) on the listening-lesson intro and outro ([OPEN-L](requirements.md#open-l)). The chest on the [learning path](glossary.md#learning-path) comes last.
+Next: acceptance of the streak, daily-quest, chest and monthly-badge fixes, then the fix for the listening-lesson intro and outro ([REQ-010](requirements.md#req-010)). Its [spike](spikes/2026-12-31-listening-lesson.md) is done. The chest on the [learning path](glossary.md#learning-path) comes last.
 
 ### The fixes
 
@@ -49,7 +49,7 @@ Every screen that phase 3 removes, with the state of its [fix](glossary.md#fix).
 | Streak screen after the day's first lesson | [REQ-007](requirements.md#req-007) | [req-007-streak-screen.json](../fixes/req-007-streak-screen.json), [req-007-streak-screen-continue.json](../fixes/req-007-streak-screen-continue.json) | repaired for the end of a story on 26 December 2026, awaiting acceptance (3 of 5) |
 | Daily-quest update after a lesson | [REQ-050](requirements.md#req-050) | [req-050-daily-quests.json](../fixes/req-050-daily-quests.json), [req-050-daily-quests-continue.json](../fixes/req-050-daily-quests-continue.json) | accepted 5 of 5 |
 | Leaderboard welcome after a lesson | [REQ-006](requirements.md#req-006) | [req-006-leaderboard-welcome.json](../fixes/req-006-leaderboard-welcome.json), [req-006-leaderboard-welcome-continue.json](../fixes/req-006-leaderboard-welcome-continue.json) | accepted 5 of 5 |
-| Listening-lesson intro (the ["important words" preview](glossary.md#important-words-preview)) and outro | [REQ-010](requirements.md#req-010) | none yet | to build, after the spike of [OPEN-L](requirements.md#open-l) |
+| Listening-lesson intro (the ["important words" preview](glossary.md#important-words-preview)) and outro | [REQ-010](requirements.md#req-010) | none yet | to build; the [spike](spikes/2026-12-31-listening-lesson.md) showed how |
 | Legendary challenge offer after a lesson | [REQ-052](requirements.md#req-052) | [req-052-legendary-offer.json](../fixes/req-052-legendary-offer.json), [req-052-legendary-offer-decline.json](../fixes/req-052-legendary-offer-decline.json) | accepted 5 of 5 |
 | Chest reward after a lesson | [REQ-051](requirements.md#req-051) | [req-051-chest-reward.json](../fixes/req-051-chest-reward.json), [req-051-chest-reward-continue.json](../fixes/req-051-chest-reward-continue.json), [req-051-xp-boost-chest.json](../fixes/req-051-xp-boost-chest.json), [req-051-xp-boost-chest-continue.json](../fixes/req-051-xp-boost-chest-continue.json) | accepted 5 of 5 |
 | The monthly badge's progress after a lesson | [REQ-057](requirements.md#req-057) | [req-057-badge-progress.json](../fixes/req-057-badge-progress.json), [req-057-badge-progress-continue.json](../fixes/req-057-badge-progress-continue.json) | built, awaiting acceptance (1 of 5) |
@@ -117,8 +117,8 @@ On 21 December 2026 Thomas settled the scope of the first release. [REQ-008](req
 A fix is built only after Thomas has seen its screen in the debug app and taken a screenshot, as [OPEN-A](requirements.md#open-a) already asks for new screens. Its [markers](glossary.md#marker) and its [test page](glossary.md#test-page) come from that screen in DevTools on the reference device ([ADR-0007](adr/0007-testing-fixes.md), point 2). Thomas decided this on 12 November 2026: by then he had seen only the "use the app" prompt in the debug app, none of the screens above.
 
 - Requirements: [REQ-006](requirements.md#req-006), [REQ-007](requirements.md#req-007), [REQ-010](requirements.md#req-010), [REQ-011](requirements.md#req-011), [REQ-050](requirements.md#req-050), [REQ-051](requirements.md#req-051), [REQ-052](requirements.md#req-052), [REQ-053](requirements.md#req-053); [REQ-008](requirements.md#req-008) and [REQ-009](requirements.md#req-009) withdrawn
-- Resolves: [OPEN-L](requirements.md#open-l), with a spike
-- Needs: [OPEN-A](requirements.md#open-a), one screen at a time; collected continuously. [OPEN-L](requirements.md#open-l), before the fix of [REQ-010](requirements.md#req-010)
+- Resolves: [OPEN-L](requirements.md#open-l), with a spike (done 31 December 2026)
+- Needs: [OPEN-A](requirements.md#open-a), one screen at a time; collected continuously
 
 ### Phase 4: Menu, settings and reports
 
@@ -149,7 +149,7 @@ The ADR on the release workflow decides the signing job in the `release` environ
 
 ### First release
 
-Thomas merges the [release PR](glossary.md#release-pr) and approves the signing job. The release has every SHALL and SHOULD of [sections 1 to 9 of the requirements](requirements.md#1-purpose-and-users) that is not a COULD. The withdrawn [REQ-008](requirements.md#req-008) and [REQ-009](requirements.md#req-009) are not part of it. [REQ-010](requirements.md#req-010) is, unless the spike of [OPEN-L](requirements.md#open-l) shows it cannot be met; Thomas then decides again. It ships with these interim behaviours:
+Thomas merges the [release PR](glossary.md#release-pr) and approves the signing job. The release has every SHALL and SHOULD of [sections 1 to 9 of the requirements](requirements.md#1-purpose-and-users) that is not a COULD. The withdrawn [REQ-008](requirements.md#req-008) and [REQ-009](requirements.md#req-009) are not part of it. [REQ-010](requirements.md#req-010) is: the spike of [OPEN-L](requirements.md#open-l) showed that it can be met. It ships with these interim behaviours:
 
 - Google, Facebook and Apple sign-in open in the default browser ([REQ-015](requirements.md#req-015)), so learners sign in with email and password.
 - Updates are installed by downloading the APK in the browser, as in the installation guide.
@@ -191,7 +191,7 @@ Each of these is a COULD and starts with its open decision. The phases are numbe
 | [OPEN-H](requirements.md#open-h) (resolved 9 November 2026: landscape works) | Phase 1 (orientation) |
 | Testing fixes and the engine ([ADR-0007](adr/0007-testing-fixes.md), decided 11 November 2026) | Phase 2 |
 | [OPEN-A](requirements.md#open-a) | Phase 3, each new fix; collected continuously |
-| [OPEN-L](requirements.md#open-l) | Phase 3, before the fix of [REQ-010](requirements.md#req-010) |
+| [OPEN-L](requirements.md#open-l) (resolved 31 December 2026: end the audio early) | Phase 3, before the fix of [REQ-010](requirements.md#req-010) |
 | [OPEN-J](requirements.md#open-j) | Phase 4 (the report) |
 | The release workflow (ADR to be written) | Phase 5 |
 | [OPEN-B](requirements.md#open-b) | Phase 6 |
