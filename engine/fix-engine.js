@@ -19,7 +19,6 @@
  * @property {boolean} disputed
  * @property {Marker[]} markers all of them must match before the fix acts
  * @property {"hide" | "press"} action
- * @property {number} possiblyBrokenAfterLessons
  */
 
 /**

@@ -4,6 +4,5 @@
   "markers": [
     { "selector": "#overlays > div:has(a[href^='/u/']) [data-test='notification-drawer-no-thanks-button']" }
   ],
-  "action": "press",
-  "possiblyBrokenAfterLessons": 5
+  "action": "press"
 }

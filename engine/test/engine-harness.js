@@ -43,7 +43,7 @@ const LOCAL_HOST = "127.0.0.1";
  * @param {{ selector: string, text?: string }[]} markers
  */
 function hideFix(name, markers) {
-  return { name, requirement: "REQ-005", disputed: false, markers, action: "hide", possiblyBrokenAfterLessons: 5 };
+  return { name, requirement: "REQ-005", disputed: false, markers, action: "hide" };
 }
 
 /**
@@ -52,7 +52,7 @@ function hideFix(name, markers) {
  * @param {{ selector: string, text?: string }[]} markers
  */
 function pressFix(name, markers) {
-  return { name, requirement: "REQ-005", disputed: false, markers, action: "press", possiblyBrokenAfterLessons: 5 };
+  return { name, requirement: "REQ-005", disputed: false, markers, action: "press" };
 }
 
 /**

@@ -140,29 +140,94 @@ class FixRecordTest {
     }
 
     @Test
-    fun `REQ-036 a mark taken by accident is removed and the others stay`() {
+    fun `REQ-036 a deleted mark goes and the others stay`() {
         // Arrange
         val record = FixRecord().afterMark(NOON).afterMark(LATER)
 
         // Act
-        val afterRemoval = record.afterRemoval(LATER)
+        val afterDeletion = record.afterDeletion(setOf(LATER))
 
         // Assert
-        assertEquals(listOf(Mark(NOON, emptyMap())), afterRemoval.marks)
+        assertEquals(listOf(Mark(NOON, emptyMap())), afterDeletion.marks)
     }
 
     @Test
-    fun `REQ-036 the screen of a fix that just took effect is offered first`() {
+    fun `REQ-036 deleting a mark keeps the record of the fixes`() {
+        // Arrange
+        val record = FixRecord().afterMessage(EngineMessage.FixTookEffect(FIX), NOON).afterMark(NOON)
+
+        // Act
+        val afterDeletion = record.afterDeletion(setOf(NOON))
+
+        // Assert
+        assertEquals(record.copy(marks = emptyList()), afterDeletion)
+    }
+
+    @Test
+    fun `REQ-036 undo brings a deleted mark back to its place with its answer`() {
+        // Arrange
+        val record = FixRecord().afterMark(NOON).afterAnswer(NOON, MarkAnswer.STUCK).afterMark(LATER)
+
+        // Act
+        val afterUndo = record.afterDeletion(setOf(NOON)).afterUndo(record.marks.take(1))
+
+        // Assert
+        assertEquals(record, afterUndo)
+    }
+
+    @Test
+    fun `REQ-036 a mark names the screens skipped in the two minutes before it, in their order`() {
+        // Arrange
+        val record = FixRecord()
+            .afterMessage(EngineMessage.FixTookEffect("req-007-streak-screen"), NOON)
+            .afterMessage(EngineMessage.FixTookEffect("req-056-unit-complete"), NOON.plusSeconds(1))
+            .afterMessage(EngineMessage.FixTookEffect("req-056-unit-complete-continue"), NOON.plusSeconds(1))
+            .afterMessage(EngineMessage.FixTookEffect("req-050-daily-quests"), NOON.plusSeconds(2))
+
+        // Act
+        val mark = record.afterMark(NOON.plusSeconds(121)).marks.single()
+
+        // Assert
+        assertEquals(listOf(SkippableScreen.UNIT_COMPLETE, SkippableScreen.DAILY_QUESTS), mark.screensSkippedBefore)
+    }
+
+    @Test
+    fun `REQ-036 the screen skipped just before a mark is offered first as its answer`() {
         // Arrange
         val record = FixRecord()
             .afterMessage(EngineMessage.FixTookEffect("req-007-streak-screen"), NOON)
             .afterMessage(EngineMessage.FixTookEffect("req-056-unit-complete"), LATER)
 
         // Act
-        val answers = record.answersAt(LATER.plusMinutes(2))
+        val mark = record.afterMark(LATER.plusMinutes(2)).marks.single()
 
         // Assert
-        assertEquals(listOf(MarkAnswer.UNIT_COMPLETE) + (MarkAnswer.entries - MarkAnswer.UNIT_COMPLETE), answers)
+        assertEquals(listOf(MarkAnswer.UNIT_COMPLETE) + (MarkAnswer.entries - MarkAnswer.UNIT_COMPLETE), mark.possibleAnswers)
+    }
+
+    @Test
+    fun `REQ-042 a failure the learner has seen stays seen when the fix fails again`() {
+        // Arrange
+        val record = FixRecord().afterMessage(EngineMessage.FixFailed(FIX, "TypeError"), NOON).afterFailuresSeen()
+
+        // Act
+        val afterFailure = record.afterMessage(EngineMessage.FixFailed(FIX, "TypeError"), LATER)
+
+        // Assert
+        assertEquals(FixFailure(LATER, "TypeError", isSeen = true), afterFailure.statuses.getValue(FIX).lastFailure)
+    }
+
+    @Test
+    fun `REQ-042 a failure is new again once the fix has worked in between`() {
+        // Arrange
+        val record = FixRecord().afterMessage(EngineMessage.FixFailed(FIX, "TypeError"), NOON).afterFailuresSeen()
+            .afterMessage(EngineMessage.FixTookEffect(FIX), LATER)
+
+        // Act
+        val afterFailure = record.afterMessage(EngineMessage.FixFailed(FIX, "TypeError"), LATER.plusMinutes(1))
+
+        // Assert
+        assertEquals(FixFailure(LATER.plusMinutes(1), "TypeError", isSeen = false), afterFailure.statuses.getValue(FIX).lastFailure)
     }
 
     private companion object {

@@ -50,8 +50,4 @@ internal enum class MarkAnswer(val screen: SkippableScreen? = null) {
 
     @SerialName("somethingElse")
     SOMETHING_ELSE,
-    ;
-
-    /** Whether this answer names the screen that the fix [fixName] removes. */
-    fun isScreenOf(fixName: String): Boolean = screen?.isSkippedBy(fixName) == true
 }

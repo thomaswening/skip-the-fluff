@@ -163,15 +163,6 @@ class FixFileCheckTest {
         assertEquals(listOf("$FIX_FILE: disputed must be true or false"), problems)
     }
 
-    @Test
-    fun `possibly broken after zero lessons is reported`() {
-        // Act
-        val problems = checkFix(VALID_FIX.replace("\"possiblyBrokenAfterLessons\":5", "\"possiblyBrokenAfterLessons\":0"))
-
-        // Assert
-        assertEquals(listOf("$FIX_FILE: possiblyBrokenAfterLessons must be a whole number of at least 1"), problems)
-    }
-
     private fun checkFix(fixText: String) =
         fixFileProblems(mapOf(FIX_FILE to fixText, EXERCISE_MARKERS_FILE to VALID_MARKERS), REQUIREMENTS)
 
@@ -182,7 +173,7 @@ class FixFileCheckTest {
         const val FIX_FILE = "req-005-app-prompt.json"
         const val VALID_MARKERS = """[{"selector":"[data-test^='challenge']"}]"""
         const val VALID_FIX =
-            """{"requirement":"REQ-005","disputed":false,"markers":$VALID_MARKERS,"action":"hide","possiblyBrokenAfterLessons":5}"""
+            """{"requirement":"REQ-005","disputed":false,"markers":$VALID_MARKERS,"action":"hide"}"""
         val REQUIREMENTS = setOf("REQ-005", "REQ-006")
 
         // Built from parts, so the docs check does not take it for a requirement this test names.

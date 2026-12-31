@@ -1,6 +1,9 @@
 package io.github.thomaswening.skipthefluff.menu
 
+import io.github.thomaswening.skipthefluff.store.SkippableScreen
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** [REQ-035](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-035). */
@@ -36,5 +39,23 @@ class MenuButtonStateTest {
 
         // Assert
         assertEquals(MenuButtonKind.Confirmation(MarkConfirmation.MARKED), state.kind)
+    }
+
+    @Test
+    fun `REQ-036 a mark without an answer is waiting`() {
+        // Assert
+        assertTrue(MenuButtonState(markCount = 1, hasUnansweredMark = true).isSomethingWaiting)
+    }
+
+    @Test
+    fun `REQ-036 marks with answers are not waiting`() {
+        // Assert
+        assertFalse(MenuButtonState(markCount = 2, hasUnansweredMark = false).isSomethingWaiting)
+    }
+
+    @Test
+    fun `REQ-042 a new failure is waiting`() {
+        // Assert
+        assertTrue(MenuButtonState(newFailures = setOf(SkippableScreen.STREAK)).isSomethingWaiting)
     }
 }

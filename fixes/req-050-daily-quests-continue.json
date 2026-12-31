@@ -5,6 +5,5 @@
     { "selector": "#root:has([data-test='daily-quest-progress-slide'], [data-test='unit-test-results-slide']):not(:has([data-test='session-complete-slide'], [data-test='streak-slide'], [data-test='unit-test-results-slide'], img[src*='/images/leagues/'] + h2)) [data-test='player-next'], #root:has([data-test='daily-quest-progress-slide']) [data-test='stories-player-done'], body:not(:has([data-test='close-button-stories'])) #root:has([data-test='daily-quest-progress-slide']) [data-test='stories-player-continue']:not(:disabled, [aria-disabled='true'])" },
     { "selector": "[data-test='daily-quest-progress-slide'], [data-test='unit-test-results-slide']" }
   ],
-  "action": "press",
-  "possiblyBrokenAfterLessons": 5
+  "action": "press"
 }

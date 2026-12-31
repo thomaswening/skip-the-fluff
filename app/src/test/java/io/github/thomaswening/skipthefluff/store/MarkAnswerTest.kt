@@ -10,7 +10,7 @@ class MarkAnswerTest {
     @Test
     fun `REQ-036 the screen of every shipped fix is exactly one answer`() {
         // Act
-        val answerCounts = shippedFixNames().associateWith { fixName -> MarkAnswer.entries.count { it.isScreenOf(fixName) } }
+        val answerCounts = shippedFixNames().associateWith { fixName -> MarkAnswer.entries.count { it.screen?.isSkippedBy(fixName) == true } }
 
         // Assert
         assertEquals(shippedFixNames().associateWith { 1 }, answerCounts)

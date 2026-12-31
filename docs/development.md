@@ -369,7 +369,7 @@ What it cannot check: whether a selector is valid CSS, and whether a fix matches
 
 | File | Result | Why |
 |---|---|---|
-| `req-005-app-prompt.json` with `requirement`, `disputed`, `markers`, `action` and `possiblyBrokenAfterLessons`, well-formed | accepted | |
+| `req-005-app-prompt.json` with `requirement`, `disputed`, `markers` and `action`, well-formed | accepted | |
 | text that is not JSON, e.g. a missing closing brace | reported | `not valid JSON` |
 | `"marker"` instead of `"markers"` | reported | `unknown fields: marker` and `missing fields: markers` |
 | `"requirement": "REQ-099"` | reported | the requirement is not defined in `docs/requirements.md` |
@@ -379,7 +379,6 @@ What it cannot check: whether a selector is valid CSS, and whether a fix matches
 | `"action": "swipe"` | reported | `action must be one of: hide, press` |
 | `"markers": []`, or a [marker](glossary.md#marker) with an empty `selector` or `text` | reported | a fix needs at least one marker, each with a selector |
 | `"disputed": "false"` | reported | must be `true` or `false`, not text |
-| `"possiblyBrokenAfterLessons": 0` | reported | must be a whole number of at least 1 |
 
 **Rule: where there is a fix, there are [exercise](glossary.md#exercise) markers.**
 
@@ -672,7 +671,7 @@ python tools/read_fix_record.py --since 2026-12-22
 | `lesson started`, `lesson ended` | The lesson's close control came on screen or left it. A lesson the learner quit ends too. A page loaded anew during a lesson gives no `lesson ended`. |
 | `fix took effect` | The fix hid or pressed something it had not acted on before. |
 | `FIX FAILED` | The fix threw an error and is off until the page is loaded again. The kind of error follows, e.g. `TypeError`. |
-| `MARK` | The learner tapped the flag button, or "Mark a problem" in the menu. Behind it stands what they said was wrong, or `(no answer)`, and then the fixes that had failed at any time before. The answers are listed in `store/MarkAnswer.kt`. A mark the learner removed is not shown: it is deleted. |
+| `MARK` | The learner tapped the flag button, or "Mark a problem" in the menu. Behind it stands what they said was wrong, or `(no answer)`, and then the fixes that had failed at any time before. The answers are listed in `store/MarkAnswer.kt`. An answer can be added or changed later in the list of marks. A mark the learner deleted is not shown. |
 
 **Without the script,** the file itself can be read with `adb exec-out run-as io.github.thomaswening.skipthefluff.debug cat files/datastore/store.json`. Android's `run-as` runs a command as the app, which is the only way into the app's private storage. It works for a debug build only, so nobody can read a release's record this way.
 
@@ -698,7 +697,7 @@ pictures copied to C:\Users\you\skip-the-fluff\mark-pictures: 1
 
 - **Which mark a picture belongs to.** Its name is the mark's time, with `-` for each `:`, which Windows does not allow in file names. Two marks never share a time: a second mark within the same second is recorded one second later.
 - **What a picture shows.** The app's own window only, with the flag button: no status bar, no notification, no pop-up.
-- **When it is deleted.** "Remove mark" deletes the picture with the mark. When the oldest of 100 marks is dropped, its picture goes too. Uninstalling the app deletes them all. Copies on the computer stay until someone deletes them.
+- **When it is deleted.** "Delete mark" in the pop-up deletes the picture with the mark. After a deletion in the list of marks, the picture goes once the learner has left the list, because "Undo" could still bring the mark back. When the oldest of 100 marks is dropped, its picture goes too. Uninstalling the app deletes them all. Copies on the computer stay until someone deletes them.
 - **When there is none.** The mark was taken with a build before this one, or the picture could not be taken or saved. The phone's log then says why, under the tag `SkipTheFluff`.
 
 **The pictures never enter the repository, a pull request or CI.** They can show the learner's profile and friends' names, and the repository is public. Delete the copies once they have been looked at. The script refuses a folder that git would commit:

@@ -25,39 +25,55 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import io.github.thomaswening.skipthefluff.R
+import io.github.thomaswening.skipthefluff.screens.label
 import io.github.thomaswening.skipthefluff.store.MarkAnswer
 
 /** The second tap of an accidental double tap on the flag lands beside the pop-up. Within this time it does not close it. */
 private const val DOUBLE_TAP_MILLIS = 500L
 
 /**
- * The pop-up after a tap on the flag. The mark is saved already, so every way out of it but "Remove mark" keeps it
+ * The pop-up after a tap on the flag. The mark is saved already, so every way out of it but "Delete mark" keeps it
  * ([REQ-036](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-036)).
  *
  * @param answers what the learner can choose, in this order.
  * @param hidesSystemBars whether a lesson is shown, in which the system bars stay hidden behind the pop-up too.
  * @param onAnswer called with the answer the learner tapped.
- * @param onSkip called when the learner closes the pop-up without an answer, with "Just mark it" or a tap beside it.
- * @param onRemove called when the learner took the mark by accident.
+ * @param onAnswerLater called when the learner closes the pop-up without an answer, with its button or a tap beside it.
+ * @param onDelete called when the learner took the mark by accident.
  */
 @Composable
 internal fun MarkQuestionDialog(
     answers: List<MarkAnswer>,
     hidesSystemBars: Boolean,
     onAnswer: (MarkAnswer) -> Unit,
-    onSkip: () -> Unit,
-    onRemove: () -> Unit,
+    onAnswerLater: () -> Unit,
+    onDelete: () -> Unit,
 ) {
     val shownAtMillis = remember { SystemClock.elapsedRealtime() }
     AlertDialog(
-        onDismissRequest = { if (SystemClock.elapsedRealtime() - shownAtMillis > DOUBLE_TAP_MILLIS) onSkip() },
+        onDismissRequest = { if (SystemClock.elapsedRealtime() - shownAtMillis > DOUBLE_TAP_MILLIS) onAnswerLater() },
         title = { Text(stringResource(R.string.mark_question)) },
         text = {
             if (hidesSystemBars) HideSystemBarsOfDialog()
             AnswerList(answers, onAnswer)
         },
-        confirmButton = { TextButton(onClick = onSkip) { Text(stringResource(R.string.mark_question_skip)) } },
-        dismissButton = { TextButton(onClick = onRemove) { Text(stringResource(R.string.mark_question_remove)) } },
+        confirmButton = { TextButton(onClick = onAnswerLater) { Text(stringResource(R.string.mark_question_later)) } },
+        dismissButton = { TextButton(onClick = onDelete) { Text(stringResource(R.string.mark_question_delete)) } },
+    )
+}
+
+/**
+ * The pop-up after a tap on a mark in the list, to add its answer or change it.
+ *
+ * @param markTime the mark's time as the list shows it.
+ */
+@Composable
+internal fun MarkAnswerDialog(markTime: String, answers: List<MarkAnswer>, onAnswer: (MarkAnswer) -> Unit, onCancel: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = { Text(stringResource(R.string.mark_question_at, markTime)) },
+        text = { AnswerList(answers, onAnswer) },
+        confirmButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.mark_question_cancel)) } },
     )
 }
 
@@ -87,20 +103,3 @@ private fun HideSystemBarsOfDialog() {
         bars.hide(WindowInsetsCompat.Type.systemBars())
     }
 }
-
-private val MarkAnswer.label: Int
-    get() = when (this) {
-        MarkAnswer.DAILY_QUESTS -> R.string.screen_daily_quests
-        MarkAnswer.CHEST_REWARD -> R.string.screen_chest_reward
-        MarkAnswer.SCORE_PROGRESS -> R.string.screen_score_progress
-        MarkAnswer.UNIT_COMPLETE -> R.string.screen_unit_complete
-        MarkAnswer.BADGE_PROGRESS -> R.string.screen_badge_progress
-        MarkAnswer.LEGENDARY_OFFER -> R.string.screen_legendary_offer
-        MarkAnswer.FRIEND_ACHIEVEMENT -> R.string.screen_friend_achievement
-        MarkAnswer.STREAK -> R.string.screen_streak
-        MarkAnswer.LEADERBOARD -> R.string.screen_leaderboard
-        MarkAnswer.APP_PROMPT -> R.string.screen_app_prompt
-        MarkAnswer.STUCK -> R.string.mark_answer_stuck
-        MarkAnswer.NEW_DISTRACTION -> R.string.mark_answer_new_distraction
-        MarkAnswer.SOMETHING_ELSE -> R.string.mark_answer_something_else
-    }

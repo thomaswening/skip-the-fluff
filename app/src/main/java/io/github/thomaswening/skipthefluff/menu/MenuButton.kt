@@ -8,9 +8,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Badge
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -28,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -35,6 +38,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.thomaswening.skipthefluff.R
+import io.github.thomaswening.skipthefluff.screens.title
+import io.github.thomaswening.skipthefluff.store.SkippableScreen
 import kotlinx.coroutines.delay
 
 /** How long the button says that a mark was taken. Long enough to be noticed, short enough not to linger over an exercise. */
@@ -42,6 +47,9 @@ private const val CONFIRMATION_MILLIS = 1_500L
 
 /** Android's smallest comfortable touch target. The button drawn inside it is smaller. */
 internal val TOUCH_TARGET = 48.dp
+
+/** The dot that says something is waiting, on the button and beside the menu's entry. */
+private val DOT_SIZE = 10.dp
 
 /**
  * Where the button sits and how it looks, measured on the reference device's screenshots.
@@ -58,14 +66,24 @@ private enum class ButtonLook(val distanceFromTop: Dp, val diameter: Dp, val ico
  * @property isLessonShown whether a lesson is on screen.
  * @property showsFlagInLessons whether the learner wants the button during a lesson.
  * @property isEverythingOff whether the learner has switched off all fixes at once, which the menu then says.
+ * @property markCount how many marks the list holds. Without any, the menu has no entry for it.
+ * @property hasUnansweredMark whether one of them still has no answer.
+ * @property newFailures the screens whose fix has failed and that the learner has not looked at since.
  * @property confirmation what the button says was just done, or null. It takes no tap while it says so.
  */
 internal data class MenuButtonState(
     val isLessonShown: Boolean = false,
     val showsFlagInLessons: Boolean = true,
     val isEverythingOff: Boolean = false,
+    val markCount: Int = 0,
+    val hasUnansweredMark: Boolean = false,
+    val newFailures: Set<SkippableScreen> = emptySet(),
     val confirmation: MarkConfirmation? = null,
 ) {
+    /** Whether something waits for the learner, which a dot on the button says. A mark with an answer does not. */
+    val isSomethingWaiting: Boolean
+        get() = hasUnansweredMark || newFailures.isNotEmpty()
+
     /** Which button to draw now. */
     val kind: MenuButtonKind
         get() = when {
@@ -94,31 +112,42 @@ internal sealed interface MenuButtonKind {
 /** What the button confirms once the pop-up is closed: the mark is kept, or it is gone. */
 internal enum class MarkConfirmation(val text: Int) {
     MARKED(R.string.problem_marked),
-    REMOVED(R.string.mark_removed),
+    DELETED(R.string.mark_deleted),
 }
+
+/**
+ * @property onMark the learner marks a problem, with the flag or from the menu.
+ * @property onOpenMarks the learner opens the list of marks.
+ * @property onOpenFailures the learner wants to see what has failed.
+ * @property onOpenSettings the learner opens the settings.
+ */
+internal class MenuActions(
+    val onMark: () -> Unit,
+    val onOpenMarks: () -> Unit,
+    val onOpenFailures: () -> Unit,
+    val onOpenSettings: () -> Unit,
+)
 
 /**
  * The button over the website ([REQ-035](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-035)).
  * Outside a lesson it opens the menu. In a lesson, one tap marks a problem
  * ([REQ-036](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-036)).
  *
- * @param onMark called when the learner marks a problem, with the flag or from the menu.
- * @param onOpenSettings called when the learner chooses the settings in the menu.
+ * @param actions what the flag and the menu's entries do.
  * @param onConfirmed called once the confirmation has been shown long enough.
  */
 @Composable
 internal fun MenuButton(
     state: MenuButtonState,
-    onMark: () -> Unit,
-    onOpenSettings: () -> Unit,
+    actions: MenuActions,
     onConfirmed: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val look = if (state.isLessonShown) ButtonLook.IN_LESSON else ButtonLook.OUTSIDE_LESSON
     Box(modifier = modifier.padding(top = look.distanceFromTop).heightIn(min = TOUCH_TARGET), contentAlignment = Alignment.CenterEnd) {
         when (val kind = state.kind) {
-            MenuButtonKind.Menu -> ButtonWithMenu(look, state.isEverythingOff, onMark, onOpenSettings)
-            MenuButtonKind.Flag -> RoundButton(look, R.drawable.ic_mark_problem, R.string.mark_problem, onMark)
+            MenuButtonKind.Menu -> ButtonWithMenu(look, state, actions)
+            MenuButtonKind.Flag -> RoundButton(look, R.drawable.ic_mark_problem, R.string.mark_problem, actions.onMark)
             MenuButtonKind.Hidden -> Unit
             is MenuButtonKind.Confirmation -> ConfirmationLabel(kind.confirmation, onConfirmed)
         }
@@ -126,31 +155,48 @@ internal fun MenuButton(
 }
 
 @Composable
-private fun ButtonWithMenu(look: ButtonLook, isEverythingOff: Boolean, onMark: () -> Unit, onOpenSettings: () -> Unit) {
+private fun ButtonWithMenu(look: ButtonLook, state: MenuButtonState, actions: MenuActions) {
     var isOpen by remember { mutableStateOf(false) }
     fun closeThen(action: () -> Unit) {
         isOpen = false
         action()
     }
     Box {
-        RoundButton(look, R.drawable.ic_menu, R.string.menu_open, onClick = { isOpen = true })
+        val description = if (state.isSomethingWaiting) R.string.menu_open_waiting else R.string.menu_open
+        RoundButton(look, R.drawable.ic_menu, description, onClick = { isOpen = true })
+        if (state.isSomethingWaiting) Badge(modifier = Modifier.align(Alignment.TopEnd).offset(x = (-5).dp, y = 5.dp).size(DOT_SIZE))
         DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
-            if (isEverythingOff) {
-                MenuEntry(R.string.menu_all_fixes_off, R.drawable.ic_info, onClick = { closeThen(onOpenSettings) })
+            if (state.isEverythingOff) {
+                MenuEntry(stringResource(R.string.menu_all_fixes_off), R.drawable.ic_info, onClick = { closeThen(actions.onOpenSettings) })
                 HorizontalDivider()
             }
-            MenuEntry(R.string.mark_problem, R.drawable.ic_mark_problem, onClick = { closeThen(onMark) })
-            MenuEntry(R.string.menu_settings, R.drawable.ic_settings, onClick = { closeThen(onOpenSettings) })
+            if (state.newFailures.isNotEmpty()) {
+                MenuEntry(failureText(state.newFailures), R.drawable.ic_warning, onClick = { closeThen(actions.onOpenFailures) }, hasDot = true)
+            }
+            if (state.markCount > 0) {
+                val text = stringResource(R.string.menu_marks, state.markCount)
+                MenuEntry(text, R.drawable.ic_list, onClick = { closeThen(actions.onOpenMarks) }, hasDot = state.hasUnansweredMark)
+            }
+            MenuEntry(stringResource(R.string.mark_problem), R.drawable.ic_mark_problem, onClick = { closeThen(actions.onMark) })
+            MenuEntry(stringResource(R.string.menu_settings), R.drawable.ic_settings, onClick = { closeThen(actions.onOpenSettings) })
         }
     }
 }
 
+/** Names the one screen, or counts them. */
 @Composable
-private fun MenuEntry(@StringRes text: Int, @DrawableRes icon: Int, onClick: () -> Unit) {
+private fun failureText(screens: Set<SkippableScreen>): String {
+    val onlyScreen = screens.singleOrNull() ?: return pluralStringResource(R.plurals.menu_failures, screens.size, screens.size)
+    return stringResource(R.string.menu_failure, stringResource(onlyScreen.title))
+}
+
+@Composable
+private fun MenuEntry(text: String, @DrawableRes icon: Int, onClick: () -> Unit, hasDot: Boolean = false) {
     DropdownMenuItem(
-        text = { Text(stringResource(text)) },
+        text = { Text(text) },
         onClick = onClick,
         leadingIcon = { Icon(painterResource(icon), contentDescription = null) },
+        trailingIcon = if (hasDot) ({ Badge(modifier = Modifier.size(DOT_SIZE)) }) else null,
     )
 }
 

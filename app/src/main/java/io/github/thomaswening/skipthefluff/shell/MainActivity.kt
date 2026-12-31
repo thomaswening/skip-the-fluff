@@ -58,8 +58,10 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import io.github.thomaswening.skipthefluff.R
 import io.github.thomaswening.skipthefluff.bridge.EngineMessage
+import io.github.thomaswening.skipthefluff.menu.MarkAnswerDialog
 import io.github.thomaswening.skipthefluff.menu.MarkConfirmation
 import io.github.thomaswening.skipthefluff.menu.MarkQuestionDialog
+import io.github.thomaswening.skipthefluff.menu.MenuActions
 import io.github.thomaswening.skipthefluff.menu.MenuButton
 import io.github.thomaswening.skipthefluff.menu.MenuButtonState
 import io.github.thomaswening.skipthefluff.navigation.START_URL
@@ -69,18 +71,26 @@ import io.github.thomaswening.skipthefluff.permissions.DeviceAnswer
 import io.github.thomaswening.skipthefluff.permissions.answerAfterDialog
 import io.github.thomaswening.skipthefluff.permissions.answerDeviceRequest
 import io.github.thomaswening.skipthefluff.permissions.tellsWhereToSwitchMicrophoneOn
+import io.github.thomaswening.skipthefluff.screens.MarksActions
+import io.github.thomaswening.skipthefluff.screens.MarksScreen
 import io.github.thomaswening.skipthefluff.screens.MissingWebViewFeature
 import io.github.thomaswening.skipthefluff.screens.NoConnectionScreen
 import io.github.thomaswening.skipthefluff.screens.NoConnectionState
 import io.github.thomaswening.skipthefluff.screens.PageAddress
 import io.github.thomaswening.skipthefluff.screens.SettingsScreen
+import io.github.thomaswening.skipthefluff.screens.SettingsStatus
 import io.github.thomaswening.skipthefluff.screens.UnsupportedWebViewScreen
+import io.github.thomaswening.skipthefluff.screens.timeText
 import io.github.thomaswening.skipthefluff.store.AppSettings
+import io.github.thomaswening.skipthefluff.store.FixRecord
 import io.github.thomaswening.skipthefluff.store.LocalStore
+import io.github.thomaswening.skipthefluff.store.Mark
 import io.github.thomaswening.skipthefluff.store.MarkAnswer
-import io.github.thomaswening.skipthefluff.store.MarkQuestion
 import io.github.thomaswening.skipthefluff.store.SkippableScreen
+import io.github.thomaswening.skipthefluff.store.currentTimestamp
 import io.github.thomaswening.skipthefluff.store.markPictures
+import io.github.thomaswening.skipthefluff.store.statusOf
+import io.github.thomaswening.skipthefluff.store.unseenFailures
 import kotlinx.coroutines.launch
 
 /** The WebView's app in the Play Store when the phone does not name its own. */
@@ -111,9 +121,14 @@ class MainActivity : ComponentActivity() {
     // ([REQ-018](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-018)). Compose state, so the switches follow it.
     private var settings by mutableStateOf(AppSettings())
 
-    // The screens skipped when the settings screen was opened; null while it is closed. The website is reloaded
-    // on leaving only if they have changed.
-    private var skippedScreensBefore by mutableStateOf<Set<SkippableScreen>?>(null)
+    // The settings screen as it was opened; null while it is closed.
+    private var settingsVisit by mutableStateOf<SettingsVisit?>(null)
+
+    // What the fixes did and the learner's marks, as the store holds them now.
+    private var fixRecord by mutableStateOf(FixRecord())
+
+    // The list of marks; null while it is closed.
+    private var marksVisit by mutableStateOf<MarksVisit?>(null)
 
     // The last page of the website the WebView showed, kept outside it so that it survives the WebView's loss.
     private var lastWebsiteAddress: String? = null
@@ -143,7 +158,7 @@ class MainActivity : ComponentActivity() {
     private var menuButtonState by mutableStateOf(MenuButtonState())
 
     // The pop-up that asks what was wrong at the last mark; null while it is closed.
-    private var markQuestion by mutableStateOf<MarkQuestion?>(null)
+    private var markInQuestion by mutableStateOf<Mark?>(null)
 
     // Whether a mark is being saved, before its pop-up shows.
     private var isMarking = false
@@ -204,6 +219,7 @@ class MainActivity : ComponentActivity() {
         }
         onBackPressedDispatcher.addCallback(this, backInWebsite)
         // The fixes to register depend on the settings, so the website waits the moment it takes to read them.
+        lifecycleScope.launch { store.fixRecord.collect(::showFixRecord) }
         lifecycleScope.launch {
             showSettings(store.settings())
             showWebsite(savedInstanceState)
@@ -212,7 +228,8 @@ class MainActivity : ComponentActivity() {
             WebsiteScreen(webView, noConnectionState, ::reloadFailedPage, showsMicrophoneHint, ::onMicrophoneHintClosed) {
                 MenuControls()
             }
-            if (skippedScreensBefore != null) SettingsWindow(settings, ::changeSettings, ::leaveSettings)
+            settingsVisit?.let { SettingsWindow(settings, it.status, ::changeSettings, ::leaveSettings) }
+            marksVisit?.let { MarksWindow(fixRecord.marks, it, marksActions, ::answerFromList) }
         }
     }
 
@@ -320,8 +337,35 @@ class MainActivity : ComponentActivity() {
 
     private fun engineScript(): String = fixEngineScriptFromAssets(assets, settings::isSwitchedOn)
 
-    private fun openSettings() {
-        skippedScreensBefore = settings.skippedScreens
+    private fun openSettings() = openSettings(startsAtFailure = false)
+
+    // The menu's notice is answered once the learner has followed it, so the dot goes. The rows stay highlighted
+    // until they leave the screen ([REQ-042](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-042)).
+    private fun openFailures() {
+        openSettings(startsAtFailure = true)
+        store.noteFailuresSeen()
+    }
+
+    // The statuses stay as they were at the opening: no lesson can end while the screen covers the website.
+    private fun openSettings(startsAtFailure: Boolean) {
+        val now = currentTimestamp()
+        val statuses = SkippableScreen.entries.associateWith { fixRecord.statusOf(it, now) }
+        val status = SettingsStatus(statuses, menuButtonState.newFailures, startsAtFailure)
+        settingsVisit = SettingsVisit(settings.skippedScreens, status)
+    }
+
+    private fun showFixRecord(record: FixRecord) {
+        fixRecord = record
+        updateWaiting()
+    }
+
+    // What the menu button says is waiting. Only a screen that is switched on can have a failure to look at.
+    private fun updateWaiting() {
+        menuButtonState = menuButtonState.copy(
+            markCount = fixRecord.marks.size,
+            hasUnansweredMark = fixRecord.marks.any { it.answer == null },
+            newFailures = fixRecord.unseenFailures(settings.skippedScreens, currentTimestamp()),
+        )
     }
 
     private fun changeSettings(changed: AppSettings) {
@@ -334,6 +378,7 @@ class MainActivity : ComponentActivity() {
     private fun showSettings(shown: AppSettings) {
         settings = shown
         menuButtonState = menuButtonState.copy(showsFlagInLessons = shown.showsFlagInLessons, isEverythingOff = !shown.skipsDistractions)
+        updateWaiting()
     }
 
     // The website is a single page that hardly ever loads anew, so a change of the fixes needs a reload
@@ -341,8 +386,8 @@ class MainActivity : ComponentActivity() {
     // the no-connection screen shows, and its button loads the page with the new fixes. Without a WebView,
     // after a lost renderer process, the next one is created with them.
     private fun leaveSettings() {
-        val hasChanged = skippedScreensBefore != settings.skippedScreens
-        skippedScreensBefore = null
+        val hasChanged = settingsVisit?.skippedScreensBefore != settings.skippedScreens
+        settingsVisit = null
         if (!hasChanged) return
         val view = webView ?: return
         engineRegistration?.replaceScript(engineScript())
@@ -477,27 +522,62 @@ class MainActivity : ComponentActivity() {
         if (isMarking) return
         isMarking = true
         val picture = pictures?.take(window)
-        store.mark { question ->
-            if (question != null) picture?.saveFor(question.markTime)
+        store.mark { mark ->
+            if (mark != null) picture?.saveFor(mark.time)
             isMarking = false
-            markQuestion = question
-            if (question == null) tellNotSaved()
+            markInQuestion = mark
+            if (mark == null) tellNotSaved()
         }
     }
 
-    private fun answerMark(question: MarkQuestion, answer: MarkAnswer) {
-        markQuestion = null
-        store.answer(question.markTime, answer) { isSaved -> confirmMark(isSaved, MarkConfirmation.MARKED) }
+    private fun answerMark(mark: Mark, answer: MarkAnswer) {
+        markInQuestion = null
+        store.answer(mark.time, answer) { isSaved -> confirmMark(isSaved, MarkConfirmation.MARKED) }
     }
 
-    private fun skipMarkQuestion() {
-        markQuestion = null
+    private fun answerMarkLater() {
+        markInQuestion = null
         confirmMark(isSaved = true, MarkConfirmation.MARKED)
     }
 
-    private fun removeMark(question: MarkQuestion) {
-        markQuestion = null
-        store.removeMark(question.markTime) { isSaved -> confirmMark(isSaved, MarkConfirmation.REMOVED) }
+    // From the pop-up there is no undo, so the deletion is final at once.
+    private fun deleteMark(mark: Mark) {
+        markInQuestion = null
+        store.deleteMarks(setOf(mark.time)) { isSaved ->
+            if (isSaved) store.confirmDeletions()
+            confirmMark(isSaved, MarkConfirmation.DELETED)
+        }
+    }
+
+    private val marksActions = MarksActions(
+        onOpen = { mark -> marksVisit = marksVisit?.copy(markToAnswer = mark) },
+        onCancelAnswer = { marksVisit = marksVisit?.copy(markToAnswer = null) },
+        onDelete = ::deleteFromList,
+        onUndo = ::undoDeletions,
+        onCloseUndo = { marksVisit = marksVisit?.copy(deletedMarks = emptyList()) },
+        onLeave = {
+            marksVisit = null
+            store.confirmDeletions()
+        },
+    )
+
+    private fun answerFromList(mark: Mark, answer: MarkAnswer) {
+        marksVisit = marksVisit?.copy(markToAnswer = null)
+        store.answer(mark.time, answer) { isSaved -> if (!isSaved) tellNotSaved() }
+    }
+
+    // Deletions one after the other are taken back together, so that the bar needs to offer only one "Undo".
+    private fun deleteFromList(marks: List<Mark>) {
+        store.deleteMarks(marks.map { it.time }.toSet()) { isSaved ->
+            if (isSaved) marksVisit = marksVisit?.let { it.copy(deletedMarks = it.deletedMarks + marks) } else tellNotSaved()
+        }
+    }
+
+    private fun undoDeletions() {
+        val visit = marksVisit ?: return
+        store.undoDeletion(visit.deletedMarks) { isSaved ->
+            if (isSaved) marksVisit = marksVisit?.copy(deletedMarks = emptyList()) else tellNotSaved()
+        }
     }
 
     private fun confirmMark(isSaved: Boolean, confirmation: MarkConfirmation) {
@@ -510,16 +590,23 @@ class MainActivity : ComponentActivity() {
         menuButtonState = menuButtonState.copy(confirmation = null)
     }
 
+    private val menuActions = MenuActions(
+        onMark = ::markProblem,
+        onOpenMarks = { marksVisit = MarksVisit() },
+        onOpenFailures = ::openFailures,
+        onOpenSettings = ::openSettings,
+    )
+
     @Composable
     private fun MenuControls() {
-        MenuButton(menuButtonState, onMark = ::markProblem, onOpenSettings = ::openSettings, onConfirmed = ::onMarkConfirmed)
-        val question = markQuestion ?: return
+        MenuButton(menuButtonState, menuActions, onConfirmed = ::onMarkConfirmed)
+        val mark = markInQuestion ?: return
         MarkQuestionDialog(
-            answers = question.answers,
+            answers = mark.possibleAnswers,
             hidesSystemBars = menuButtonState.isLessonShown,
-            onAnswer = { answer -> answerMark(question, answer) },
-            onSkip = ::skipMarkQuestion,
-            onRemove = { removeMark(question) },
+            onAnswer = { answer -> answerMark(mark, answer) },
+            onAnswerLater = ::answerMarkLater,
+            onDelete = { deleteMark(mark) },
         )
     }
 
@@ -574,11 +661,41 @@ private fun UnsupportedWebViewWindow(missing: List<MissingWebViewFeature>, onOpe
     }
 }
 
+/**
+ * One visit to the settings screen.
+ * @property skippedScreensBefore the screens skipped at its start. The website is reloaded on leaving only if they have changed.
+ * @property status what the fixes had done by then.
+ */
+private data class SettingsVisit(val skippedScreensBefore: Set<SkippableScreen>, val status: SettingsStatus)
+
+/**
+ * One visit to the list of marks.
+ * @property deletedMarks the marks that "Undo" brings back.
+ * @property markToAnswer the mark whose pop-up is open, or null.
+ */
+private data class MarksVisit(val deletedMarks: List<Mark> = emptyList(), val markToAnswer: Mark? = null)
+
 /** The settings screen over the website, in the system's colours. The website beneath stays as it is. */
 @Composable
-private fun SettingsWindow(settings: AppSettings, onChange: (AppSettings) -> Unit, onLeave: () -> Unit) {
+private fun SettingsWindow(settings: AppSettings, status: SettingsStatus, onChange: (AppSettings) -> Unit, onLeave: () -> Unit) {
     val colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
-    MaterialTheme(colorScheme = colorScheme) { SettingsScreen(settings, onChange, onLeave) }
+    MaterialTheme(colorScheme = colorScheme) { SettingsScreen(settings, status, onChange, onLeave) }
+}
+
+/** The list of marks over the website, as [SettingsWindow], with the pop-up to answer one of them. */
+@Composable
+private fun MarksWindow(marks: List<Mark>, visit: MarksVisit, actions: MarksActions, onAnswer: (Mark, MarkAnswer) -> Unit) {
+    val colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
+    MaterialTheme(colorScheme = colorScheme) {
+        MarksScreen(marks, visit.deletedMarks.size, actions)
+        val mark = visit.markToAnswer ?: return@MaterialTheme
+        MarkAnswerDialog(
+            markTime = timeText(mark.time),
+            answers = mark.possibleAnswers,
+            onAnswer = { answer -> onAnswer(mark, answer) },
+            onCancel = actions.onCancelAnswer,
+        )
+    }
 }
 
 /**
