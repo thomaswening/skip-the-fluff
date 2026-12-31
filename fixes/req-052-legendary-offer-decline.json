@@ -5,6 +5,5 @@
     { "selector": "body:not(:has(#overlays [role='progressbar'])) #root button" },
     { "selector": "#root:not(:has([data-test='player-next'], [data-test='stories-player-done'], [data-test='stories-player-continue'], [data-test$='-slide'])) div:has(> img[src*='/images/legendary/'] + h2):has(> a[data-test='legendary-start-button']):has(+ div button)" }
   ],
-  "action": "press",
-  "possiblyBrokenAfterLessons": 5
+  "action": "press"
 }

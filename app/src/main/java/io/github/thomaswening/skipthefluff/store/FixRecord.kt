@@ -11,7 +11,7 @@ internal const val MAX_EVENTS = 2_000
 /** The newest marks the record keeps. Each holds the status of every fix, so there are fewer of them. */
 internal const val MAX_MARKS = 100
 
-/** How long after a fix acted its screen is offered first. The counting rule in docs/manual-verification.md uses the same span. */
+/** How long before a mark a screen was skipped "just before it". The counting rule in docs/manual-verification.md uses the same span. */
 private val RECENT = Duration.ofMinutes(2)
 
 /**
@@ -44,7 +44,7 @@ internal data class FixRecord(
         is EngineMessage.FixTookEffect -> withEvent(FixEvent.FixTookEffect(time, message.fixName))
             .withStatus(message.fixName) { it.copy(lastEffect = FixEffect(time, lessonsSince = 0)) }
         is EngineMessage.FixFailed -> withEvent(FixEvent.FixFailed(time, message.fixName, message.errorKind))
-            .withStatus(message.fixName) { it.copy(lastFailure = FixFailure(time, message.errorKind)) }
+            .withStatus(message.fixName) { it.afterFailure(time, message.errorKind) }
     }
 
     /**
@@ -61,16 +61,16 @@ internal data class FixRecord(
     fun afterAnswer(markTime: Timestamp, answer: MarkAnswer): FixRecord =
         copy(marks = marks.map { if (it.time == markTime) it.copy(answer = answer) else it })
 
-    /** The record without the mark taken at [markTime], which the learner took by accident. */
-    fun afterRemoval(markTime: Timestamp): FixRecord = copy(marks = marks.filterNot { it.time == markTime })
+    /** The record without the marks taken at [markTimes]. What the fixes did stays. */
+    fun afterDeletion(markTimes: Set<Timestamp>): FixRecord = copy(marks = marks.filterNot { it.time in markTimes })
 
-    /** Every answer the learner can give at [time], the screens whose fixes just took effect first. */
-    fun answersAt(time: Timestamp): List<MarkAnswer> {
-        val recentFixes = events.filterIsInstance<FixEvent.FixTookEffect>()
-            .filter { Duration.between(it.time, time) <= RECENT }
-            .map { it.fix }
-        return MarkAnswer.entries.sortedByDescending { answer -> recentFixes.any(answer::isScreenOf) }
-    }
+    /** The record once the learner has taken back the deletion of [deletedMarks]: they are where they were. */
+    fun afterUndo(deletedMarks: List<Mark>): FixRecord =
+        copy(marks = (marks + deletedMarks).distinctBy { it.time }.sortedBy { it.time }.takeLast(MAX_MARKS))
+
+    /** The record once the learner has seen on the settings screen which fixes have failed. */
+    fun afterFailuresSeen(): FixRecord =
+        copy(statuses = statuses.mapValues { (_, status) -> status.copy(lastFailure = status.lastFailure?.copy(isSeen = true)) })
 
     private fun withEvent(event: FixEvent) = copy(events = (events + event).takeLast(MAX_EVENTS))
 
@@ -104,19 +104,44 @@ internal sealed interface FixEvent {
 @Serializable
 internal data class FixStatus(val lastEffect: FixEffect? = null, val lastFailure: FixFailure? = null) {
     fun afterLesson(): FixStatus = copy(lastEffect = lastEffect?.let { it.copy(lessonsSince = it.lessonsSince + 1) })
+
+    /**
+     * The status once the fix has failed at [time]. A broken fix fails anew on every page load. The learner is told
+     * again only if it has worked since they saw the failure.
+     */
+    fun afterFailure(time: Timestamp, errorKind: String): FixStatus {
+        val hasWorkedSince = lastFailure != null && lastEffect != null && lastEffect.time > lastFailure.time
+        return copy(lastFailure = FixFailure(time, errorKind, isSeen = lastFailure?.isSeen == true && !hasWorkedSince))
+    }
 }
 
 /** @property lessonsSince the lessons that ended after the fix took effect while it was switched on, those the learner quit included. */
 @Serializable
 internal data class FixEffect(val time: Timestamp, val lessonsSince: Int)
 
-/** @property errorKind the name of the error's type, e.g. `SyntaxError`, never its message. */
+/**
+ * @property errorKind the name of the error's type, e.g. `SyntaxError`, never its message.
+ * @property isSeen whether the learner has followed the menu's notice about it to the settings screen.
+ */
 @Serializable
-internal data class FixFailure(val time: Timestamp, val errorKind: String)
+internal data class FixFailure(val time: Timestamp, val errorKind: String, val isSeen: Boolean = false)
 
 /**
  * A moment at which the learner saw something wrong, with the status of the fixes at that time.
  * @property answer what the learner said was wrong, or null if they did not say.
  */
 @Serializable
-internal data class Mark(val time: Timestamp, val statuses: Map<String, FixStatus>, val answer: MarkAnswer? = null)
+internal data class Mark(val time: Timestamp, val statuses: Map<String, FixStatus>, val answer: MarkAnswer? = null) {
+    /** The screens skipped within the two minutes before the mark, in the order they were skipped. */
+    val screensSkippedBefore: List<SkippableScreen>
+        get() = statuses.entries
+            .mapNotNull { (fixName, status) -> status.lastEffect?.let { fixName to it.time } }
+            .filter { (_, effectTime) -> Duration.between(effectTime, time) <= RECENT }
+            .sortedBy { (_, effectTime) -> effectTime }
+            .mapNotNull { (fixName, _) -> SkippableScreen.entries.find { it.isSkippedBy(fixName) } }
+            .distinct()
+
+    /** Every answer the learner can give, the screens skipped just before the mark first. */
+    val possibleAnswers: List<MarkAnswer>
+        get() = MarkAnswer.entries.sortedByDescending { it.screen in screensSkippedBefore }
+}

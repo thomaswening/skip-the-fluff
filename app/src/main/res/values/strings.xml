@@ -30,16 +30,18 @@
     <!-- The button that marks "something is wrong now" (REQ-035, REQ-036). The first text is read out by a screen
          reader and names the entry in the menu. The second and third replace the button for a moment once the pop-up is closed, so they must stay
          short. The last is a toast, shown only when the phone could not write the mark, the answer or the
-         removal, e.g. because its storage is full. -->
+         deletion, e.g. because its storage is full. -->
     <string name="mark_problem">Mark a problem</string>
     <string name="problem_marked">Marked</string>
-    <string name="mark_removed">Mark removed</string>
+    <string name="mark_deleted">Mark deleted</string>
     <string name="problem_not_marked">This could not be saved. Check that the phone has free storage.</string>
-    <!-- The pop-up after a tap on the flag (REQ-036). The mark is saved already: "Just mark it" keeps it without
-         an answer, "Remove mark" deletes it. The answers that name a screen are the screen_ texts below. -->
+    <!-- The pop-up after a tap on the flag (REQ-036). The mark is saved already: "Answer later" keeps it without
+         an answer, "Delete mark" deletes it. The last two are for a mark in the list; %1$s is its time. The answers that name a screen are the screen_ texts below. -->
     <string name="mark_question">Marked. What was wrong?</string>
-    <string name="mark_question_skip">Just mark it</string>
-    <string name="mark_question_remove">Remove mark</string>
+    <string name="mark_question_later">Answer later</string>
+    <string name="mark_question_delete">Delete mark</string>
+    <string name="mark_question_at">What was wrong at %1$s?</string>
+    <string name="mark_question_cancel">Cancel</string>
     <string name="mark_answer_stuck">Something is stuck</string>
     <string name="mark_answer_new_distraction">A new distraction</string>
     <string name="mark_answer_something_else">Something else</string>
@@ -65,10 +67,29 @@
     <string name="screen_leaderboard_explanation">The welcome to the week\'s leaderboard. The standings stay in the leaderboard tab.</string>
     <string name="screen_app_prompt">\"Use the app\" prompt</string>
     <string name="screen_app_prompt_explanation">The request to switch to Duolingo\'s own app.</string>
+    <!-- The same screens inside a sentence of the list of marks (REQ-036). -->
+    <string name="screen_daily_quests_in_sentence">the daily quests</string>
+    <string name="screen_chest_reward_in_sentence">the chest</string>
+    <string name="screen_score_progress_in_sentence">the score progress</string>
+    <string name="screen_unit_complete_in_sentence">the completed unit</string>
+    <string name="screen_badge_progress_in_sentence">the monthly badge</string>
+    <string name="screen_legendary_offer_in_sentence">the Legendary offer</string>
+    <string name="screen_friend_achievement_in_sentence">a friend\'s achievement</string>
+    <string name="screen_streak_in_sentence">the streak screen</string>
+    <string name="screen_leaderboard_in_sentence">the leaderboard</string>
+    <string name="screen_app_prompt_in_sentence">the app prompt</string>
     <!-- The menu behind the button over the website (REQ-035). The first text is read out by a screen reader only.
-         The second shows only while the switch for everything is off, and opens the settings. -->
+         The second replaces it while the button has its dot. The third shows only while the switch for
+         everything is off, and opens the settings. The two about failures name one screen or count several (REQ-042). -->
     <string name="menu_open">Skip the Fluff menu</string>
+    <string name="menu_open_waiting">Skip the Fluff menu, something is waiting</string>
     <string name="menu_all_fixes_off">All fixes are off</string>
+    <string name="menu_failure">Skipping failed: %1$s</string>
+    <plurals name="menu_failures">
+        <item quantity="one">Skipping failed for %1$d screen</item>
+        <item quantity="other">Skipping failed for %1$d screens</item>
+    </plurals>
+    <string name="menu_marks">Marks (%1$d)</string>
     <string name="menu_settings">Settings</string>
     <!-- The settings screen (REQ-018). -->
     <string name="settings_title">Settings</string>
@@ -80,6 +101,41 @@
     <string name="settings_during_lessons">During lessons</string>
     <string name="settings_flag">Show the flag</string>
     <string name="settings_flag_explanation">Tap it to mark a problem. Without it, you can still mark one from the menu after the lesson.</string>
+    <!-- The line below a screen's explanation while its switch is on (REQ-042). "Not closed": the screen was hidden,
+         but its button was not pressed. %1$s of a failure is one of the times below. -->
+    <string name="status_not_skipped_yet">Not skipped yet</string>
+    <string name="status_skipped_last_lesson">Last skipped after the last lesson</string>
+    <plurals name="status_skipped">
+        <item quantity="one">Last skipped %1$d lesson ago</item>
+        <item quantity="other">Last skipped %1$d lessons ago</item>
+    </plurals>
+    <string name="status_not_closed_last_lesson">Possibly broken: hidden after the last lesson, but not closed</string>
+    <plurals name="status_not_closed">
+        <item quantity="one">Possibly broken: hidden %1$d lesson ago, but not closed</item>
+        <item quantity="other">Possibly broken: hidden %1$d lessons ago, but not closed</item>
+    </plurals>
+    <string name="status_failed">Failed %1$s. The website may show this screen.</string>
+    <string name="status_failed_new">New: failed %1$s. The website may show this screen.</string>
+    <string name="time_today">today, %1$s</string>
+    <string name="time_yesterday">yesterday, %1$s</string>
+    <string name="time_on_day">%1$s, %2$s</string>
+    <!-- The list of marks (REQ-036). %1$s is the mark's time, the others name what was skipped just before it. -->
+    <string name="marks_title">Marks</string>
+    <string name="marks_delete_all">Delete all</string>
+    <string name="marks_delete_one">Delete the mark at %1$s</string>
+    <string name="marks_after_nothing">%1$s, nothing skipped just before</string>
+    <string name="marks_after">%1$s, just after %2$s</string>
+    <string name="marks_after_several">%1$s, just after %2$s and %3$s</string>
+    <string name="marks_add_answer">Add an answer</string>
+    <string name="marks_none">There are no marks. To mark a problem, tap the flag in a lesson or \"Mark a problem\" in the menu.</string>
+    <plurals name="marks_deleted">
+        <item quantity="one">%1$d mark deleted</item>
+        <item quantity="other">%1$d marks deleted</item>
+    </plurals>
+    <string name="marks_undo">Undo</string>
+    <string name="marks_close_undo">Close</string>
+    <string name="day_today">Today</string>
+    <string name="day_yesterday">Yesterday</string>
     <!-- A toast, shown only when the phone could not write a change of the settings, e.g. because its storage is full. -->
     <string name="settings_not_saved">This setting could not be saved. Check that the phone has free storage.</string>
 </resources>

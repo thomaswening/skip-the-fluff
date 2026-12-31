@@ -4,6 +4,5 @@
   "markers": [
     { "selector": "[data-test='daily-quest-reward-slide']" }
   ],
-  "action": "hide",
-  "possiblyBrokenAfterLessons": 5
+  "action": "hide"
 }

@@ -11,7 +11,11 @@ import io.github.thomaswening.skipthefluff.bridge.EngineMessage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Serializable
@@ -69,7 +73,7 @@ private val storeScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immed
 /**
  * The app's local store. Nothing in it leaves the phone ([REQ-020](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-020)).
  *
- * @param onMarksChanged called with the times of the marks kept, after one was added or removed.
+ * @param onMarksChanged called with the times of the marks kept, after one was added or deletions became final.
  */
 internal class LocalStore(context: Context, private val onMarksChanged: (markTimes: List<Timestamp>) -> Unit) {
     private val document = context.applicationContext.storeDocument
@@ -81,6 +85,10 @@ internal class LocalStore(context: Context, private val onMarksChanged: (markTim
         Log.w(LOG_TAG, "The settings could not be read", notRead)
         AppSettings()
     }
+
+    /** What the fixes did and what the learner marked, now and after each change. Ends if the phone cannot read it. */
+    val fixRecord: Flow<FixRecord> = document.data.map { it.fixRecord }
+        .catch { notRead -> if (notRead is IOException) Log.w(LOG_TAG, "The fix record could not be read", notRead) else throw notRead }
 
     /** Saves [settings], then calls [onResult] with whether that worked. */
     fun saveSettings(settings: AppSettings, onResult: (isSaved: Boolean) -> Unit) {
@@ -95,12 +103,13 @@ internal class LocalStore(context: Context, private val onMarksChanged: (markTim
         }
     }
 
-    /** Marks the current moment, then calls [onResult] with the question to ask about it, or null if the mark was not saved. */
-    fun mark(onResult: (MarkQuestion?) -> Unit) {
+    /** Marks the current moment, then calls [onResult] with the mark, or null if it was not saved. */
+    fun mark(onResult: (Mark?) -> Unit) {
         val time = currentTimestamp()
         storeScope.launch {
-            val record = updatedMarks { it.afterMark(time) }
-            onResult(record?.let { MarkQuestion(it.marks.last().time, it.answersAt(time)) })
+            val record = updatedFixRecord { it.afterMark(time) }
+            if (record != null) reportMarks(record)
+            onResult(record?.marks?.last())
         }
     }
 
@@ -109,17 +118,30 @@ internal class LocalStore(context: Context, private val onMarksChanged: (markTim
         storeScope.launch { onResult(updatedFixRecord { it.afterAnswer(markTime, answer) } != null) }
     }
 
-    /** Removes the mark taken at [markTime], then calls [onResult] with whether that was saved. */
-    fun removeMark(markTime: Timestamp, onResult: (isSaved: Boolean) -> Unit) {
-        storeScope.launch { onResult(updatedMarks { it.afterRemoval(markTime) } != null) }
+    /**
+     * Deletes the marks taken at [markTimes], then calls [onResult] with whether that was saved. Until
+     * [confirmDeletions], [undoDeletion] can bring them back.
+     */
+    fun deleteMarks(markTimes: Set<Timestamp>, onResult: (isSaved: Boolean) -> Unit) {
+        storeScope.launch { onResult(updatedFixRecord { it.afterDeletion(markTimes) } != null) }
     }
 
-    /** As [updatedFixRecord], for a [change] that adds or removes a mark. */
-    private suspend fun updatedMarks(change: (FixRecord) -> FixRecord): FixRecord? {
-        val record = updatedFixRecord(change)
-        if (record != null) onMarksChanged(record.marks.map { it.time })
-        return record
+    /** Brings back [deletedMarks], then calls [onResult] with whether that was saved. */
+    fun undoDeletion(deletedMarks: List<Mark>, onResult: (isSaved: Boolean) -> Unit) {
+        storeScope.launch { onResult(updatedFixRecord { it.afterUndo(deletedMarks) } != null) }
     }
+
+    /** Makes every deletion so far final: whatever is kept beside the deleted marks goes too. */
+    fun confirmDeletions() {
+        storeScope.launch { fixRecord.firstOrNull()?.let(::reportMarks) }
+    }
+
+    /** Notes that the learner has seen which fixes have failed. */
+    fun noteFailuresSeen() {
+        storeScope.launch { updatedFixRecord { it.afterFailuresSeen() } }
+    }
+
+    private fun reportMarks(record: FixRecord) = onMarksChanged(record.marks.map { it.time })
 
     private suspend fun updatedFixRecord(change: (FixRecord) -> FixRecord): FixRecord? =
         updatedDocument { it.copy(fixRecord = change(it.fixRecord)) }?.fixRecord
@@ -132,6 +154,3 @@ internal class LocalStore(context: Context, private val onMarksChanged: (markTim
         null
     }
 }
-
-/** What to ask about the mark taken at [markTime]: the [answers] in the order to show them. */
-internal data class MarkQuestion(val markTime: Timestamp, val answers: List<MarkAnswer>)

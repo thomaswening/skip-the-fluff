@@ -128,7 +128,7 @@ class FixEngineWiringTest {
         const val TEST_FIX_NAME = "wiring-test-prompt"
         const val OTHER_FIX_NAME = "wiring-test-other-prompt"
         const val EXERCISE_MARKERS = """[{"selector":"[data-test^='challenge']"}]"""
-        const val TEST_FIX = """{"requirement":"REQ-005","disputed":false,"markers":[{"selector":"#prompt","text":"Made-up prompt"}],"action":"hide","possiblyBrokenAfterLessons":5}"""
+        const val TEST_FIX = """{"requirement":"REQ-005","disputed":false,"markers":[{"selector":"#prompt","text":"Made-up prompt"}],"action":"hide"}"""
         const val TEST_PAGE = """<!DOCTYPE html><html><body><div id="prompt">Made-up prompt</div></body></html>"""
         const val TEST_LESSON_PAGE = """<!DOCTYPE html><html><body><button id="lesson-close">Made-up close</button></body></html>"""
         val TEST_PAGES = mapOf(WEBSITE_PAGE to TEST_PAGE, OTHER_SITE_PAGE to TEST_PAGE, WEBSITE_LESSON_PAGE to TEST_LESSON_PAGE)

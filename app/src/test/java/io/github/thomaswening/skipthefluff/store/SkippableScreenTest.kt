@@ -35,6 +35,34 @@ class SkippableScreenTest {
         assertEquals(emptyList<File>(), disputedFixes)
     }
 
+    /**
+     * The "possibly broken" of [REQ-042](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-042) compares the two. A fix that hides a screen
+     * without a partner that closes it would always count as broken: give its status a rule of its own first.
+     */
+    @Test
+    fun `REQ-042 every hiding fix has one partner that closes its screen`() {
+        // Act
+        val closingFixCounts = shippedFixes("hide").associateWith { hidingFix ->
+            shippedFixes("press").count { closesScreen(it) && it.substringBeforeLast('-') == hidingFix }
+        }
+
+        // Assert
+        assertEquals(shippedFixes("hide").associateWith { 1 }, closingFixCounts)
+    }
+
+    @Test
+    fun `REQ-042 only the fixes that press close a screen`() {
+        // Act
+        val closingFixes = shippedFixes().map { it.nameWithoutExtension }.filter(::closesScreen)
+
+        // Assert
+        assertEquals(shippedFixes("press").toSet(), closingFixes.toSet())
+    }
+
+    private fun shippedFixes(action: String): List<String> =
+        shippedFixes().filter { Json.parseToJsonElement(it.readText()).jsonObject.getValue("action").jsonPrimitive.content == action }
+            .map { it.nameWithoutExtension }
+
     private fun shippedFixes(): List<File> {
         val files = File("../fixes").listFiles { file -> file.extension == "json" && file.name !in MARKER_FILES }.orEmpty().toList()
         check(files.isNotEmpty()) { "no fix files found: the test must run in app/" }

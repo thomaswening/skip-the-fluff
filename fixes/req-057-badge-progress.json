@@ -4,6 +4,5 @@
   "markers": [
     { "selector": "#root:has([data-test='player-next'], [data-test='stories-player-done'], [data-test='stories-player-continue']) div:has(> img + div > [role='progressbar'] + img[src*='_badge-'])" }
   ],
-  "action": "hide",
-  "possiblyBrokenAfterLessons": 5
+  "action": "hide"
 }

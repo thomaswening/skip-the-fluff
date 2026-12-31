@@ -22,7 +22,7 @@ private val FIX_FILE_NAME = Regex("req-(\\d{3})(-[a-z0-9]+)+\\.json")
 
 private val REQUIREMENT_ID = Regex("REQ-\\d{3}")
 
-private val FIX_FIELDS = setOf("requirement", "disputed", "markers", "action", "possiblyBrokenAfterLessons")
+private val FIX_FIELDS = setOf("requirement", "disputed", "markers", "action")
 private val MARKER_FIELDS = setOf("selector", "text")
 
 /**
@@ -79,10 +79,6 @@ private fun fixProblems(fileName: String, json: Any, requirementIds: Set<String>
         }
     }
     fix["action"]?.let { if (it !in BUILT_ACTIONS) problems += "action must be one of: ${BUILT_ACTIONS.joinToString()}" }
-    fix["possiblyBrokenAfterLessons"]?.let {
-        val count = it as? Int
-        if (count == null || count < 1) problems += "possiblyBrokenAfterLessons must be a whole number of at least 1"
-    }
     return problems
 }
 

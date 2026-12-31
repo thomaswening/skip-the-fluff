@@ -5,6 +5,5 @@
     { "selector": "#overlays > div:has([data-test^='flag-']):has([role='progressbar']) button" },
     { "selector": "#overlays > div:has([data-test^='flag-']):has([role='progressbar'])" }
   ],
-  "action": "press",
-  "possiblyBrokenAfterLessons": 5
+  "action": "press"
 }

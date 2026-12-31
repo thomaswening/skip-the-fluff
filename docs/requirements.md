@@ -1,13 +1,13 @@
 # Skip the Fluff: Verifiable Product Requirements
-Version: 0.22 | 26 December 2026
+Version: 0.23 | 31 December 2026
 
 **Status:**
 
-- Twenty-second version, during phases 3 and 4 of the [roadmap](roadmap.md) (26 December 2026).
+- Twenty-third version, during phases 3 and 4 of the [roadmap](roadmap.md) (31 December 2026).
   Version 0.3 was accepted by Thomas as good enough to design against on 8 November 2026.
   Design decisions are recorded as [ADRs](glossary.md#adr) in [docs/adr](adr/README.md), and the design as a whole in the [architecture overview](architecture.md).
-  This pass settles the menu and the settings: one switch per screen and one for everything ([REQ-018](#req-018)), a flag that can be hidden during a [lesson](glossary.md#lesson) ([REQ-035](#req-035)) and no menu button without a connection ([REQ-044](#req-044)).
-  The pass before added [REQ-057](#req-057), the monthly badge's progress after a lesson.
+  This pass settles the list of marks ([REQ-036](#req-036)) and what the settings say about each screen's [fixes](glossary.md#fix) ([REQ-042](#req-042)).
+  The pass before settled the menu and the settings: one switch per screen and one for everything ([REQ-018](#req-018)), a flag that can be hidden during a [lesson](glossary.md#lesson) ([REQ-035](#req-035)) and no menu button without a connection ([REQ-044](#req-044)).
   Another had the Legendary challenge offer both hidden and declined through its own control ([REQ-052](#req-052)).
   An earlier one let a [debug build](#debug-build) take a picture of the screen at each mark ([REQ-036](#req-036)); a release takes none.
   Another let the learner mark a problem outside a [lesson](glossary.md#lesson) too, until the menu is built ([REQ-035](#req-035), [REQ-036](#req-036)).
@@ -382,10 +382,16 @@ WHILE a lesson is shown, one tap on the menu button ([REQ-035](#req-035)) SHOULD
 Outside a lesson the learner SHOULD be able to mark a problem too, as [REQ-035](#req-035) says.
 The mark SHALL be saved at the tap.
 WHEN it is saved, THEN a pop-up SHALL say so and ask what was wrong, with the answers of a fixed list: each screen that a fix removes, something stuck, a new distraction, something else.
-The learner SHALL be able to close the pop-up without an answer ("Just mark it"), which keeps the mark, and to remove a mark taken by accident, which deletes it.
-AFTER the pop-up is closed, a brief confirmation SHALL show whether the mark was kept or removed.
-AFTER the lesson, the menu button SHALL show that marks are waiting, without a popup or any other interruption.
-The learner reports them from the menu ([REQ-033](#req-033)) or dismisses them.
+The learner SHALL be able to close the pop-up without an answer ("Answer later"), which keeps the mark, and to delete a mark taken by accident ("Delete mark").
+AFTER the pop-up is closed, a brief confirmation SHALL show whether the mark was kept or deleted.
+AFTER the lesson, the menu button SHALL show that marks without an answer are waiting, without a popup or any other interruption.
+WHILE there are marks, the menu SHALL have an entry that opens a list of them.
+Each line of the list SHALL show the mark's time, the screens skipped in the two minutes before it, and its answer.
+In the list the learner SHALL be able to add or change an answer, to delete one mark and to delete all of them.
+WHEN marks are deleted from the list, THEN it SHALL offer to undo that until the learner leaves the list.
+Deleting a mark SHALL delete its answer too.
+The record of the fixes ([REQ-042](#req-042)) SHALL stay.
+The learner reports the marks from the menu ([REQ-033](#req-033)).
 A mark SHALL hold only its time, the status of the fixes at that time ([REQ-042](#req-042)) and the answer, never page content, typed text or a screenshot.
 
 <a id="debug-build"></a>In a debug build, which is made for the project's own testing, a picture belongs to each mark as well:
@@ -393,7 +399,7 @@ A mark SHALL hold only its time, the status of the fixes at that time ([REQ-042]
 - WHEN the learner taps the button, THEN the app SHALL take a picture of what it shows at that moment, without the pop-up.
 - The picture SHALL be named after the time of its mark, and no two marks SHALL have the same time.
 - It SHALL stay in the app's private storage until the maintainer reads it over USB, and SHALL NOT leave the phone in any other way.
-- WHEN a mark is removed or dropped, THEN its picture SHALL be deleted too.
+- WHEN a mark is dropped, or deleted for good, THEN its picture SHALL be deleted too.
 - IF the picture cannot be taken or saved, THEN the mark SHALL be kept without one.
 
 A release SHALL NOT take a picture and SHALL NOT contain the code to take one.
@@ -405,6 +411,9 @@ The debug build can be downloaded by anyone, so its download page SHALL say that
 - **Decided:** asked for by Thomas, 8 November 2026.
   Marking outside a lesson, the pop-up and removing a mark: Thomas, 22 December 2026.
   Pictures in a debug build only: Thomas, 22 December 2026.
+  The list of marks, and that a mark with an answer no longer waits: Thomas, 30 December 2026, after a click dummy.
+- **Rationale for marks with an answer:** they need nothing more from the learner until they are reported.
+  If they counted as waiting, the learner would have to delete them only to clear the dot.
 - **Rationale for the pictures:** Thomas took screenshots by hand and matched them to the marks by the clock in the status bar.
   A picture can show the learner's profile and friends' names, so a release takes none.
 
@@ -564,20 +573,30 @@ An APK installed through [REQ-041](#req-041) is a new release, not code download
 IF a fix no longer matches the website, THEN Skip the Fluff SHALL show the website unchanged for that fix, SHALL NOT crash, and SHALL NOT block the lesson.
 
 <a id="req-042"></a>**REQ-042 — Fix status (SHOULD).**
-Skip the Fluff SHOULD record, on the phone only, how many lessons the learner has completed since each fix last took effect, and SHOULD show this on the settings screen, e.g. "leaderboard popup: last hidden 12 lessons ago".
-Each fix's requirement SHOULD state after how many lessons without effect the fix counts as possibly broken, e.g. 5 for [REQ-005](#req-005), whose prompt appears after every session.
-A lesson during which a fix was switched off ([REQ-018](#req-018)) SHALL NOT count towards it.
-WHEN a fix passes that count, THEN the settings screen and the report ([REQ-033](#req-033)) SHOULD flag it as possibly broken.
+Skip the Fluff SHOULD record, on the phone only, how many lessons the learner has completed since each screen was last skipped, and SHOULD show this at the screen's switch ([REQ-018](#req-018)), e.g. "Last skipped 12 lessons ago".
+A lesson during which the screen's switch was off SHALL NOT count.
+WHILE a screen's switch is off, the settings screen SHALL show no status for it.
+WHEN a screen that has to be closed was hidden but not closed within 5 seconds, THEN the settings screen and the report ([REQ-033](#req-033)) SHOULD flag it as possibly broken, until it is skipped completely again.
 WHEN a fix fails with an error, THEN Skip the Fluff SHOULD record the fix, the time and the kind of error.
-The settings screen and the report SHOULD flag the fix as failed, and AFTER the lesson the menu button ([REQ-035](#req-035)) SHOULD show that something is waiting, as it does for marks ([REQ-036](#req-036)), without a popup or any other interruption.
+The settings screen and the report SHOULD flag the fix's screen as failed, with the time, until the screen is skipped again.
+AFTER the lesson, the menu button ([REQ-035](#req-035)) SHOULD show that a failure is waiting, without a popup or any other interruption, and the menu SHOULD name the screen.
+WHEN the learner taps that entry, THEN the settings screen SHOULD open at that screen and highlight it, and the menu button SHALL no longer show the failure.
 The record SHALL NOT include page content or account data.
 It SHALL leave the phone only inside a report the learner sends themselves ([REQ-033](#req-033)).
 The maintainer can also read the record of a debug build over USB, together with the pictures of its marks ([REQ-036](#req-036)).
 
-- **Rationale:** a fix that has not taken effect for many lessons has probably stopped matching the website ([REQ-025](#req-025)), so the record tells the maintainer which fix to repair first.
+- **Rationale:** the record tells the learner whether a screen is still skipped, and the maintainer which fix to repair first.
   Lessons are counted instead of days because days without use say nothing about a fix (raised by Thomas in his review, 8 November 2026).
 - **Decided:** Thomas, 8 November 2026.
   Failure handling added by Thomas in his review of [ADR-0002](adr/0002-fix-engine.md), 8 November 2026.
+  One status per screen, "hidden but not closed" as the sign of a broken fix, and the way from the menu to a failure: Thomas, 30 December 2026, after a click dummy.
+- **Rationale for "hidden but not closed":** until version 0.23, a fix counted as possibly broken after a number of lessons without effect.
+  The record of the [reference device](glossary.md#reference-device) from 22 to 26 December 2026 showed that no such number fits.
+  Even the "use the app" prompt ([REQ-005](#req-005)) stayed away for 6 to 12 lessons in a row while its fix worked.
+  In the same record, every screen that closed did so within a second.
+  Four times a screen was hidden but not closed, and Thomas marked a problem within 11 seconds each time.
+- **Known limit:** a fix that no longer recognises its screen ([REQ-025](#req-025)) is not flagged.
+  The learner sees the screen again and can mark it ([REQ-036](#req-036)).
 
 ## 9. Licence, naming and distribution
 
@@ -795,3 +814,4 @@ Each decision is recorded, with who took it and when, in the requirement or open
 | 0.20 | 24 Dec 2026 | Phase 3 | Changes [REQ-052](#req-052): where hiding the Legendary offer would leave the learner stuck, its own decline control is pressed; the requirement no longer says that this happens instead of hiding. The offer is hidden too, as [REQ-012](#req-012) allows, because pressing alone could show it for a moment. Decided by Thomas, 24 December 2026. |
 | 0.21 | 25 Dec 2026 | Phase 3 | Adds [REQ-057](#req-057): the screen with the progress towards the month's badge after a lesson is not shown; its own continue control is pressed where hiding leaves the learner stuck. Not disputed: the progress shows on the quests page. Seen and decided by Thomas, 22 December 2026; recorded in [OPEN-A](#open-a), with the chest reward of [REQ-051](#req-051) seen the same day. |
 | 0.22 | 26 Dec 2026 | Phase 4 | Changes [REQ-018](#req-018): one switch per screen instead of one per fix, a switch for everything that shows the others as off and brings the learner's choices back, and an explanation below each switch. Changes [REQ-035](#req-035): the menu has an entry that marks a problem, and the button can be hidden during a lesson. Changes [REQ-044](#req-044): no menu button on the no-connection screen. Changes [REQ-042](#req-042): lessons during which a fix was switched off do not count. [REQ-036](#req-036) names the pop-up's button "Just mark it". Adds [REQ-058](#req-058) (COULD): a picture with a mark in a release, left out for now. Decided by Thomas, 25 December 2026, from five real cases and a click dummy; how the switches look while everything is off, 26 December 2026. |
+| 0.23 | 31 Dec 2026 | Phase 4 | Changes [REQ-036](#req-036): the menu opens a list of the marks, in which the learner adds or changes an answer and deletes one mark or all, with an undo; only a mark without an answer counts as waiting; "Just mark it" becomes "Answer later". Changes [REQ-042](#req-042): the status belongs to a screen instead of a fix; a screen is possibly broken when it was hidden but not closed within 5 seconds, no longer after a number of lessons without effect; the menu names a failed screen and leads to it. Decided by Thomas, 30 December 2026, after a click dummy. |
