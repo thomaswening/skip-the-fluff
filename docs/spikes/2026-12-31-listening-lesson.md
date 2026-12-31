@@ -99,7 +99,7 @@ Thomas believes the outro is the same in every lesson of a course. The three les
 ## Suspected, not shown
 
 - The intro's drawing could be hidden from the intro until the first clip starts. The clips are drawn in the same place, so it would have to come back in time. The [fix engine](../glossary.md#fix-engine) cannot show something again today.
-- Hiding the outro's picture would leave an empty screen for the 3 to 4 seconds in which the website saves the lesson.
+- The outro's picture could be hidden while the website saves the lesson. A waiting indicator of Skip the Fluff's own could show in its place for those 3 to 4 seconds. The app draws nothing over a lesson screen for a fix today, so this is new.
 - With the progress bar as a sign, the jump in the outro could come before its sound starts.
 
 ## Not tested
@@ -121,11 +121,12 @@ The intro and the outro can be skipped, but not with the two actions the fix eng
 | **A new action that jumps the sound to its end** (found in this spike) | recommended: the website moves on by itself. The intro's drawing needs hiding as well |
 | Move [REQ-010](../requirements.md#req-010) to a later release or withdraw it | not needed |
 
-[REQ-012](../requirements.md#req-012) allows only hiding and pressing today, so it would have to allow this third action. Like a press, the jump makes the website move on and, in the outro, save the lesson sooner. That decision is Thomas's and is open. A fix built this way should meet these conditions:
+[REQ-012](../requirements.md#req-012) allows only hiding and pressing today. Like a press, the jump makes the website move on and, in the outro, save the lesson sooner. Thomas decided on 31 December 2026 to allow this third action for the intro and the outro. The requirements change in a pull request of their own. A fix built this way should meet these conditions:
 
 1. It jumps only in the intro and the outro, never in a clip or an exercise. IF it cannot tell which screen is shown, THEN it does nothing.
 2. It jumps as the sound starts, so that the learner hears next to nothing (Thomas, 31 December 2026).
 3. The intro's drawing does not show behind the first exercise. The first clip shows its drawing as usual.
 4. It never mutes a sound.
-5. IF the jump fails, THEN the intro or outro plays as it does today.
-6. The learner may tap at any time. A fix that forbids tapping is not acceptable (Thomas, 31 December 2026).
+5. The outro's picture is not shown. While the website saves the lesson, the learner sees a waiting indicator, because a silent, still picture looks broken (Thomas, 31 December 2026). It goes as soon as the next screen comes. IF none comes, THEN the website's own screen shows again, so that the learner is never stuck behind it.
+6. IF the jump fails, THEN the intro or outro plays as it does today.
+7. The learner may tap at any time. A fix that forbids tapping is not acceptable (Thomas, 31 December 2026).
