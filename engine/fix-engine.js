@@ -10,6 +10,8 @@
  * @typedef {object} Marker
  * @property {string} selector
  * @property {string} [text]
+ * @property {boolean} [visible] true: a matching element must be visible; false: one must be on the page, but none visible
+ *   ([ADR-0008](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/adr/0008-ending-audio.md), point 6)
  */
 
 /**
@@ -18,7 +20,10 @@
  * @property {string} requirement the ID of the requirement the fix implements
  * @property {boolean} disputed
  * @property {Marker[]} markers all of them must match before the fix acts
- * @property {"hide" | "press"} action
+ * @property {"hide" | "press" | "endAudio"} action
+ * @property {string} [audio] only with `endAudio`: a part of the sound's address
+ * @property {string[]} [cover] only with `endAudio`: selectors of the elements to make transparent
+ * @property {boolean} [waitingIndicator] only with `endAudio`: whether an indicator shows until the next screen comes
  */
 
 /**
@@ -31,6 +36,26 @@
  * the screen it was clicked for. Several fixes may name the same control, such as the one continue button below all the
  * screens after a lesson. A passed screen can stay in the page below a new control, as at the end of a story.
  * @typedef {WeakMap<Element, Set<string>>} PressRecord
+ */
+
+/**
+ * The part of the screen an `endAudio` fix acts on, as the engine last saw it
+ * ([ADR-0008](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/adr/0008-ending-audio.md)). Times are those of `performance.now()`.
+ * @typedef {object} AudioScreen
+ * @property {number | undefined} shownSince since when the fix's markers match without a break; undefined while they do not
+ * @property {number | undefined} audioEndedAt when the fix ended this screen's sound; undefined before that
+ * @property {CSSStyleSheet} coverSheet empty while nothing is covered
+ * @property {HTMLElement | undefined} waitingIndicator undefined while none is shown
+ */
+
+/**
+ * An `endAudio` fix with its screen.
+ * @typedef {{ fix: NamedFix, screen: AudioScreen }} AudioFix
+ */
+
+/**
+ * The players the website has started and the engine has not made up its mind about, each with the time of its start.
+ * @typedef {Map<HTMLMediaElement, number>} StartedSounds
  */
 
 /**
@@ -62,6 +87,48 @@ const MessageType = Object.freeze({
   LESSON_ENDED: "lessonEnded",
 });
 
+/** How long the page must show the intro or the outro without a break before its sound is ended ([ADR-0008](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/adr/0008-ending-audio.md), point 1). */
+const STEADY_MS = 50;
+
+/** How long the engine looks at a sound after its start, and covers a screen whose sound has not been ended ([ADR-0008](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/adr/0008-ending-audio.md), points 1 and 4). */
+const DECISION_LIMIT_MS = 1000;
+
+/** How long a screen stays covered after its sound was ended if no next screen comes ([REQ-010](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-010)). */
+const NEXT_SCREEN_LIMIT_MS = 10_000;
+
+/** How often the engine looks at the page while a sound waits for its decision. */
+const DECISION_INTERVAL_MS = 10;
+
+/** A player further into its sound than this, in seconds, resumes it rather than starts it. */
+const START_TOLERANCE_SECONDS = 0.5;
+
+/** How much of an ended sound is left to play, in seconds, so that the website still notices its end. */
+const AUDIO_REST_SECONDS = 0.05;
+
+/** How far, in seconds, a loaded sound's seekable end may fall short of its duration. */
+const SEEKABLE_TOLERANCE_SECONDS = 0.1;
+
+/** Marks the waiting indicator's element, which holds the ring in a shadow tree, out of reach of the website's styles. */
+const WAITING_INDICATOR_ATTRIBUTE = "data-skip-the-fluff-waiting";
+
+/**
+ * A grey that stands out from the website's light and its dark background. The host's declarations are important, because
+ * a rule of the website for every `div` would win over them otherwise.
+ */
+const WAITING_INDICATOR_STYLE = `
+  :host {
+    position: fixed !important; inset: 0 !important; z-index: 2147483647 !important;
+    display: grid !important; place-items: center !important;
+    pointer-events: none !important;
+  }
+  div {
+    width: 40px; height: 40px; box-sizing: border-box;
+    border: 4px solid #808080; border-top-color: transparent; border-radius: 50%;
+    animation: turn 1s linear infinite;
+  }
+  @keyframes turn { to { transform: rotate(360deg); } }
+`;
+
 /** The kind of error reported for a value thrown that is not an Error. */
 const UNKNOWN_ERROR_KIND = "unknown";
 
@@ -71,7 +138,10 @@ const UNKNOWN_ERROR_KIND = "unknown";
  */
 function startFixEngine(configuration) {
   const appChannel = findAppChannel();
-  const activeFixes = [...configuration.fixes];
+  const activeFixes = configuration.fixes.filter((fix) => fix.action !== "endAudio");
+  const audioFixes = configuration.fixes.filter((fix) => fix.action === "endAudio").map((fix) => ({ fix, screen: newAudioScreen() }));
+  /** @type {StartedSounds} */
+  const startedSounds = new Map();
   const lessonState = { isShown: false };
   /** @type {PressRecord} */
   const pressRecord = new WeakMap();
@@ -80,7 +150,16 @@ function startFixEngine(configuration) {
   const checkPage = () => {
     reportLessonChange(configuration.lessonMarkers, lessonState, appChannel);
     applyFixes(configuration.exerciseMarkers, activeFixes, pressRecord, appChannel);
+    checkAudioScreens();
   };
+  const checkAudioScreens = () => {
+    if (!isHtmlStillArriving()) {
+      applyAudioFixes(configuration.exerciseMarkers, audioFixes, startedSounds, checkAudioScreens, appChannel);
+    }
+  };
+  if (audioFixes.length > 0) {
+    watchStartedSounds(startedSounds, checkAudioScreens);
+  }
   // Tagging an element is a change too. It starts one more round, which finds nothing new to tag.
   const observer = new MutationObserver(checkPage);
   observer.observe(document, { childList: true, subtree: true, attributes: true, characterData: true });
@@ -173,13 +252,254 @@ function applyFixSafely(fix, activeFixes, pressRecord, appChannel) {
 }
 
 /**
+ * The screen of an `endAudio` fix before the page has shown it.
+ * @returns {AudioScreen}
+ */
+function newAudioScreen() {
+  const coverSheet = new CSSStyleSheet();
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, coverSheet];
+  return { shownSince: undefined, audioEndedAt: undefined, coverSheet, waitingIndicator: undefined };
+}
+
+/**
+ * Wraps the browser's `play`, through which the website starts every sound, since its players are not on the page
+ * ([ADR-0008](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/adr/0008-ending-audio.md), point 2). The website's call always goes through unchanged.
+ * While a started sound waits for its decision, `checkAudioScreens` runs every few milliseconds.
+ * @param {StartedSounds} startedSounds changed: each sound started from its beginning is added
+ * @param {() => void} checkAudioScreens removes a sound from `startedSounds` once it is ended
+ */
+function watchStartedSounds(startedSounds, checkAudioScreens) {
+  let isLooking = false;
+  const lookAgain = () => {
+    forgetOldSounds(startedSounds);
+    isLooking = startedSounds.size > 0;
+    if (isLooking) {
+      setTimeout(lookAgain, DECISION_INTERVAL_MS);
+      checkAudioScreens();
+    }
+  };
+  const originalPlay = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function play() {
+    try {
+      startedSounds.delete(this);
+      if (this.ended || this.currentTime < START_TOLERANCE_SECONDS) {
+        startedSounds.set(this, performance.now());
+      }
+      if (!isLooking) {
+        isLooking = true;
+        setTimeout(lookAgain, DECISION_INTERVAL_MS);
+      }
+    } catch {
+      // The sound must play whatever happens here.
+    }
+    return originalPlay.call(this);
+  };
+}
+
+/**
+ * Leaves the sounds alone that were stopped, or started longer ago than the engine looks at them.
+ * @param {StartedSounds} startedSounds changed
+ */
+function forgetOldSounds(startedSounds) {
+  for (const [sound, startedAt] of startedSounds) {
+    if (sound.paused || performance.now() - startedAt > DECISION_LIMIT_MS) {
+      startedSounds.delete(sound);
+    }
+  }
+}
+
+/**
+ * Runs every `endAudio` fix once. A fix that throws is removed, and its screen shows as the website draws it.
+ * @param {Marker[]} exerciseMarkers
+ * @param {AudioFix[]} audioFixes changed: each screen as it is now; a failed fix is removed
+ * @param {StartedSounds} startedSounds changed: an ended sound is removed
+ * @param {() => void} checkAudioScreens called again when a time limit is reached
+ * @param {AppChannel | undefined} appChannel
+ */
+function applyAudioFixes(exerciseMarkers, audioFixes, startedSounds, checkAudioScreens, appChannel) {
+  if (audioFixes.length === 0) {
+    return;
+  }
+  const isExerciseVisible = isExerciseVisibleOrUnknown(exerciseMarkers);
+  for (const audioFix of [...audioFixes]) {
+    const { fix, screen } = audioFix;
+    try {
+      updateAudioScreen(fix, screen, isExerciseVisible, checkAudioScreens);
+      if (endAudioOf(fix, screen, startedSounds, checkAudioScreens)) {
+        sendToApp(appChannel, { type: MessageType.FIX_TOOK_EFFECT, fix: fix.name });
+      }
+      drawAudioScreen(fix, screen);
+    } catch (error) {
+      audioFixes.splice(audioFixes.indexOf(audioFix), 1);
+      uncover(screen);
+      sendToApp(appChannel, { type: MessageType.FIX_FAILED, fix: fix.name, errorKind: errorKindOf(error) });
+    }
+  }
+}
+
+/**
+ * Notes whether the page shows the fix's screen. An exercise that follows a screen whose sound was ended keeps
+ * that in mind: the intro's drawing plays on behind the first exercise
+ * ([ADR-0008](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/adr/0008-ending-audio.md), point 4).
+ * @param {NamedFix} fix
+ * @param {AudioScreen} screen changed
+ * @param {boolean} isExerciseVisible
+ * @param {() => void} checkAudioScreens
+ */
+function updateAudioScreen(fix, screen, isExerciseVisible, checkAudioScreens) {
+  const isShown = !isExerciseVisible && fix.markers.every(isMatched);
+  if (isShown && screen.shownSince === undefined) {
+    screen.shownSince = performance.now();
+    screen.audioEndedAt = undefined;
+    setTimeout(checkAudioScreens, DECISION_LIMIT_MS);
+  } else if (!isShown) {
+    screen.shownSince = undefined;
+    screen.audioEndedAt = isExerciseVisible ? screen.audioEndedAt : undefined;
+  }
+}
+
+/**
+ * Moves the screen's sound to its end if the page has shown the screen for long enough since the sound started
+ * ([REQ-012](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-012)).
+ * @param {NamedFix} fix
+ * @param {AudioScreen} screen changed when a sound is ended
+ * @param {StartedSounds} startedSounds changed: the ended sound is removed
+ * @param {() => void} checkAudioScreens
+ * @returns {boolean} whether a sound was ended
+ */
+function endAudioOf(fix, screen, startedSounds, checkAudioScreens) {
+  const shownSince = screen.shownSince;
+  if (shownSince === undefined) {
+    return false;
+  }
+  const now = performance.now();
+  const sound = [...startedSounds].find(
+    ([player, startedAt]) => now - Math.max(startedAt, shownSince) >= STEADY_MS && isAudioOf(fix, player) && canJumpToEnd(player),
+  )?.[0];
+  if (sound === undefined) {
+    return false;
+  }
+  startedSounds.delete(sound);
+  sound.currentTime = sound.duration - AUDIO_REST_SECONDS;
+  screen.audioEndedAt = now;
+  setTimeout(checkAudioScreens, NEXT_SCREEN_LIMIT_MS);
+  return true;
+}
+
+/**
+ * Whether the player plays a sound from the address the fix names.
+ * @param {NamedFix} fix
+ * @param {HTMLMediaElement} player
+ * @returns {boolean}
+ */
+function isAudioOf(fix, player) {
+  return !player.paused && fix.audio !== undefined && player.currentSrc.includes(fix.audio);
+}
+
+/**
+ * Whether the sound has loaded far enough to be moved to its end.
+ * @param {HTMLMediaElement} player
+ * @returns {boolean}
+ */
+function canJumpToEnd(player) {
+  const { duration, seekable } = player;
+  return Number.isFinite(duration) && seekable.length > 0 && seekable.end(seekable.length - 1) >= duration - SEEKABLE_TOLERANCE_SECONDS;
+}
+
+/**
+ * Covers the screen or shows it, and adds or removes the waiting indicator
+ * ([ADR-0008](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/adr/0008-ending-audio.md), points 4 and 5).
+ * @param {NamedFix} fix
+ * @param {AudioScreen} screen changed: the cover and the indicator
+ */
+function drawAudioScreen(fix, screen) {
+  if (!isToBeCovered(screen)) {
+    uncover(screen);
+    return;
+  }
+  const isWaiting = fix.waitingIndicator === true && screen.shownSince !== undefined && screen.audioEndedAt !== undefined;
+  cover(fix, screen);
+  if (!isWaiting) {
+    removeWaitingIndicator(screen);
+  } else if (screen.waitingIndicator === undefined) {
+    screen.waitingIndicator = newWaitingIndicator();
+    document.body.append(screen.waitingIndicator);
+  }
+}
+
+/**
+ * Before its sound is ended, a screen is covered for a moment only. Afterwards, it is covered until the next screen has
+ * come, and longer while that is an exercise.
+ * @param {AudioScreen} screen
+ * @returns {boolean}
+ */
+function isToBeCovered({ shownSince, audioEndedAt }) {
+  const now = performance.now();
+  if (audioEndedAt === undefined) {
+    return shownSince !== undefined && now - shownSince < DECISION_LIMIT_MS;
+  }
+  return shownSince === undefined || now - audioEndedAt < NEXT_SCREEN_LIMIT_MS;
+}
+
+/**
+ * Makes the fix's elements transparent. Unlike hiding, this keeps their place and size, so the website's drawing
+ * carries on, and the engine still counts them as visible. Throws on an invalid selector.
+ * @param {NamedFix} fix
+ * @param {AudioScreen} screen changed: its cover
+ */
+function cover(fix, screen) {
+  if (screen.coverSheet.cssRules.length > 0) {
+    return;
+  }
+  const selector = (fix.cover ?? []).join(", ");
+  document.querySelector(selector);
+  screen.coverSheet.replaceSync(`${selector} { opacity: 0 !important; transition: none !important; }`);
+}
+
+/**
+ * Shows the screen as the website draws it.
+ * @param {AudioScreen} screen changed: its cover and its indicator
+ */
+function uncover(screen) {
+  if (screen.coverSheet.cssRules.length > 0) {
+    screen.coverSheet.replaceSync("");
+  }
+  removeWaitingIndicator(screen);
+}
+
+/**
+ * @param {AudioScreen} screen changed
+ */
+function removeWaitingIndicator(screen) {
+  screen.waitingIndicator?.remove();
+  screen.waitingIndicator = undefined;
+}
+
+/**
+ * A turning ring in the middle of the screen that lets every tap through.
+ * @returns {HTMLElement}
+ */
+function newWaitingIndicator() {
+  const indicator = document.createElement("div");
+  indicator.setAttribute(WAITING_INDICATOR_ATTRIBUTE, "");
+  indicator.setAttribute("role", "status");
+  indicator.setAttribute("aria-label", "Saving the lesson");
+  const shadow = indicator.attachShadow({ mode: "open" });
+  const styleSheet = new CSSStyleSheet();
+  styleSheet.replaceSync(WAITING_INDICATOR_STYLE);
+  shadow.adoptedStyleSheets = [styleSheet];
+  shadow.append(document.createElement("div"));
+  return indicator;
+}
+
+/**
  * Hides the elements of the fix's first marker when all its markers match.
  * @param {NamedFix} fix
  * @returns {number} how many elements were hidden that were not hidden before
  */
 function applyHideFix(fix) {
   const matchesPerMarker = fix.markers.map(matchingElements);
-  if (matchesPerMarker.some((matches) => matches.length === 0)) {
+  if (!fix.markers.every(isMatched)) {
     return 0;
   }
   const elementsToHide = matchesPerMarker[0].filter((element) => !element.hasAttribute(HIDDEN_ATTRIBUTE));
@@ -202,7 +522,7 @@ function applyHideFix(fix) {
  */
 function applyPressFix(fix, pressRecord) {
   const matchesPerMarker = fix.markers.map(matchingElements);
-  if (matchesPerMarker.some((matches) => matches.length === 0)) {
+  if (!fix.markers.every(isMatched)) {
     return 0;
   }
   const controls = matchesPerMarker[0];
@@ -223,6 +543,19 @@ function applyPressFix(fix, pressRecord) {
     control.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
   }
   return 1;
+}
+
+/**
+ * Whether the page shows what the marker asks for, its visibility included.
+ * @param {Marker} marker
+ * @returns {boolean}
+ */
+function isMatched(marker) {
+  const matches = matchingElements(marker);
+  if (matches.length === 0 || marker.visible === undefined) {
+    return matches.length > 0;
+  }
+  return matches.some(isVisible) === marker.visible;
 }
 
 /**

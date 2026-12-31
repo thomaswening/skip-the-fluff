@@ -51,12 +51,12 @@ class SkippableScreenTest {
     }
 
     @Test
-    fun `REQ-042 only the fixes that press close a screen`() {
+    fun `REQ-042 only the fixes that press or end a sound close a screen`() {
         // Act
         val closingFixes = shippedFixes().map { it.nameWithoutExtension }.filter(::closesScreen)
 
         // Assert
-        assertEquals(shippedFixes("press").toSet(), closingFixes.toSet())
+        assertEquals((shippedFixes("press") + shippedFixes("endAudio")).toSet(), closingFixes.toSet())
     }
 
     private fun shippedFixes(action: String): List<String> =

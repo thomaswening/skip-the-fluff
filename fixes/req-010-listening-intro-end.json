@@ -1,0 +1,16 @@
+{
+  "requirement": "REQ-010",
+  "disputed": false,
+  "markers": [
+    { "selector": "[data-test='quit-button']", "visible": true },
+    { "selector": "img[src*='/duoRadio/titleCards/']", "visible": true },
+    { "selector": "img[src*='/duoRadio/controls/']", "visible": false },
+    { "selector": "[role='progressbar'][aria-valuenow='0']" }
+  ],
+  "action": "endAudio",
+  "audio": "mixed_audio",
+  "cover": [
+    "div:has(> div > img[src*='/duoRadio/titleCards/']) > div > canvas",
+    "img[src*='/duoRadio/titleCards/']"
+  ]
+}

@@ -9,5 +9,14 @@ module.exports = defineConfig({
   testMatch: "*.spec.js",
   forbidOnly: true,
   reporter: [["list"]],
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    {
+      name: "chromium",
+      use: {
+        ...devices["Desktop Chrome"],
+        // The app lets the website play sounds without a tap too (REQ-038).
+        launchOptions: { args: ["--autoplay-policy=no-user-gesture-required"] },
+      },
+    },
+  ],
 });

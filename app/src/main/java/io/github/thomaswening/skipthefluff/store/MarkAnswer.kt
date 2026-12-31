@@ -42,6 +42,9 @@ internal enum class MarkAnswer(val screen: SkippableScreen? = null) {
     @SerialName("appPrompt")
     APP_PROMPT(SkippableScreen.APP_PROMPT),
 
+    @SerialName("listeningLesson")
+    LISTENING_LESSON(SkippableScreen.LISTENING_LESSON),
+
     @SerialName("stuck")
     STUCK,
 

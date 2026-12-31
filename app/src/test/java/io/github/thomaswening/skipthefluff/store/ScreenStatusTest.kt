@@ -67,6 +67,19 @@ class ScreenStatusTest {
     }
 
     @Test
+    fun `REQ-042 a listening lesson's ended intro is a skip without a second fix`() {
+        // Arrange
+        val record = FixRecord()
+            .afterMessage(EngineMessage.FixTookEffect("req-010-listening-intro-end"), NOON)
+
+        // Act
+        val status = record.statusOf(SkippableScreen.LISTENING_LESSON, NOW)
+
+        // Assert
+        assertEquals(ScreenStatus.Skipped(lessonsSince = 0), status)
+    }
+
+    @Test
     fun `REQ-042 a hidden screen that was never closed is possibly broken`() {
         // Arrange
         val record = FixRecord()

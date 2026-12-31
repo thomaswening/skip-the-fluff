@@ -88,7 +88,7 @@ Fixed labels after an entry relate it to others: **Kind of** names the broader t
 - Defined in: [requirements.md, REQ-013](requirements.md#req-013)
 - Decided: Thomas, 21 December 2026, that a story counts as a lesson.
 
-<a id="marker"></a>**marker** *(project)*: one thing a [fix](#fix) requires to be on the page before it acts: an element selector, optionally with text the element must contain. A fix acts only when all its markers match. Example: `[data-test='app-promo']` with the text "Get the app" (made up) ([ADR-0002](adr/0002-fix-engine.md)).
+<a id="marker"></a>**marker** *(project)*: one thing a [fix](#fix) requires to be on the page before it acts: an element selector, optionally with text the element must contain, or with whether it must be visible. A fix acts only when all its markers match. Example: `[data-test='app-promo']` with the text "Get the app" (made up) ([ADR-0002](adr/0002-fix-engine.md)).
 
 <a id="non-exercise-screen"></a>**non-exercise screen** *(project)*: any screen in or around a lesson that is not an [exercise](#exercise): intros, vocabulary previews, celebrations, animations, prompts and promotions. Example: the unit-completion animation ([REQ-009](requirements.md#req-009)).
 

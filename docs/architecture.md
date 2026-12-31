@@ -55,7 +55,7 @@ Everything the app sends to a third party goes through the learner: reports leav
 ## 4. Solution strategy
 
 1. **A thin native shell around Android's WebView.** The app is one window that shows the website full screen, plus a few screens of its own. It relies on documented WebView settings for navigation, microphone, audio and [autofill](glossary.md#autofill), not on workarounds ([ADR-0001](adr/0001-android-webview.md)).
-2. **Fixes are data, applied by one engine.** One JavaScript engine is injected before the website's own scripts. It reads one JSON file per fix and can only hide an element or press one named control ([ADR-0002](adr/0002-fix-engine.md)). A third action, for a listening lesson's intro and outro only, ends their sound early. It is decided but not built yet ([ADR-0008](adr/0008-ending-audio.md)).
+2. **Fixes are data, applied by one engine.** One JavaScript engine is injected before the website's own scripts. It reads one JSON file per fix and can only hide an element or press one named control ([ADR-0002](adr/0002-fix-engine.md)). A third action, for a listening lesson's intro and outro only, ends their sound early, covers their drawing and shows a waiting indicator after the outro ([ADR-0008](adr/0008-ending-audio.md)).
 3. **One guard, in one place.** The exercise guard sits in the engine, in front of every fix. No fix can leave it out ([ADR-0002](adr/0002-fix-engine.md)).
 4. **The page tells the app what happens, never what it shows.** Four short messages (a fix took effect, a fix failed, a lesson started, a lesson ended) are the only data that crosses from the page to the app ([ADR-0002](adr/0002-fix-engine.md)).
 5. **Keep the page alive instead of saving it.** The window is never rebuilt and the [renderer process](glossary.md#renderer-process) keeps the app's priority in the background ([ADR-0003](adr/0003-lesson-survives-switch.md)).
@@ -169,6 +169,8 @@ sequenceDiagram
     Eng->>Eng: no fix acts
   end
 ```
+
+A listening lesson's intro and outro need more than a look at each change of the page, because the website's sound players are not on it. While one of their two fixes is switched on, the engine also wraps the browser's `play`, notes each sound the website starts, and looks at the page every 10 milliseconds until it has decided about that sound, for 1 second at most ([ADR-0008](adr/0008-ending-audio.md)).
 
 The app reads the settings before it loads the first page, because the script holds only the switched-on fixes. When the learner leaves the settings after a change of what is skipped, the app exchanges the script for one with the new list of fixes and reloads the website ([REQ-018](requirements.md#req-018)). Settings cannot be opened during a lesson, so the reload never ends one.
 

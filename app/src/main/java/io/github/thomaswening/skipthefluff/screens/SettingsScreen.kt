@@ -252,6 +252,7 @@ private val SkippableScreen.Place.title: Int
     get() = when (this) {
         SkippableScreen.Place.AFTER_LESSON -> R.string.settings_after_lesson
         SkippableScreen.Place.LEARNING_PATH -> R.string.settings_learning_path
+        SkippableScreen.Place.DURING_LESSON -> R.string.settings_skip_during_lesson
     }
 
 private val SkippableScreen.explanation: Int
@@ -266,4 +267,5 @@ private val SkippableScreen.explanation: Int
         SkippableScreen.STREAK -> R.string.screen_streak_explanation
         SkippableScreen.LEADERBOARD -> R.string.screen_leaderboard_explanation
         SkippableScreen.APP_PROMPT -> R.string.screen_app_prompt_explanation
+        SkippableScreen.LISTENING_LESSON -> R.string.screen_listening_lesson_explanation
     }

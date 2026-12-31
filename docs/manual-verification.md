@@ -12,6 +12,7 @@ What still waits for the phone, updated after each learning session. The record 
 | The streak screen | [REQ-007](requirements.md#req-007) | 3 of 5 | The first [lesson](glossary.md#lesson) on two more days, of any kind. The story as a day's first lesson passed on 31 December 2026. |
 | A friend's achievement | [REQ-054](requirements.md#req-054) | 0 of 5 | The count starts anew with the repaired [fix](glossary.md#fix) of 31 December 2026: the hidden notification kept the [learning path](glossary.md#learning-path) from scrolling. The next time: does the path scroll? |
 | The monthly badge's progress | [REQ-057](requirements.md#req-057) | 1 of 5 | Seen at 40 and at 50 of 70 quests, so it probably comes with every tenth completed daily quest. Still to see: another month's badge, and whether earning the badge brings a screen of its own. |
+| A listening lesson's intro and outro | [REQ-010](requirements.md#req-010) | 0 of 5 | Five listening lessons. In each: the lesson opens with its first [exercise](glossary.md#exercise), no drawing plays behind it, every clip shows its drawing and is heard in full, and a turning ring shows between the last exercise and the lesson summary. |
 
 ## How a check is recorded
 
