@@ -117,7 +117,7 @@ On 21 December 2026 Thomas settled the scope of the first release. [REQ-008](req
 A fix is built only after Thomas has seen its screen in the debug app and taken a screenshot, as [OPEN-A](requirements.md#open-a) already asks for new screens. Its [markers](glossary.md#marker) and its [test page](glossary.md#test-page) come from that screen in DevTools on the reference device ([ADR-0007](adr/0007-testing-fixes.md), point 2). Thomas decided this on 12 November 2026: by then he had seen only the "use the app" prompt in the debug app, none of the screens above.
 
 - Requirements: [REQ-006](requirements.md#req-006), [REQ-007](requirements.md#req-007), [REQ-010](requirements.md#req-010), [REQ-011](requirements.md#req-011), [REQ-050](requirements.md#req-050), [REQ-051](requirements.md#req-051), [REQ-052](requirements.md#req-052), [REQ-053](requirements.md#req-053); [REQ-008](requirements.md#req-008) and [REQ-009](requirements.md#req-009) withdrawn
-- Resolves: [OPEN-L](requirements.md#open-l), with a spike (done 31 December 2026)
+- Resolves: [OPEN-L](requirements.md#open-l), with a spike (done 31 December 2026); how the engine ends a sound ([ADR-0008](adr/0008-ending-audio.md))
 - Needs: [OPEN-A](requirements.md#open-a), one screen at a time; collected continuously
 
 ### Phase 4: Menu, settings and reports

@@ -1,9 +1,9 @@
 # Skip the Fluff: Verifiable Product Requirements
-Version: 0.24 | 31 December 2026
+Version: 0.25 | 31 December 2026
 
 **Status:**
 
-- Twenty-fourth version, during phases 3 and 4 of the [roadmap](roadmap.md) (31 December 2026).
+- Twenty-fifth version, during phases 3 and 4 of the [roadmap](roadmap.md) (31 December 2026).
   Version 0.3 was accepted by Thomas as good enough to design against on 8 November 2026.
   Design decisions are recorded as [ADRs](glossary.md#adr) in [docs/adr](adr/README.md), and the design as a whole in the [architecture overview](architecture.md).
   This pass settles how the intro and outro of a listening [lesson](glossary.md#lesson) are skipped ([REQ-010](#req-010), [REQ-012](#req-012)).
@@ -168,7 +168,7 @@ The end of the intro introduces the lesson's topic; it is skipped too.
   A mute carried over to the next clip in a trial.
   Saving takes the website 3 to 4 seconds, for which a still, silent outro looks broken.
 - **Decided:** ending the audio, skipping the whole intro, the waiting indicator and tapping at any time by Thomas, 31 December 2026 ([OPEN-L](#open-l)).
-  The limits of 0.2 and 10 seconds are Claude's proposal.
+  The limits of 0.2 and 10 seconds were proposed by Claude and confirmed by Thomas the same day.
 
 <a id="req-011"></a>**REQ-011 — Further distractions (SHOULD).**
 Further non-exercise screens that Thomas identifies from screenshots taken during use SHOULD be removed.
@@ -831,3 +831,4 @@ Each decision is recorded, with who took it and when, in the requirement or open
 | 0.22 | 26 Dec 2026 | Phase 4 | Changes [REQ-018](#req-018): one switch per screen instead of one per fix, a switch for everything that shows the others as off and brings the learner's choices back, and an explanation below each switch. Changes [REQ-035](#req-035): the menu has an entry that marks a problem, and the button can be hidden during a lesson. Changes [REQ-044](#req-044): no menu button on the no-connection screen. Changes [REQ-042](#req-042): lessons during which a fix was switched off do not count. [REQ-036](#req-036) names the pop-up's button "Just mark it". Adds [REQ-058](#req-058) (COULD): a picture with a mark in a release, left out for now. Decided by Thomas, 25 December 2026, from five real cases and a click dummy; how the switches look while everything is off, 26 December 2026. |
 | 0.23 | 31 Dec 2026 | Phase 4 | Changes [REQ-036](#req-036): the menu opens a list of the marks, in which the learner adds or changes an answer and deletes one mark or all, with an undo; only a mark without an answer counts as waiting; "Just mark it" becomes "Answer later". Changes [REQ-042](#req-042): the status belongs to a screen instead of a fix; a screen is possibly broken when it was hidden but not closed within 5 seconds, no longer after a number of lessons without effect; the menu names a failed screen and leads to it. Decided by Thomas, 30 December 2026, after a click dummy. |
 | 0.24 | 31 Dec 2026 | Phase 3 | Resolves [OPEN-L](#open-l) with a [spike](spikes/2026-12-31-listening-lesson.md). Changes [REQ-012](#req-012): Skip the Fluff may end the audio of a listening lesson's intro and outro early, a third kind of action beside hiding and pressing. Changes [REQ-010](#req-010): the whole intro is skipped, its introduction to the topic included; a waiting indicator replaces the outro while the website saves the lesson; clips play in full, nothing is muted and the learner may tap at any time. It no longer says that the intro's audio is the same in every lesson. Decided by Thomas, 31 December 2026. |
+| 0.25 | 31 Dec 2026 | Phase 3 | [REQ-010](#req-010) records that Thomas confirmed the limits of 0.2 and 10 seconds, 31 December 2026. No requirement changes. |
