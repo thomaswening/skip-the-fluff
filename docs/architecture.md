@@ -55,7 +55,7 @@ Everything the app sends to a third party goes through the learner: reports leav
 ## 4. Solution strategy
 
 1. **A thin native shell around Android's WebView.** The app is one window that shows the website full screen, plus a few screens of its own. It relies on documented WebView settings for navigation, microphone, audio and [autofill](glossary.md#autofill), not on workarounds ([ADR-0001](adr/0001-android-webview.md)).
-2. **Fixes are data, applied by one engine.** One JavaScript engine is injected before the website's own scripts. It reads one JSON file per fix and can only hide an element or press one named control ([ADR-0002](adr/0002-fix-engine.md)).
+2. **Fixes are data, applied by one engine.** One JavaScript engine is injected before the website's own scripts. It reads one JSON file per fix and can only hide an element or press one named control ([ADR-0002](adr/0002-fix-engine.md)). A third action, for a listening lesson's intro and outro only, ends their sound early. It is decided but not built yet ([ADR-0008](adr/0008-ending-audio.md)).
 3. **One guard, in one place.** The exercise guard sits in the engine, in front of every fix. No fix can leave it out ([ADR-0002](adr/0002-fix-engine.md)).
 4. **The page tells the app what happens, never what it shows.** Four short messages (a fix took effect, a fix failed, a lesson started, a lesson ended) are the only data that crosses from the page to the app ([ADR-0002](adr/0002-fix-engine.md)).
 5. **Keep the page alive instead of saving it.** The window is never rebuilt and the [renderer process](glossary.md#renderer-process) keeps the app's priority in the background ([ADR-0003](adr/0003-lesson-survives-switch.md)).
@@ -224,6 +224,7 @@ The lesson lives only in the page's JavaScript memory. The app keeps it by never
 | [0005](adr/0005-signing-key.md) | GitHub Actions signs releases with a key held in a protected environment and backed up twice off GitHub | | Accepted |
 | [0006](adr/0006-structure-and-build.md) | The app is one Kotlin module built with Gradle, with a JavaScript fix engine type-checked in CI | | Accepted |
 | [0007](adr/0007-testing-fixes.md) | The engine and every fix are tested in headless Chromium on hand-written pages, never on copies of Duolingo's | | Accepted |
+| [0008](adr/0008-ending-audio.md) | A third action ends the sound of a listening lesson's intro and outro, and the engine covers what is left on the screen | | Accepted |
 
 Still to be written, each briefed in conversation first:
 
