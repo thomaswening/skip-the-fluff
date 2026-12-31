@@ -1,5 +1,5 @@
 # Skip the Fluff: Implementation Roadmap
-Draft | 25 December 2026 | Based on requirements v0.22
+Draft | 31 December 2026 | Based on requirements v0.22
 
 This document says in which order Skip the Fluff is built. **What** it must do is in [requirements.md](requirements.md), **how** it is built in the [architecture overview](architecture.md), and **why** in the [architecture decision records](adr/README.md) ([ADRs](glossary.md#adr)).
 
@@ -26,7 +26,7 @@ Phases 3 and 4 depend only on phase 2, so their work can interleave.
 
 ## Where the project stands
 
-Updated after each completed slice. As of 25 December 2026:
+Updated after each completed slice. As of 31 December 2026:
 
 | Phase | State | Finished |
 |---|---|---|
@@ -46,14 +46,14 @@ Every screen that phase 3 removes, with the state of its [fix](glossary.md#fix).
 | Screen | Requirement | Fix files | State |
 |---|---|---|---|
 | "Use the app" prompt, which also kept the [learning path](glossary.md#learning-path) from scrolling | [REQ-005](requirements.md#req-005) | [req-005-app-prompt.json](../fixes/req-005-app-prompt.json), [req-005-app-prompt-close.json](../fixes/req-005-app-prompt-close.json) | accepted 5 of 5 |
-| Streak screen after the day's first lesson | [REQ-007](requirements.md#req-007) | [req-007-streak-screen.json](../fixes/req-007-streak-screen.json), [req-007-streak-screen-continue.json](../fixes/req-007-streak-screen-continue.json) | built, awaiting acceptance (4 of 5) |
-| Daily-quest update after a lesson | [REQ-050](requirements.md#req-050) | [req-050-daily-quests.json](../fixes/req-050-daily-quests.json), [req-050-daily-quests-continue.json](../fixes/req-050-daily-quests-continue.json) | repaired for the end of a story on 24 December 2026, awaiting acceptance (4 of 5, a story still to come) |
+| Streak screen after the day's first lesson | [REQ-007](requirements.md#req-007) | [req-007-streak-screen.json](../fixes/req-007-streak-screen.json), [req-007-streak-screen-continue.json](../fixes/req-007-streak-screen-continue.json) | repaired for the end of a story on 26 December 2026, awaiting acceptance (3 of 5) |
+| Daily-quest update after a lesson | [REQ-050](requirements.md#req-050) | [req-050-daily-quests.json](../fixes/req-050-daily-quests.json), [req-050-daily-quests-continue.json](../fixes/req-050-daily-quests-continue.json) | accepted 5 of 5 |
 | Leaderboard welcome after a lesson | [REQ-006](requirements.md#req-006) | [req-006-leaderboard-welcome.json](../fixes/req-006-leaderboard-welcome.json), [req-006-leaderboard-welcome-continue.json](../fixes/req-006-leaderboard-welcome-continue.json) | accepted 5 of 5 |
 | Listening-lesson intro (the ["important words" preview](glossary.md#important-words-preview)) and outro | [REQ-010](requirements.md#req-010) | none yet | to build, after the spike of [OPEN-L](requirements.md#open-l) |
 | Legendary challenge offer after a lesson | [REQ-052](requirements.md#req-052) | [req-052-legendary-offer.json](../fixes/req-052-legendary-offer.json), [req-052-legendary-offer-decline.json](../fixes/req-052-legendary-offer-decline.json) | accepted 5 of 5 |
-| Chest reward after a lesson | [REQ-051](requirements.md#req-051) | [req-051-chest-reward.json](../fixes/req-051-chest-reward.json), [req-051-chest-reward-continue.json](../fixes/req-051-chest-reward-continue.json), [req-051-xp-boost-chest.json](../fixes/req-051-xp-boost-chest.json), [req-051-xp-boost-chest-continue.json](../fixes/req-051-xp-boost-chest-continue.json) | built, awaiting acceptance (4 of 5) |
-| The monthly badge's progress after a lesson | [REQ-057](requirements.md#req-057) | [req-057-badge-progress.json](../fixes/req-057-badge-progress.json), [req-057-badge-progress-continue.json](../fixes/req-057-badge-progress-continue.json) | built, awaiting acceptance (0 of 5) |
-| A friend's achievement on the learning path | [REQ-054](requirements.md#req-054) | [req-054-friend-notification.json](../fixes/req-054-friend-notification.json) | built, awaiting acceptance (0 of 5) |
+| Chest reward after a lesson | [REQ-051](requirements.md#req-051) | [req-051-chest-reward.json](../fixes/req-051-chest-reward.json), [req-051-chest-reward-continue.json](../fixes/req-051-chest-reward-continue.json), [req-051-xp-boost-chest.json](../fixes/req-051-xp-boost-chest.json), [req-051-xp-boost-chest-continue.json](../fixes/req-051-xp-boost-chest-continue.json) | accepted 5 of 5 |
+| The monthly badge's progress after a lesson | [REQ-057](requirements.md#req-057) | [req-057-badge-progress.json](../fixes/req-057-badge-progress.json), [req-057-badge-progress-continue.json](../fixes/req-057-badge-progress-continue.json) | built, awaiting acceptance (1 of 5) |
+| A friend's achievement on the learning path | [REQ-054](requirements.md#req-054) | [req-054-friend-notification.json](../fixes/req-054-friend-notification.json), [req-054-friend-notification-dismiss.json](../fixes/req-054-friend-notification-dismiss.json) | repaired on 31 December 2026 so that the page scrolls, awaiting acceptance (0 of 5) |
 | The course score's progress after a lesson | [REQ-055](requirements.md#req-055) | [req-055-score-progress.json](../fixes/req-055-score-progress.json), [req-055-score-progress-continue.json](../fixes/req-055-score-progress-continue.json) | accepted 5 of 5 |
 | The completed unit after a lesson | [REQ-056](requirements.md#req-056) | [req-056-unit-complete.json](../fixes/req-056-unit-complete.json), [req-056-unit-complete-continue.json](../fixes/req-056-unit-complete-continue.json) | accepted 5 of 5 |
 | Chest on the learning path | [REQ-053](requirements.md#req-053) | none yet | to build, last |

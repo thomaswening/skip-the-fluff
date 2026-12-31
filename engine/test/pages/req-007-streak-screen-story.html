@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- Test page for the streak screen (REQ-007) at the end of a story, written by hand on 26 December 2026. Its structure
+     was not observed: that day the slide (data-test="streak-slide") was hidden after a story, but a card with the
+     week and the continue button stayed. So the page joins the slide, as seen after a lesson, with the end of a story
+     as seen with the daily-quest update. The card stands outside the slide, and its element is made up. That the
+     button is the one a story uses between its lines (data-test="stories-player-continue") is suspected, not seen.
+     The texts are made up. -->
+<div id="root">
+  <div data-test="made-up-story">
+    <div data-test="stories-element">Made-up story line</div>
+    <div data-test="session-complete-slide">Made-up summary</div>
+    <div data-test="streak-slide">
+      <div data-test="made-up-streak-count">Made-up day count</div>
+    </div>
+    <div data-test="made-up-week-card">Made-up week</div>
+  </div>
+  <div>
+    <button data-test="stories-player-continue">Made-up continue</button>
+  </div>
+</div>
