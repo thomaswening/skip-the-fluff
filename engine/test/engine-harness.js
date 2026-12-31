@@ -295,6 +295,71 @@ function clickedElementCount(page) {
   return page.locator(`[${CLICK_COUNT_ATTRIBUTE}]`).count();
 }
 
+/** Where the page keeps the player of `startAudio`, which is not on the page, as on the website. */
+const AUDIO_PLAYER = "audioPlayerForTest";
+
+/**
+ * Starts a silent sound whose address contains `addressPart`, once it has loaded.
+ * @param {import("@playwright/test").Page} page
+ * @param {string} addressPart
+ * @param {number} seconds
+ */
+function startAudio(page, addressPart, seconds) {
+  const soundFile = silentSound(seconds).toString("base64");
+  return page.evaluate(
+    async ([playerName, address]) => {
+      const player = new Audio(address);
+      globalThis[playerName] = player;
+      await new Promise((resolve) => player.addEventListener("canplaythrough", resolve, { once: true }));
+      await player.play();
+    },
+    [AUDIO_PLAYER, `data:audio/wav;base64,${soundFile}#${addressPart}`],
+  );
+}
+
+/**
+ * How far the sound of `startAudio` has come, in seconds.
+ * @param {import("@playwright/test").Page} page
+ */
+function audioPosition(page) {
+  return page.evaluate((playerName) => globalThis[playerName].currentTime, AUDIO_PLAYER);
+}
+
+/**
+ * A WAV file with silence: one channel, 8 bits, 8,000 samples a second.
+ * @param {number} seconds
+ */
+function silentSound(seconds) {
+  const sampleRate = 8000;
+  const sampleCount = sampleRate * seconds;
+  const header = Buffer.alloc(44);
+  header.write("RIFF", 0);
+  header.writeUInt32LE(36 + sampleCount, 4);
+  header.write("WAVEfmt ", 8);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20);
+  header.writeUInt16LE(1, 22);
+  header.writeUInt32LE(sampleRate, 24);
+  header.writeUInt32LE(sampleRate, 28);
+  header.writeUInt16LE(1, 32);
+  header.writeUInt16LE(8, 34);
+  header.write("data", 36);
+  header.writeUInt32LE(sampleCount, 40);
+  return Buffer.concat([header, Buffer.alloc(sampleCount, 128)]);
+}
+
+/**
+ * The computed opacity of every element the selectors match.
+ * @param {import("@playwright/test").Page} page
+ * @param {string[]} selectors
+ */
+function opacities(page, selectors) {
+  return page.evaluate(
+    (selector) => [...document.querySelectorAll(selector)].map((element) => getComputedStyle(element).opacity),
+    selectors.join(", "),
+  );
+}
+
 module.exports = {
   PAGES_DIRECTORY,
   HIDDEN_ATTRIBUTE,
@@ -311,4 +376,8 @@ module.exports = {
   removeElements,
   elementWith,
   hiddenByEngineCount,
+  silentSound,
+  startAudio,
+  audioPosition,
+  opacities,
 };

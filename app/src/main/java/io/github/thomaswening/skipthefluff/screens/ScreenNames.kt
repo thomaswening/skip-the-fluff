@@ -17,6 +17,7 @@ internal val SkippableScreen.title: Int
         SkippableScreen.STREAK -> R.string.screen_streak
         SkippableScreen.LEADERBOARD -> R.string.screen_leaderboard
         SkippableScreen.APP_PROMPT -> R.string.screen_app_prompt
+        SkippableScreen.LISTENING_LESSON -> R.string.screen_listening_lesson
     }
 
 /** The screen's name inside a sentence, e.g. "the chest". */
@@ -32,6 +33,7 @@ internal val SkippableScreen.nameInSentence: Int
         SkippableScreen.STREAK -> R.string.screen_streak_in_sentence
         SkippableScreen.LEADERBOARD -> R.string.screen_leaderboard_in_sentence
         SkippableScreen.APP_PROMPT -> R.string.screen_app_prompt_in_sentence
+        SkippableScreen.LISTENING_LESSON -> R.string.screen_listening_lesson_in_sentence
     }
 
 /** What the learner can say was wrong: a screen's title, or one of the answers that name none. */

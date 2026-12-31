@@ -8,8 +8,11 @@ import java.time.Duration
  */
 private val CLOSING_TIME = Duration.ofSeconds(5)
 
-/** How the name of a fix that presses a screen's button continues the name of the fix that hides the screen. */
-private val CLOSING_SUFFIXES = listOf("-continue", "-close", "-decline", "-dismiss")
+/**
+ * How the name of a fix that closes a screen ends. One that presses a button continues the name of the fix that hides the
+ * screen. One that ends a screen's sound (`-end`) also covers it, and has no partner.
+ */
+private val CLOSING_SUFFIXES = listOf("-continue", "-close", "-decline", "-dismiss", "-end")
 
 /**
  * What the settings say about a screen whose switch is on
@@ -50,7 +53,7 @@ internal fun FixRecord.statusOf(screen: SkippableScreen, now: Timestamp): Screen
 internal fun FixRecord.unseenFailures(screens: Set<SkippableScreen>, now: Timestamp): Set<SkippableScreen> =
     screens.filter { (statusOf(it, now) as? ScreenStatus.Failed)?.isSeen == false }.toSet()
 
-/** Whether the fix [fixName] presses a screen's button. Every other fix hides a screen. */
+/** Whether the fix [fixName] presses a screen's button or ends its sound. Every other fix hides a screen. */
 internal fun closesScreen(fixName: String): Boolean = CLOSING_SUFFIXES.any(fixName::endsWith)
 
 /** The status of the fix that closes the screen hidden by [hidingFix], or null if it has never acted. */

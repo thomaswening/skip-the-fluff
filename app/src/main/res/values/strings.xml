@@ -67,6 +67,8 @@
     <string name="screen_leaderboard_explanation">The welcome to the week\'s leaderboard. The standings stay in the leaderboard tab.</string>
     <string name="screen_app_prompt">\"Use the app\" prompt</string>
     <string name="screen_app_prompt_explanation">The request to switch to Duolingo\'s own app.</string>
+    <string name="screen_listening_lesson">Listening lesson\'s intro and outro</string>
+    <string name="screen_listening_lesson_explanation">The host\'s welcome, which also introduces the topic, and the goodbye. Everything between them stays, and the lesson counts as usual.</string>
     <!-- The same screens inside a sentence of the list of marks (REQ-036). -->
     <string name="screen_daily_quests_in_sentence">the daily quests</string>
     <string name="screen_chest_reward_in_sentence">the chest</string>
@@ -78,6 +80,7 @@
     <string name="screen_streak_in_sentence">the streak screen</string>
     <string name="screen_leaderboard_in_sentence">the leaderboard</string>
     <string name="screen_app_prompt_in_sentence">the app prompt</string>
+    <string name="screen_listening_lesson_in_sentence">the listening lesson\'s intro or outro</string>
     <!-- The menu behind the button over the website (REQ-035). The first text is read out by a screen reader only.
          The second replaces it while the button has its dot. The third shows only while the switch for
          everything is off, and opens the settings. The two about failures name one screen or count several (REQ-042). -->
@@ -98,6 +101,7 @@
     <string name="settings_skip_distractions_off">Off: the website shows all its screens</string>
     <string name="settings_after_lesson">Skip after a lesson</string>
     <string name="settings_learning_path">Skip on the learning path</string>
+    <string name="settings_skip_during_lesson">Skip during a lesson</string>
     <string name="settings_during_lessons">During lessons</string>
     <string name="settings_flag">Show the flag</string>
     <string name="settings_flag_explanation">Tap it to mark a problem. Without it, you can still mark one from the menu after the lesson.</string>

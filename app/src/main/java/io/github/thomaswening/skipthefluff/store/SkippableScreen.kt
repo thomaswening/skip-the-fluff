@@ -22,10 +22,11 @@ internal enum class SkippableScreen(val id: String, private val fixPrefix: Strin
     LEADERBOARD("leaderboard", "req-006-"),
     FRIEND_ACHIEVEMENT("friendAchievement", "req-054-", Place.LEARNING_PATH),
     APP_PROMPT("appPrompt", "req-005-", Place.LEARNING_PATH),
+    LISTENING_LESSON("listeningLesson", "req-010-", Place.DURING_LESSON),
     ;
 
     /** Where the website shows a screen: one group of switches each. */
-    enum class Place { AFTER_LESSON, LEARNING_PATH }
+    enum class Place { AFTER_LESSON, LEARNING_PATH, DURING_LESSON }
 
     /** Whether the fix [fixName] is one of those that skip this screen. */
     fun isSkippedBy(fixName: String): Boolean = fixName.startsWith(fixPrefix)

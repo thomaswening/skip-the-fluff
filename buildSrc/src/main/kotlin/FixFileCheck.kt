@@ -14,8 +14,13 @@ const val LESSON_MARKERS_FILE = "lesson-markers.json"
 
 private val MARKER_FILES = setOf(EXERCISE_MARKERS_FILE, LESSON_MARKERS_FILE)
 
-/** The actions the engine has built ([ADR-0002](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/adr/0002-fix-engine.md), point 4). */
-private val BUILT_ACTIONS = setOf("hide", "press")
+private const val END_AUDIO = "endAudio"
+
+/** The actions the engine has built ([ADR-0002](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/adr/0002-fix-engine.md), point 4; [ADR-0008](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/adr/0008-ending-audio.md)). */
+private val BUILT_ACTIONS = setOf("hide", "press", END_AUDIO)
+
+/** The one requirement whose fixes may end a sound ([REQ-012](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-012)). */
+private const val END_AUDIO_REQUIREMENT = "REQ-010"
 
 /** A fix's file name: `req-`, the requirement's number, then lower-case words joined by hyphens. */
 private val FIX_FILE_NAME = Regex("req-(\\d{3})(-[a-z0-9]+)+\\.json")
@@ -23,7 +28,9 @@ private val FIX_FILE_NAME = Regex("req-(\\d{3})(-[a-z0-9]+)+\\.json")
 private val REQUIREMENT_ID = Regex("REQ-\\d{3}")
 
 private val FIX_FIELDS = setOf("requirement", "disputed", "markers", "action")
-private val MARKER_FIELDS = setOf("selector", "text")
+private val END_AUDIO_FIELDS = setOf("audio", "cover")
+private const val WAITING_INDICATOR_FIELD = "waitingIndicator"
+private val MARKER_FIELDS = setOf("selector", "text", "visible")
 
 /**
  * Every problem in the files of fixes/, each as one line that names the file; empty when all are well-formed.
@@ -59,9 +66,12 @@ private fun fixProblems(fileName: String, json: Any, requirementIds: Set<String>
     val problems = mutableListOf<String>()
     val fileNameMatch = FIX_FILE_NAME.matchEntire(fileName)
     if (fileNameMatch == null) problems += "file name must look like req-005-app-prompt.json"
-    val unknownFields = fix.keys.map(Any?::toString).toSet() - FIX_FIELDS
+    val endsAudio = fix["action"] == END_AUDIO
+    val requiredFields = if (endsAudio) FIX_FIELDS + END_AUDIO_FIELDS else FIX_FIELDS
+    val allowedFields = if (endsAudio) requiredFields + WAITING_INDICATOR_FIELD else requiredFields
+    val unknownFields = fix.keys.map(Any?::toString).toSet() - allowedFields
     if (unknownFields.isNotEmpty()) problems += "unknown fields: ${unknownFields.sorted().joinToString()}"
-    val missingFields = FIX_FIELDS - fix.keys.map(Any?::toString).toSet()
+    val missingFields = requiredFields - fix.keys.map(Any?::toString).toSet()
     if (missingFields.isNotEmpty()) problems += "missing fields: ${missingFields.sorted().joinToString()}"
 
     val requirement = fix["requirement"] as? String
@@ -79,6 +89,19 @@ private fun fixProblems(fileName: String, json: Any, requirementIds: Set<String>
         }
     }
     fix["action"]?.let { if (it !in BUILT_ACTIONS) problems += "action must be one of: ${BUILT_ACTIONS.joinToString()}" }
+    if (endsAudio) problems += endAudioProblems(fix)
+    return problems
+}
+
+private fun endAudioProblems(fix: Map<*, *>): List<String> {
+    val problems = mutableListOf<String>()
+    if (fix["requirement"] != END_AUDIO_REQUIREMENT) problems += "action $END_AUDIO is allowed for $END_AUDIO_REQUIREMENT only (REQ-012)"
+    fix["audio"]?.let { if ((it as? String).isNullOrBlank()) problems += "audio must be a text that is not empty" }
+    fix["cover"]?.let { cover ->
+        val isSelectorList = cover is List<*> && cover.isNotEmpty() && cover.all { !(it as? String).isNullOrBlank() }
+        if (!isSelectorList) problems += "cover must be a list of selectors"
+    }
+    fix[WAITING_INDICATOR_FIELD]?.let { if (it !is Boolean) problems += "$WAITING_INDICATOR_FIELD must be true or false" }
     return problems
 }
 
@@ -92,6 +115,7 @@ private fun markerProblems(json: Any?): List<String> {
     if (unknownFields.isNotEmpty()) problems += "unknown fields: ${unknownFields.sorted().joinToString()}"
     if ((marker["selector"] as? String).isNullOrBlank()) problems += "selector must be a text that is not empty"
     if ("text" in marker && (marker["text"] as? String).isNullOrBlank()) problems += "text, if given, must be a text that is not empty"
+    if ("visible" in marker && marker["visible"] !is Boolean) problems += "visible, if given, must be true or false"
     return problems
 }
 

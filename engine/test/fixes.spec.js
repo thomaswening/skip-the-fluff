@@ -15,6 +15,9 @@ const {
   settle,
   clickCounts,
   clickedElementCount,
+  startAudio,
+  audioPosition,
+  opacities,
 } = require("./engine-harness");
 
 const FIXES_DIRECTORY = path.join(__dirname, "..", "..", "fixes");
@@ -27,6 +30,12 @@ const fixNames = fs
   .readdirSync(FIXES_DIRECTORY)
   .filter((fileName) => fileName.endsWith(".json") && !MARKER_FILES.includes(fileName))
   .map((fileName) => path.basename(fileName, ".json"));
+
+/** The length of the sound an `endAudio` fix is tried on. */
+const AUDIO_SECONDS = 10;
+
+/** Longer than the engine takes to end a sound it is sure about, in milliseconds. */
+const LONGER_THAN_A_DECISION_MS = 300;
 
 /**
  * A fix as the app passes it to the engine: the file's content with its name.
@@ -73,6 +82,31 @@ async function expectNothingHappened(page) {
   expect(await sentMessages(page)).toEqual([]);
 }
 
+/**
+ * Asserts that the fix changed nothing on the page, a sound of its own address included.
+ * @param {import("@playwright/test").Page} page
+ * @param {ReturnType<typeof namedFix>} fix
+ */
+async function expectFixLeftPageAlone(page, fix) {
+  if (fix.action === "endAudio") {
+    await expectAudioLeftAlone(page, fix);
+  }
+  await expectNothingHappened(page);
+}
+
+/**
+ * Starts a sound of the fix's address on a page the fix must leave alone, and asserts that it plays on from its start
+ * and that the fix covers nothing.
+ * @param {import("@playwright/test").Page} page
+ * @param {ReturnType<typeof namedFix>} fix
+ */
+async function expectAudioLeftAlone(page, fix) {
+  await startAudio(page, fix.audio, AUDIO_SECONDS);
+  await page.waitForTimeout(LONGER_THAN_A_DECISION_MS);
+  expect(await audioPosition(page)).toBeLessThan(AUDIO_SECONDS / 2);
+  expect(new Set(await opacities(page, fix.cover))).not.toContain("0");
+}
+
 test("REQ-012: the exercise test page shows every exercise marker", async ({ page }) => {
   // Act
   await page.goto(pathToFileURL(EXERCISE_PAGE).href);
@@ -104,6 +138,19 @@ for (const name of fixNames) {
         expect(await clickedElementCount(page)).toBe(1);
         expect(await sentMessages(page)).toEqual([{ type: "fixTookEffect", fix: name }]);
       });
+    } else if (fix.action === "endAudio") {
+      test(`${fix.requirement}: ends its sound and covers its elements when switched on`, async ({ page }) => {
+        // Arrange
+        await openWithEngine(page, pagePath, [fix], { exerciseMarkers });
+
+        // Act
+        await startAudio(page, fix.audio, AUDIO_SECONDS);
+
+        // Assert
+        await expect.poll(() => audioPosition(page)).toBeGreaterThan(AUDIO_SECONDS - 1);
+        expect(new Set(await opacities(page, fix.cover))).toEqual(new Set(["0"]));
+        expect(await sentMessages(page)).toEqual([{ type: "fixTookEffect", fix: name }]);
+      });
     } else {
       test(`${fix.requirement}: hides its element when switched on`, async ({ page }) => {
         // Act
@@ -123,7 +170,7 @@ for (const name of fixNames) {
       await openWithEngine(page, pageWithExercise(pagePath, testInfo), [fix], { exerciseMarkers });
 
       // Assert
-      await expectNothingHappened(page);
+      await expectFixLeftPageAlone(page, fix);
     });
 
     fix.markers.forEach((marker, index) => {
@@ -132,7 +179,7 @@ for (const name of fixNames) {
         await openWithEngine(page, pagePath, [fix], { exerciseMarkers, removedMarker: marker });
 
         // Assert
-        await expectNothingHappened(page);
+        await expectFixLeftPageAlone(page, fix);
       });
     });
 
@@ -141,7 +188,7 @@ for (const name of fixNames) {
       await openWithEngine(page, pagePath, [], { exerciseMarkers });
 
       // Assert
-      await expectNothingHappened(page);
+      await expectFixLeftPageAlone(page, fix);
     });
   });
 }

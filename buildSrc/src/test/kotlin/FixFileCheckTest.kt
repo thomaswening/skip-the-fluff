@@ -133,7 +133,7 @@ class FixFileCheckTest {
         val problems = checkFix(VALID_FIX.replace("\"hide\"", "\"swipe\""))
 
         // Assert
-        assertEquals(listOf("$FIX_FILE: action must be one of: hide, press"), problems)
+        assertEquals(listOf("$FIX_FILE: action must be one of: hide, press, endAudio"), problems)
     }
 
     @Test
@@ -163,6 +163,81 @@ class FixFileCheckTest {
         assertEquals(listOf("$FIX_FILE: disputed must be true or false"), problems)
     }
 
+    @Test
+    fun `an endAudio fix for the listening lesson is accepted`() {
+        // Act
+        val problems = checkEndAudioFix(VALID_END_AUDIO_FIX)
+
+        // Assert
+        assertEquals(emptyList<String>(), problems)
+    }
+
+    @Test
+    fun `an endAudio fix for another requirement is reported`() {
+        // Act
+        val problems = checkFix(VALID_END_AUDIO_FIX.replace("REQ-010", "REQ-005"))
+
+        // Assert
+        assertEquals(listOf("$FIX_FILE: action endAudio is allowed for REQ-010 only (REQ-012)"), problems)
+    }
+
+    @Test
+    fun `an endAudio fix without its own fields is reported`() {
+        // Act
+        val problems = checkEndAudioFix(VALID_FIX.replace("REQ-005", "REQ-010").replace("\"hide\"", "\"endAudio\""))
+
+        // Assert
+        assertEquals(listOf("$END_AUDIO_FILE: missing fields: audio, cover"), problems)
+    }
+
+    @Test
+    fun `an empty address and an empty cover are reported`() {
+        // Act
+        val problems = checkEndAudioFix(VALID_END_AUDIO_FIX.replace("\"mixed\"", "\"\"").replace("[\"canvas\"]", "[]"))
+
+        // Assert
+        assertEquals(listOf("$END_AUDIO_FILE: audio must be a text that is not empty", "$END_AUDIO_FILE: cover must be a list of selectors"), problems)
+    }
+
+    @Test
+    fun `a waiting indicator as text is reported`() {
+        // Act
+        val problems = checkEndAudioFix(VALID_END_AUDIO_FIX.replace("\"waitingIndicator\":true", "\"waitingIndicator\":\"true\""))
+
+        // Assert
+        assertEquals(listOf("$END_AUDIO_FILE: waitingIndicator must be true or false"), problems)
+    }
+
+    @Test
+    fun `a hide fix with a field of endAudio is reported`() {
+        // Act
+        val problems = checkFix(VALID_FIX.replace("\"disputed\"", "\"audio\":\"mixed\",\"disputed\""))
+
+        // Assert
+        assertEquals(listOf("$FIX_FILE: unknown fields: audio"), problems)
+    }
+
+    @Test
+    fun `a marker that must be visible is accepted`() {
+        // Act
+        val problems = checkFix(VALID_FIX.replace(VALID_MARKERS, """[{"selector":"div","visible":true}]"""))
+
+        // Assert
+        assertEquals(emptyList<String>(), problems)
+    }
+
+    @Test
+    fun `a marker whose visible is text is reported`() {
+        // Act
+        val problems = checkFix(VALID_FIX.replace(VALID_MARKERS, """[{"selector":"div","visible":"no"}]"""))
+
+        // Assert
+        assertEquals(listOf("$FIX_FILE: marker 1: visible, if given, must be true or false"), problems)
+    }
+
+    private fun checkEndAudioFix(fixText: String) =
+        fixFileProblems(mapOf(END_AUDIO_FILE to fixText, EXERCISE_MARKERS_FILE to VALID_MARKERS), REQUIREMENTS)
+
     private fun checkFix(fixText: String) =
         fixFileProblems(mapOf(FIX_FILE to fixText, EXERCISE_MARKERS_FILE to VALID_MARKERS), REQUIREMENTS)
 
@@ -174,7 +249,10 @@ class FixFileCheckTest {
         const val VALID_MARKERS = """[{"selector":"[data-test^='challenge']"}]"""
         const val VALID_FIX =
             """{"requirement":"REQ-005","disputed":false,"markers":$VALID_MARKERS,"action":"hide"}"""
-        val REQUIREMENTS = setOf("REQ-005", "REQ-006")
+        const val END_AUDIO_FILE = "req-010-listening-intro-end.json"
+        const val VALID_END_AUDIO_FIX =
+            """{"requirement":"REQ-010","disputed":false,"markers":$VALID_MARKERS,"action":"endAudio","audio":"mixed","cover":["canvas"],"waitingIndicator":true}"""
+        val REQUIREMENTS = setOf("REQ-005", "REQ-006", "REQ-010")
 
         // Built from parts, so the docs check does not take it for a requirement this test names.
         const val UNDEFINED_NUMBER = "099"

@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- Test page for fixes/req-010-listening-outro-end.json, written by hand on 31 December 2026. It stands for the outro of a listening lesson
+     (REQ-010), observed in the WebView's DevTools on the reference device the same day
+     (docs/spikes/2026-12-31-listening-lesson.md): the lesson's close control, its progress bar, a drawing
+     beside the title picture, and a control bar that is on the page but not shown. The images are made up. The tests
+     start the sound, because on the website its player is not on the page. -->
+<div id="root">
+  <div>
+    <button data-test="quit-button">Made-up close</button>
+    <div role="progressbar" aria-valuemin="0" aria-valuenow="1" aria-valuemax="1"></div>
+  </div>
+  <div>
+    <div>
+      <div><canvas width="200" height="200"></canvas></div>
+      <div><img src="made-up/duoRadio/titleCards/made-up.png" alt="" width="100" height="100"></div>
+    </div>
+    <div style="display: none">
+      <button><img src="made-up/duoRadio/controls/made-up.svg" alt="" width="20" height="20"></button>
+    </div>
+  </div>
+</div>

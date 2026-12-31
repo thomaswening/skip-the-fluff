@@ -37,7 +37,7 @@ Updated after each completed slice. As of 31 December 2026:
 | [4: Menu, settings and reports](#phase-4-menu-settings-and-reports) | in progress: the fix record, the one-tap mark, the menu and the settings | |
 | [5: First release](#phase-5-first-release) | not started | |
 
-Next: acceptance of the streak, daily-quest, chest and monthly-badge fixes, then the fix for the listening-lesson intro and outro ([REQ-010](requirements.md#req-010)). Its [spike](spikes/2026-12-31-listening-lesson.md) is done. The chest on the [learning path](glossary.md#learning-path) comes last.
+Next: acceptance of the fixes below that still await it. The chest on the [learning path](glossary.md#learning-path) comes last.
 
 ### The fixes
 
@@ -49,7 +49,7 @@ Every screen that phase 3 removes, with the state of its [fix](glossary.md#fix).
 | Streak screen after the day's first lesson | [REQ-007](requirements.md#req-007) | [req-007-streak-screen.json](../fixes/req-007-streak-screen.json), [req-007-streak-screen-continue.json](../fixes/req-007-streak-screen-continue.json) | repaired for the end of a story on 26 December 2026, awaiting acceptance (3 of 5) |
 | Daily-quest update after a lesson | [REQ-050](requirements.md#req-050) | [req-050-daily-quests.json](../fixes/req-050-daily-quests.json), [req-050-daily-quests-continue.json](../fixes/req-050-daily-quests-continue.json) | accepted 5 of 5 |
 | Leaderboard welcome after a lesson | [REQ-006](requirements.md#req-006) | [req-006-leaderboard-welcome.json](../fixes/req-006-leaderboard-welcome.json), [req-006-leaderboard-welcome-continue.json](../fixes/req-006-leaderboard-welcome-continue.json) | accepted 5 of 5 |
-| Listening-lesson intro (the ["important words" preview](glossary.md#important-words-preview)) and outro | [REQ-010](requirements.md#req-010) | none yet | to build; the [spike](spikes/2026-12-31-listening-lesson.md) showed how |
+| Listening-lesson intro (the ["important words" preview](glossary.md#important-words-preview)) and outro | [REQ-010](requirements.md#req-010) | [req-010-listening-intro-end.json](../fixes/req-010-listening-intro-end.json), [req-010-listening-outro-end.json](../fixes/req-010-listening-outro-end.json) | built, awaiting acceptance (0 of 5) |
 | Legendary challenge offer after a lesson | [REQ-052](requirements.md#req-052) | [req-052-legendary-offer.json](../fixes/req-052-legendary-offer.json), [req-052-legendary-offer-decline.json](../fixes/req-052-legendary-offer-decline.json) | accepted 5 of 5 |
 | Chest reward after a lesson | [REQ-051](requirements.md#req-051) | [req-051-chest-reward.json](../fixes/req-051-chest-reward.json), [req-051-chest-reward-continue.json](../fixes/req-051-chest-reward-continue.json), [req-051-xp-boost-chest.json](../fixes/req-051-xp-boost-chest.json), [req-051-xp-boost-chest-continue.json](../fixes/req-051-xp-boost-chest-continue.json) | accepted 5 of 5 |
 | The monthly badge's progress after a lesson | [REQ-057](requirements.md#req-057) | [req-057-badge-progress.json](../fixes/req-057-badge-progress.json), [req-057-badge-progress-continue.json](../fixes/req-057-badge-progress-continue.json) | built, awaiting acceptance (1 of 5) |

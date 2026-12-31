@@ -375,10 +375,22 @@ What it cannot check: whether a selector is valid CSS, and whether a fix matches
 | `"requirement": "REQ-099"` | reported | the requirement is not defined in `docs/requirements.md` |
 | `req-006-app-prompt.json` with `"requirement": "REQ-005"` | reported | the file name must start with the requirement's number |
 | `app-prompt.json` | reported | the file name must look like `req-005-app-prompt.json` |
-| `"action": "press"` | accepted | the engine has built `hide` and `press` |
-| `"action": "swipe"` | reported | `action must be one of: hide, press` |
+| `"action": "press"` | accepted | the engine has built `hide`, `press` and `endAudio` |
+| `"action": "swipe"` | reported | `action must be one of: hide, press, endAudio` |
 | `"markers": []`, or a [marker](glossary.md#marker) with an empty `selector` or `text` | reported | a fix needs at least one marker, each with a selector |
 | `"disputed": "false"` | reported | must be `true` or `false`, not text |
+
+**Rule: only a fix for [REQ-010](requirements.md#req-010) ends a sound, and it says which sound and what to cover** ([ADR-0008](adr/0008-ending-audio.md), point 6).
+
+| File | Result | Why |
+|---|---|---|
+| `"action": "endAudio"` for [REQ-010](requirements.md#req-010) with `audio` and `cover` | accepted | |
+| the same with `"waitingIndicator": true` | accepted | the field may be left out |
+| `"action": "endAudio"` for another requirement | reported | [REQ-012](requirements.md#req-012) allows it for a listening [lesson](glossary.md#lesson)'s intro and outro only |
+| `endAudio` without `audio` or `cover`, or with an empty one | reported | the engine would not know which sound, or what to cover |
+| `audio`, `cover` or `waitingIndicator` with `hide` or `press` | reported | `unknown fields` |
+| `"visible": true` or `"visible": false` in a marker of any fix | accepted | the element must be visible, or on the page but invisible |
+| `"visible": "no"` | reported | must be `true` or `false`, not text |
 
 **Rule: where there is a fix, there are [exercise](glossary.md#exercise) markers.**
 
@@ -391,7 +403,7 @@ What it cannot check: whether a selector is valid CSS, and whether a fix matches
 | `lesson-markers.json` with at least one marker | accepted | it is no fix, so it needs no [test page](glossary.md#test-page) and no requirement |
 | `lesson-markers.json` holding `[]` | reported | no [lesson](glossary.md#lesson) would ever be seen ([REQ-013](requirements.md#req-013)) |
 
-**When it fails:** the build stops at `> Task :app:checkFixFiles FAILED` with one line per problem, each naming the file, e.g. `req-005-app-prompt.json: action must be one of: hide, press`. Correct the fix file. A rule changes only when [ADR-0002](adr/0002-fix-engine.md) changes first. When `./gradlew -p buildSrc test` fails, the check's own code is broken: its log names the failed test.
+**When it fails:** the build stops at `> Task :app:checkFixFiles FAILED` with one line per problem, each naming the file, e.g. `req-005-app-prompt.json: action must be one of: hide, press, endAudio`. Correct the fix file. A rule changes only when [ADR-0002](adr/0002-fix-engine.md) changes first. When `./gradlew -p buildSrc test` fails, the check's own code is broken: its log names the failed test.
 
 **Running it locally:** every `./gradlew assembleDebug` runs it. Its tests:
 
@@ -407,8 +419,8 @@ The job `engine-types` of the [build workflow](#build-workflow) runs TypeScript'
 
 | Code | Result | Why |
 |---|---|---|
-| `action: "hide"` in a value of type `Fix` | accepted | `action` is `"hide"` or `"press"` |
-| `action: "hid"` | reported | `Type '"hid"' is not assignable to type '"hide" \| "press"'` |
+| `action: "hide"` in a value of type `Fix` | accepted | `action` is `"hide"`, `"press"` or `"endAudio"` |
+| `action: "hid"` | reported | `Type '"hid"' is not assignable to type '"hide" \| "press" \| "endAudio"'` |
 | `document.querySelector("a").click()` | reported | `Object is possibly 'null'`: check the result first |
 | `const link = document.querySelector("a"); if (link) link.click();` | accepted | the check rules out `null` |
 | a function parameter without a JSDoc `@param` type | reported | strict mode forbids an implicit `any` |
@@ -474,6 +486,24 @@ Each test loads a [test page](glossary.md#test-page) from `engine/test/pages/`. 
 
 The screen is what the fix's [markers](glossary.md#marker) after the first one match. `engine/test/story-end.spec.js` checks the end of a story with all real fixes: both of the story's buttons, no press while the story runs, and none for an unknown screen.
 
+**Rule: an `endAudio` fix ends only the sound of its own screen, and shows the screen again whenever something does not fit** ([REQ-010](requirements.md#req-010), [REQ-012](requirements.md#req-012), [ADR-0008](adr/0008-ending-audio.md)). `engine/test/req-010-listening-lesson.spec.js` plays a made-up listening lesson with silent sounds. One player, which is not on the page, plays them all, and the page moves on when a sound ends, as on the website.
+
+| Situation | Result | Why |
+|---|---|---|
+| the intro or the outro, the page changing 300 ms before to 100 ms after the sound starts | less than 0.2 seconds are heard, counted from when both are there; "fix took effect" is sent | the website does not start both at the same moment |
+| a clip, at the same delays | heard in full, nothing sent | |
+| a clip with an empty or a full progress bar, or with an invisible control bar | heard in full | one of the two signs is enough to protect it |
+| a clip whose control bar appears 20 ms late | heard in full | the signs must hold for 50 ms |
+| a clip that starts while the page still shows the intro | heard in full | the 50 ms count from the sound's start at the earliest |
+| an exercise's sound that plays on into the outro | heard in full | another address |
+| a sound started during an exercise, or resumed in its middle | heard in full | the guard; not a start |
+| the first clip after an ended intro, in the same player | heard in full, not muted, volume and speed unchanged | |
+| the drawing | covered from before the intro's sound until the first exercise is over; shown in the first clip and on an unknown screen | |
+| an intro without a sound, or whose sound cannot jump to its end | shown after 1 second, the sound left alone | |
+| after the outro | the waiting indicator shows, lets taps through, and goes with the next screen or after 10 seconds | |
+| an invalid selector in `cover`, or a player that refuses the jump | the sound plays, the screen shows, "fix failed" is sent | [REQ-025](requirements.md#req-025) |
+| both fixes switched off | the browser's own `play` is in place | [REQ-018](requirements.md#req-018) |
+
 **Rule: the engine tells the app when a lesson starts and ends** ([REQ-013](requirements.md#req-013), [REQ-037](requirements.md#req-037)). A lesson is shown while any marker of `fixes/lesson-markers.json` matches a visible element. The tests are in `engine/test/lesson-state.spec.js`.
 
 | Page | Messages | Why |
@@ -489,13 +519,14 @@ The screen is what the fix's [markers](glossary.md#marker) after the first one m
 | `lesson-markers-story.html` with the real `fixes/lesson-markers.json` | "lesson started" | a story counts as a lesson |
 
 
-**Rule: every [fix](glossary.md#fix) has a [test page](glossary.md#test-page) and passes the four generated cases** ([ADR-0007](adr/0007-testing-fixes.md), point 3). `engine/test/fixes.spec.js` reads every file in `fixes/` and runs, on `engine/test/pages/<fix>.html`, with the real exercise markers from `fixes/exercise-markers.json`:
+**Rule: every [fix](glossary.md#fix) has a [test page](glossary.md#test-page) and passes the four generated cases** ([ADR-0007](adr/0007-testing-fixes.md), point 3). `engine/test/fixes.spec.js` reads every file in `fixes/` and runs, on `engine/test/pages/<fix>.html`, with the real exercise markers from `fixes/exercise-markers.json`. In the cases where an `endAudio` fix must do nothing, a sound of its address plays on and nothing is covered:
 
 | Case | Expected | Why |
 |---|---|---|
 | no page `engine/test/pages/<fix>.html` | reported | a fix without a test page cannot merge |
 | a `hide` fix switched on | every element its first [marker](glossary.md#marker) matches is hidden; "fix took effect" is sent | the fix acts |
 | a `press` fix switched on | the one element its first marker matches is clicked once, nothing else is; "fix took effect" is sent | the fix acts |
+| an `endAudio` fix switched on, and a sound of its address started | the sound jumps to its end, the elements in `cover` are transparent; "fix took effect" is sent | the fix acts |
 | the same page with the exercise of `engine/test/pages/exercise-markers.html` added | nothing hidden, nothing clicked, nothing sent | [REQ-012](requirements.md#req-012) |
 | the page without what one marker matches, for each marker in turn | nothing hidden, nothing clicked, nothing sent | all markers must match ([REQ-025](requirements.md#req-025)) |
 | the fix switched off | nothing hidden, nothing clicked, nothing sent | [REQ-018](requirements.md#req-018) |

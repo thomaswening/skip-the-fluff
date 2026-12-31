@@ -1,0 +1,60 @@
+<!doctype html>
+<!-- A made-up listening lesson for engine/test/req-010-listening-lesson.spec.js, written by hand on 31 December 2026
+     after the order of screens and sounds observed on the reference device that day
+     (docs/spikes/2026-12-31-listening-lesson.md). The script is not the website's. It copies what matters to the
+     fixes: one player, not on the page, is used again for every sound; the drawing stays the same element from the intro
+     to the outro; and the page moves on when a sound ends. The tests call the functions of madeUpLesson. -->
+<div id="root"></div>
+<script>
+  const root = document.querySelector("#root");
+  const player = new Audio();
+
+  function drawLesson() {
+    root.innerHTML = `
+      <div>
+        <button data-test="quit-button">Made-up close</button>
+        <div role="progressbar" aria-valuemin="0" aria-valuenow="0" aria-valuemax="1"></div>
+      </div>
+      <div>
+        <div>
+          <div><canvas width="200" height="200"></canvas></div>
+          <div><img id="title" src="made-up/duoRadio/titleCards/made-up.png" alt="" width="100" height="100"></div>
+        </div>
+        <div id="controls"><button><img src="made-up/duoRadio/controls/made-up.svg" alt="" width="20" height="20"></button></div>
+      </div>
+      <div id="exercise"></div>`;
+  }
+
+  function showScreen({ progress, hasControls = false, hasExercise = false }) {
+    if (!document.querySelector("canvas")) drawLesson();
+    document.querySelector("[role='progressbar']").setAttribute("aria-valuenow", String(progress));
+    document.querySelector("#controls").style.display = hasControls ? "block" : "none";
+    document.querySelector("#exercise").innerHTML = hasExercise ? '<div data-test="challenge-choice">Made-up choice</div>' : "";
+  }
+
+  /** Loads a sound, a data address, into the one player. */
+  function loadSound(address) {
+    return new Promise((resolve) => {
+      player.oncanplaythrough = resolve;
+      player.src = address;
+    });
+  }
+
+  globalThis.madeUpLesson = {
+    player,
+    showScreen,
+    loadSound,
+    /** Starts the loaded sound. The page moves on to the screen `next`, if there is one, when it ends. */
+    startSound(next) {
+      player.onended = () => next && showScreen(next);
+      player.play();
+    },
+    showSummary() {
+      root.innerHTML = '<div data-test="session-complete-slide">Made-up summary</div>';
+    },
+    /** How many seconds of the current sound were played, the jumps left out. */
+    heardSeconds() {
+      return [...Array(player.played.length).keys()].reduce((sum, index) => sum + player.played.end(index) - player.played.start(index), 0);
+    },
+  };
+</script>
