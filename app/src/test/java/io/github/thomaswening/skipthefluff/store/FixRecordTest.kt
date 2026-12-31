@@ -2,6 +2,8 @@ package io.github.thomaswening.skipthefluff.store
 
 import io.github.thomaswening.skipthefluff.bridge.EngineMessage
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.OffsetDateTime
 
@@ -228,6 +230,72 @@ class FixRecordTest {
 
         // Assert
         assertEquals(FixFailure(LATER.plusMinutes(1), "TypeError", isSeen = false), afterFailure.statuses.getValue(FIX).lastFailure)
+    }
+
+    @Test
+    fun `REQ-036 a mark without an answer waits`() {
+        // Assert
+        assertTrue(Mark(NOON, emptyMap()).isWaiting)
+    }
+
+    @Test
+    fun `REQ-036 a mark with an answer does not wait`() {
+        // Assert
+        assertFalse(Mark(NOON, emptyMap(), MarkAnswer.STUCK).isWaiting)
+    }
+
+    @Test
+    fun `REQ-036 a reported mark does not wait, even without an answer`() {
+        // Assert
+        assertFalse(Mark(NOON, emptyMap(), reportedAt = LATER).isWaiting)
+    }
+
+    @Test
+    fun `REQ-036 only the marks in a submitted report note it`() {
+        // Arrange
+        val record = FixRecord().afterMark(NOON).afterMark(LATER)
+
+        // Act
+        val afterReport = record.afterReport(setOf(NOON), LATER)
+
+        // Assert
+        assertEquals(listOf(LATER, null), afterReport.marks.map { it.reportedAt })
+    }
+
+    @Test
+    fun `REQ-036 a mark is deleted a week after its report`() {
+        // Arrange
+        val record = FixRecord().afterMark(NOON).afterReport(setOf(NOON), LATER)
+
+        // Act
+        val aWeekLater = record.withoutOldReports(LATER.plusDays(7))
+
+        // Assert
+        assertEquals(emptyList<Mark>(), aWeekLater.marks)
+    }
+
+    @Test
+    fun `REQ-036 a mark stays until a week after its report`() {
+        // Arrange
+        val record = FixRecord().afterMark(NOON).afterReport(setOf(NOON), LATER)
+
+        // Act
+        val justBefore = record.withoutOldReports(LATER.plusDays(7).minusSeconds(1))
+
+        // Assert
+        assertEquals(record, justBefore)
+    }
+
+    @Test
+    fun `REQ-036 a mark that was in no report is never deleted by itself`() {
+        // Arrange
+        val record = FixRecord().afterMark(NOON)
+
+        // Act
+        val aYearLater = record.withoutOldReports(NOON.plusYears(1))
+
+        // Assert
+        assertEquals(record, aYearLater)
     }
 
     private companion object {

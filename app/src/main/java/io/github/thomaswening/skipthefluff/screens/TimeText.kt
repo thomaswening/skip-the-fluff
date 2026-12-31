@@ -28,6 +28,14 @@ internal fun dayText(date: LocalDate): String = when (date) {
     else -> date.format(DAY_AND_MONTH)
 }
 
+/** When a mark was put in a report, e.g. "Put in a report today" or "Put in a report on 24 December". */
+@Composable
+internal fun reportedText(reportedAt: Timestamp): String = when (val date = reportedAt.toLocalDate()) {
+    LocalDate.now() -> stringResource(R.string.reported_today)
+    LocalDate.now().minusDays(1) -> stringResource(R.string.reported_yesterday)
+    else -> stringResource(R.string.reported_on_day, date.format(DAY_AND_MONTH))
+}
+
 /** The day and the time inside a sentence, e.g. "today, 16:20" or "24 December, 16:20". */
 @Composable
 internal fun dayAndTimeText(time: Timestamp): String = when (val date = time.toLocalDate()) {

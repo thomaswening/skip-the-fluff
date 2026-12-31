@@ -31,7 +31,7 @@ class LocalStoreTest {
     @Test
     fun `REQ-043 what was written is read back`() {
         // Arrange
-        val document = StoreDocument(FixRecord().afterMessage(EngineMessage.FixTookEffect("req-005-app-prompt"), NOON).afterMark(NOON))
+        val document = StoreDocument(FixRecord().afterMessage(EngineMessage.FixTookEffect("req-005-app-prompt"), NOON).afterMark(NOON).afterReport(setOf(NOON), NOON))
 
         // Act
         val readBack = read(written(document))

@@ -42,15 +42,15 @@ class MenuButtonStateTest {
     }
 
     @Test
-    fun `REQ-036 a mark without an answer is waiting`() {
+    fun `REQ-036 a waiting mark puts the dot on the button`() {
         // Assert
-        assertTrue(MenuButtonState(markCount = 1, hasUnansweredMark = true).isSomethingWaiting)
+        assertTrue(MenuButtonState(markCount = 1, hasWaitingMark = true).isSomethingWaiting)
     }
 
     @Test
-    fun `REQ-036 marks with answers are not waiting`() {
+    fun `REQ-036 marks that wait for nothing put no dot on the button`() {
         // Assert
-        assertFalse(MenuButtonState(markCount = 2, hasUnansweredMark = false).isSomethingWaiting)
+        assertFalse(MenuButtonState(markCount = 2, hasWaitingMark = false).isSomethingWaiting)
     }
 
     @Test

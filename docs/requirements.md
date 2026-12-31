@@ -1,13 +1,14 @@
 # Skip the Fluff: Verifiable Product Requirements
-Version: 0.25 | 31 December 2026
+Version: 0.26 | 31 December 2026
 
 **Status:**
 
-- Twenty-fifth version, during phases 3 and 4 of the [roadmap](roadmap.md) (31 December 2026).
+- Twenty-sixth version, during phases 3 and 4 of the [roadmap](roadmap.md) (31 December 2026).
   Version 0.3 was accepted by Thomas as good enough to design against on 8 November 2026.
   Design decisions are recorded as [ADRs](glossary.md#adr) in [docs/adr](adr/README.md), and the design as a whole in the [architecture overview](architecture.md).
-  This pass settles how the intro and outro of a listening [lesson](glossary.md#lesson) are skipped ([REQ-010](#req-010), [REQ-012](#req-012)).
-  The pass before settled the list of marks ([REQ-036](#req-036)) and what the settings say about each screen's [fixes](glossary.md#fix) ([REQ-042](#req-042)).
+  This pass settles how a problem is reported from the app ([REQ-033](#req-033)): on GitHub only, for now ([OPEN-J](#open-j)).
+  The pass before settled how the intro and outro of a listening [lesson](glossary.md#lesson) are skipped ([REQ-010](#req-010), [REQ-012](#req-012)).
+  Another settled the list of marks ([REQ-036](#req-036)) and what the settings say about each screen's [fixes](glossary.md#fix) ([REQ-042](#req-042)).
   Another settled the menu and the settings: one switch per screen and one for everything ([REQ-018](#req-018)), a flag that can be hidden during a [lesson](glossary.md#lesson) ([REQ-035](#req-035)) and no menu button without a connection ([REQ-044](#req-044)).
   Another had the Legendary challenge offer both hidden and declined through its own control ([REQ-052](#req-052)).
   An earlier one let a [debug build](#debug-build) take a picture of the screen at each mark ([REQ-036](#req-036)); a release takes none.
@@ -351,7 +352,7 @@ The menu button ([REQ-035](#req-035)) SHALL NOT show on that screen.
 - **Rationale for no menu button:** there is nothing to mark, and a switch takes effect only once the website loads.
 - **Decided:** level SHALL decided by Thomas, 8 November 2026, because the screen is small to build.
   No menu button: Thomas, 25 December 2026.
-  Whether a problem can be reported from that screen is looked at again with [REQ-033](#req-033).
+  No report from that screen either: Thomas, 31 December 2026. A report needs a connection, too.
 
 ## 4. Account and sign-in
 
@@ -407,7 +408,10 @@ WHEN marks are deleted from the list, THEN it SHALL offer to undo that until the
 Deleting a mark SHALL delete its answer too.
 The record of the fixes ([REQ-042](#req-042)) SHALL stay.
 The learner reports the marks from the menu ([REQ-033](#req-033)).
-A mark SHALL hold only its time, the status of the fixes at that time ([REQ-042](#req-042)) and the answer, never page content, typed text or a screenshot.
+WHEN the learner has submitted a report, THEN each mark in it SHALL note when, and the list SHALL show it.
+A reported mark SHALL no longer count as waiting, even without an answer.
+It SHALL be deleted by itself a week after the report, with its picture.
+A mark SHALL hold only its time, the status of the fixes at that time ([REQ-042](#req-042)), the answer and the time of its report, never page content, typed text or a screenshot.
 
 <a id="debug-build"></a>In a debug build, which is made for the project's own testing, a picture belongs to each mark as well:
 
@@ -427,6 +431,8 @@ The debug build can be downloaded by anyone, so its download page SHALL say that
   Marking outside a lesson, the pop-up and removing a mark: Thomas, 22 December 2026.
   Pictures in a debug build only: Thomas, 22 December 2026.
   The list of marks, and that a mark with an answer no longer waits: Thomas, 30 December 2026, after a click dummy.
+  That a mark notes its report and is deleted by itself: Thomas, 31 December 2026, after a click dummy.
+- **Rationale for the week:** the learner can still look up what they reported while the issue is new, and the list does not fill up with marks that are dealt with.
 - **Rationale for marks with an answer:** they need nothing more from the learner until they are reported.
   If they counted as waiting, the learner would have to delete them only to clear the dot.
 - **Rationale for the pictures:** Thomas took screenshots by hand and matched them to the marks by the clock in the status bar.
@@ -459,25 +465,57 @@ Full screen ([REQ-013](#req-013)) and keeping the lesson across an app switch ([
 <a id="req-019"></a>**REQ-019 — About and disclaimer (SHALL).**
 Skip the Fluff SHALL have an about screen stating that it is unofficial, not affiliated with or endorsed by Duolingo, and used at the user's own risk, with its version, licence and a link to its repository.
 
-<a id="req-033"></a>**REQ-033 — Reporting a broken fix from the app (SHOULD).**
+<a id="req-033"></a>**REQ-033 — Reporting a problem from the app (SHOULD).**
 WHEN the learner meets a distraction that is back or a screen that was wrongly hidden, THEN they SHOULD be able to start a report from inside Skip the Fluff in at most two taps: the menu button ([REQ-035](#req-035)), then "Report a problem".
-WHEN Skip the Fluff offers this report, THEN the following hold.
-By default the report SHALL open as a pre-filled email in the phone's mail app, addressed to the project's report address ([OPEN-J](#open-j)).
-A learner with a GitHub account SHALL be able to choose a pre-filled new issue in the repository instead, opened in the phone's default browser.
-In both cases the learner reviews the report, attaches a screenshot if they want and sends it themselves.
-The report SHALL be pre-filled with the app version, the Android version, the WebView version, the fixes switched on, the status of each fix ([REQ-042](#req-042)) and the marks waiting ([REQ-036](#req-036)).
+WHEN the learner does so, THEN Skip the Fluff SHALL open its own report screen, for which the following holds.
+
+- It SHALL say first that the report is public, that it opens on GitHub in the browser and that it needs a GitHub account.
+- The learner SHALL be able to write one sentence on what they saw.
+  The screen SHALL ask them to leave out names.
+- It SHALL list the marks ([REQ-036](#req-036)), each with a tick that puts it in the report.
+  Marks that were in no report yet SHALL be ticked, the others not.
+- WHEN not all ticked marks fit into the report, THEN the oldest SHALL be left out, and the screen SHALL say how many.
+- The learner SHALL be able to read the full text before it leaves the app.
+- WHEN there is neither a sentence nor a ticked mark, THEN the screen SHALL ask for one of the two instead of opening the report.
+
+WHEN the learner continues, THEN the report SHALL open as a pre-filled new issue in the repository, in the phone's default browser.
+The learner reviews it there and submits it themselves.
+WHEN the learner comes back from the browser, THEN Skip the Fluff SHALL ask whether they submitted the report.
+Only if they say so SHALL the marks count as reported and the report be emptied.
+Otherwise the sentence and the ticks SHALL stay as they were, until the learner submits the report or closes the app.
+They SHALL also stay WHEN Android ends the app while the browser is open.
+
+The report SHALL hold only the sentence, the ticked marks (time, answer and the screens skipped just before), the versions of the app, Android and the WebView, and the status of each screen ([REQ-042](#req-042)).
+For a screen that failed, it SHALL name the [fix](glossary.md#fix) and the kind of error.
 It SHALL NOT include the learner's account name, email address or page content.
+The sentence SHALL NOT enter the record on the phone.
+The issue SHALL say that it is public, that no screenshot is needed, and that names and profile pictures, also those of friends, are to be covered before one is added.
 Skip the Fluff SHALL NOT take or attach a screenshot itself ([REQ-058](#req-058) could change that later).
 The pictures that a debug build takes at a mark ([REQ-036](#req-036)) are the one exception, and a report SHALL NOT attach those either.
-Before the learner attaches a screenshot, the report SHALL tell them that a screenshot can show their name, profile picture and other learners' names, and ask them to crop or cover those.
-The issue SHALL also say that it is public.
-The email SHALL also say that the maintainer reads it, may copy it into a public issue without personal data, and deletes it once the problem is handled.
 
-- **Rationale for email as the default:** most learners have no GitHub account (raised by Thomas in his review, 8 November 2026).
-- **Rationale for the warning:** GitHub issues are public and cannot be made private, so a careless screenshot publishes personal data of the learner and of others (raised by Thomas, 8 November 2026).
-- **Rationale for the report itself:** a report is most useful right when the problem is seen; opening the mail app or the browser keeps [REQ-020](#req-020), because Skip the Fluff itself sends nothing.
+```mermaid
+flowchart TD
+  screen["Report screen: a sentence, ticked marks"] --> enough{"A sentence or<br/>a ticked mark?"}
+  enough -- "no" --> ask["The screen asks for one of the two"]
+  ask --> screen
+  enough -- "yes" --> github["Pre-filled issue in the browser"]
+  github --> back{"Back in the app:<br/>submitted?"}
+  back -- "not yet" --> screen
+  back -- "yes" --> noted["The marks count as reported,<br/>the report is empty again"]
+```
+
+- **Rationale for the question on return:** the browser does not tell the app whether the issue was submitted.
+  Without the question, an abandoned report would be lost and its marks would count as reported (found by Thomas in the click dummy, 31 December 2026).
+- **Rationale for GitHub only:** an emailed report brings personal data, the sender's address at the least, to the maintainer.
+  What he would owe the sender by law is not settled ([OPEN-J](#open-j)).
+  The price is that a learner without a GitHub account cannot report from the app.
+- **Rationale for the note on screenshots:** GitHub issues are public and cannot be made private, so a careless screenshot publishes personal data of the learner and of others (raised by Thomas, 8 November 2026).
+- **Note:** GitHub answers an address that is too long with an error.
+  The limit met first is that of its sign-in page, which receives the address encoded a second time: 6,680 characters worked, 7,329 did not (tried 31 December 2026).
+- **Rationale for the report itself:** a report is most useful right when the problem is seen; opening the browser keeps [REQ-020](#req-020), because Skip the Fluff itself sends nothing.
 - **Decided:** asked for by Thomas, 8 November 2026.
   The exception for debug builds: Thomas, 22 December 2026.
+  GitHub only, the question on return, marks or a sentence alone being enough, and the wording on screenshots: Thomas, 31 December 2026, after a click dummy.
 
 <a id="req-046"></a>**REQ-046 — Emailed reports become issues automatically (COULD).**
 A later release COULD turn emailed reports ([REQ-033](#req-033)) into issues in the repository without the maintainer copying them by hand.
@@ -487,7 +525,7 @@ Skip the Fluff itself SHALL still send nothing ([REQ-020](#req-020)).
 
 - **Decided:** asked for by Thomas in his review, 8 November 2026.
 - **Note:** GitHub has no address that accepts reports from anyone: creating an issue needs a token, and a token inside the APK could be extracted by anyone who downloads it.
-- **Open:** how ([OPEN-K](#open-k)).
+- **Open:** whether reports are accepted by email at all ([OPEN-J](#open-j)), and how they would become issues ([OPEN-K](#open-k)).
 
 ## 6. Privacy and safety
 
@@ -661,7 +699,7 @@ The repository SHALL have a README that states:
 - how to learn of new releases ([REQ-040](#req-040));
 - the disclaimer of [REQ-019](#req-019);
 - how to report a fix that has stopped working ([REQ-033](#req-033));
-- what happens to the personal data in an emailed report: who reads it, that it is deleted once handled, and that only content without personal data is copied into public issues.
+- once reports by email are accepted ([OPEN-J](#open-j)), what happens to the personal data in an emailed report: who reads it, that it is deleted once handled, and that only content without personal data is copied into public issues.
 
 <a id="req-047"></a>**REQ-047 — System requirements stated before installing (SHALL).**
 The README ([REQ-030](#req-030)), the installation guide ([REQ-032](#req-032)) and every release page SHALL state the minimum Android version ([REQ-022](#req-022)), that the phone's [WebView](glossary.md#webview) must still receive updates ([REQ-048](#req-048)), and the WebView version the release was tested with on the reference device, and SHALL say how to check and update the phone's WebView.
@@ -771,12 +809,15 @@ Should a display tool ask for Android's "install unknown apps" permission, or sh
   Raised in the second elicitation pass, 8 November 2026.
 - **Needed by:** [Phase 8](roadmap.md#phase-8-installing-updates-from-the-app), which implements [REQ-041](#req-041).
 
-<a id="open-j"></a>**OPEN-J — The report address.** [REQ-033](#req-033).
-Which address receives emailed reports?
+<a id="open-j"></a>**OPEN-J — Reports by email.** [REQ-033](#req-033), [REQ-046](#req-046).
+Should Skip the Fluff accept reports by email at all, and what would Thomas then owe a sender by law?
 
-- **Note:** it should be a mailbox created for the project, not Thomas's personal address, so that reports stay apart from his own mail and can be handed over.
-  Raised in Thomas's review of v0.3, 8 November 2026.
-- **Needed by:** [Phase 4](roadmap.md#phase-4-menu-settings-and-reports), which implements [REQ-033](#req-033).
+- **Why it is open:** most learners have no GitHub account.
+  An email, however, brings at least the sender's address to Thomas, and perhaps a screenshot with names.
+- **To investigate:** whether Thomas is a controller under the [GDPR](https://gdpr-info.eu/) for such emails ([article 4](https://gdpr-info.eu/art-4-gdpr/)) or the exemption for personal activity applies ([recital 18](https://gdpr-info.eu/recitals/no-18/)), what he must tell a sender ([article 13](https://gdpr-info.eu/art-13-gdpr/)), and when he must delete an email.
+- **If the answer is yes:** the address should be a mailbox created for the project, not Thomas's personal one, so that reports stay apart from his own mail and can be handed over (raised in his review of v0.3, 8 November 2026).
+- **Decided so far:** reports go to GitHub only. Thomas, 31 December 2026.
+- **Needed by:** no phase before [phase 9](roadmap.md#phase-9-emailed-reports-become-issues), which depends on it.
 
 <a id="open-k"></a>**OPEN-K — How emailed reports become issues.** [REQ-046](#req-046).
 How should emailed reports become issues?
@@ -832,3 +873,4 @@ Each decision is recorded, with who took it and when, in the requirement or open
 | 0.23 | 31 Dec 2026 | Phase 4 | Changes [REQ-036](#req-036): the menu opens a list of the marks, in which the learner adds or changes an answer and deletes one mark or all, with an undo; only a mark without an answer counts as waiting; "Just mark it" becomes "Answer later". Changes [REQ-042](#req-042): the status belongs to a screen instead of a fix; a screen is possibly broken when it was hidden but not closed within 5 seconds, no longer after a number of lessons without effect; the menu names a failed screen and leads to it. Decided by Thomas, 30 December 2026, after a click dummy. |
 | 0.24 | 31 Dec 2026 | Phase 3 | Resolves [OPEN-L](#open-l) with a [spike](spikes/2026-12-31-listening-lesson.md). Changes [REQ-012](#req-012): Skip the Fluff may end the audio of a listening lesson's intro and outro early, a third kind of action beside hiding and pressing. Changes [REQ-010](#req-010): the whole intro is skipped, its introduction to the topic included; a waiting indicator replaces the outro while the website saves the lesson; clips play in full, nothing is muted and the learner may tap at any time. It no longer says that the intro's audio is the same in every lesson. Decided by Thomas, 31 December 2026. |
 | 0.25 | 31 Dec 2026 | Phase 3 | [REQ-010](#req-010) records that Thomas confirmed the limits of 0.2 and 10 seconds, 31 December 2026. No requirement changes. |
+| 0.26 | 31 Dec 2026 | Phase 4 | Rewrites [REQ-033](#req-033): the app has its own report screen with a sentence and the marks to tick; the report opens on GitHub only; on return the app asks whether it was submitted. Email is dropped until [OPEN-J](#open-j) is settled, which now asks whether to accept it at all; [REQ-046](#req-046) depends on it. Changes [REQ-036](#req-036): a mark notes its report, no longer waits and is deleted a week later. [REQ-044](#req-044): no report from the no-connection screen. [REQ-030](#req-030): the README explains emailed reports only once they are accepted. Decided by Thomas, 31 December 2026, after a click dummy. |

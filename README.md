@@ -20,7 +20,7 @@ Skip the Fluff is unofficial and is not affiliated with or endorsed by Duolingo.
 
 🟩🟩🟩🟨⬜⬜ **3 of 6 phases done**, phases 3 (the remaining [fixes](docs/glossary.md#fix)) and 4 (menu, settings and reports) in progress.
 
-No release yet. The app opens [the website](docs/glossary.md#the-website) full screen, keeps your lesson through an app switch and already skips several distracting screens. A settings screen turns each of them off again. The listening-lesson intro and the problem reports are still missing ([where the project stands](docs/roadmap.md#where-the-project-stands)). The project is described in:
+No release yet. The app opens [the website](docs/glossary.md#the-website) full screen, keeps your lesson through an app switch and already skips several distracting screens. A settings screen turns each of them off again. The listening-lesson intro, the about screen and the update check are still missing ([where the project stands](docs/roadmap.md#where-the-project-stands)). The project is described in:
 
 - [Requirements](docs/requirements.md): what Skip the Fluff must do, verifiably
 - [Architecture](docs/architecture.md): how the app is built, its parts and its risks
@@ -36,7 +36,7 @@ Not yet possible. Once there is a first release, you download its [APK](docs/glo
 
 ## Reporting a fix that stopped working
 
-Duolingo can change its website at any time. A distraction can then come back, or Skip the Fluff may hide something it should not. The app will have a report button that opens a pre-filled issue for you ([REQ-033](docs/requirements.md#req-033)). Until then, please [open an issue](https://github.com/thomaswening/skip-the-fluff/issues) that names the screen, includes a screenshot and gives the app version from the about screen. Issues are public: before attaching a screenshot, crop or cover your name, profile picture and other learners' names.
+Duolingo can change its website at any time. A distraction can then come back, or Skip the Fluff may hide something it should not. Tap the menu button, then "Report a problem". The app fills in an issue with its version and what it skipped, and opens it on GitHub in your browser, where you submit it ([REQ-033](docs/requirements.md#req-033)). You need a GitHub account. Issues are public. No screenshot is needed. If you add one, first cover names and profile pictures, also those of friends.
 
 ## Contributing
 

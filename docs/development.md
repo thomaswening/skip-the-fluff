@@ -671,7 +671,7 @@ python tools/read_fix_record.py --since 2026-12-22
 | `lesson started`, `lesson ended` | The lesson's close control came on screen or left it. A lesson the learner quit ends too. A page loaded anew during a lesson gives no `lesson ended`. |
 | `fix took effect` | The fix hid or pressed something it had not acted on before. |
 | `FIX FAILED` | The fix threw an error and is off until the page is loaded again. The kind of error follows, e.g. `TypeError`. |
-| `MARK` | The learner tapped the flag button, or "Mark a problem" in the menu. Behind it stands what they said was wrong, or `(no answer)`, and then the fixes that had failed at any time before. The answers are listed in `store/MarkAnswer.kt`. An answer can be added or changed later in the list of marks. A mark the learner deleted is not shown. |
+| `MARK` | The learner tapped the flag button, or "Mark a problem" in the menu. Behind it stands what they said was wrong, or `(no answer)`, and then the fixes that had failed at any time before. The answers are listed in `store/MarkAnswer.kt`. An answer can be added or changed later in the list of marks. A mark the learner deleted is not shown. Neither is one that was put in a report more than a week ago: the app deletes it at its next start. |
 
 **Without the script,** the file itself can be read with `adb exec-out run-as io.github.thomaswening.skipthefluff.debug cat files/datastore/store.json`. Android's `run-as` runs a command as the app, which is the only way into the app's private storage. It works for a debug build only, so nobody can read a release's record this way.
 
@@ -697,7 +697,7 @@ pictures copied to C:\Users\you\skip-the-fluff\mark-pictures: 1
 
 - **Which mark a picture belongs to.** Its name is the mark's time, with `-` for each `:`, which Windows does not allow in file names. Two marks never share a time: a second mark within the same second is recorded one second later.
 - **What a picture shows.** The app's own window only, with the flag button: no status bar, no notification, no pop-up.
-- **When it is deleted.** "Delete mark" in the pop-up deletes the picture with the mark. After a deletion in the list of marks, the picture goes once the learner has left the list, because "Undo" could still bring the mark back. When the oldest of 100 marks is dropped, its picture goes too. Uninstalling the app deletes them all. Copies on the computer stay until someone deletes them.
+- **When it is deleted.** "Delete mark" in the pop-up deletes the picture with the mark. After a deletion in the list of marks, the picture goes once the learner has left the list, because "Undo" could still bring the mark back. When the oldest of 100 marks is dropped, or a mark is deleted a week after its report, its picture goes too. Uninstalling the app deletes them all. Copies on the computer stay until someone deletes them.
 - **When there is none.** The mark was taken with a build before this one, or the picture could not be taken or saved. The phone's log then says why, under the tag `SkipTheFluff`.
 
 **The pictures never enter the repository, a pull request or CI.** They can show the learner's profile and friends' names, and the repository is public. Delete the copies once they have been looked at. The script refuses a folder that git would commit:

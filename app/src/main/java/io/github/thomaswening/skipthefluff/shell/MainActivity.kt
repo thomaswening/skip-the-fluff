@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
@@ -56,6 +57,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import io.github.thomaswening.skipthefluff.BuildConfig
 import io.github.thomaswening.skipthefluff.R
 import io.github.thomaswening.skipthefluff.bridge.EngineMessage
 import io.github.thomaswening.skipthefluff.menu.MarkAnswerDialog
@@ -71,12 +73,18 @@ import io.github.thomaswening.skipthefluff.permissions.DeviceAnswer
 import io.github.thomaswening.skipthefluff.permissions.answerAfterDialog
 import io.github.thomaswening.skipthefluff.permissions.answerDeviceRequest
 import io.github.thomaswening.skipthefluff.permissions.tellsWhereToSwitchMicrophoneOn
+import io.github.thomaswening.skipthefluff.report.Report
+import io.github.thomaswening.skipthefluff.report.ReportDraft
+import io.github.thomaswening.skipthefluff.report.ReportFacts
+import io.github.thomaswening.skipthefluff.report.ReportVersions
 import io.github.thomaswening.skipthefluff.screens.MarksActions
 import io.github.thomaswening.skipthefluff.screens.MarksScreen
 import io.github.thomaswening.skipthefluff.screens.MissingWebViewFeature
 import io.github.thomaswening.skipthefluff.screens.NoConnectionScreen
 import io.github.thomaswening.skipthefluff.screens.NoConnectionState
 import io.github.thomaswening.skipthefluff.screens.PageAddress
+import io.github.thomaswening.skipthefluff.screens.ReportActions
+import io.github.thomaswening.skipthefluff.screens.ReportScreen
 import io.github.thomaswening.skipthefluff.screens.SettingsScreen
 import io.github.thomaswening.skipthefluff.screens.SettingsStatus
 import io.github.thomaswening.skipthefluff.screens.UnsupportedWebViewScreen
@@ -92,9 +100,16 @@ import io.github.thomaswening.skipthefluff.store.markPictures
 import io.github.thomaswening.skipthefluff.store.statusOf
 import io.github.thomaswening.skipthefluff.store.unseenFailures
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
 
 /** The WebView's app in the Play Store when the phone does not name its own. */
 private const val DEFAULT_WEBVIEW_PACKAGE = "com.google.android.webview"
+
+/** What a report says if the phone does not name the version of its WebView. */
+private const val UNKNOWN_VERSION = "unknown"
+
+private const val SAVED_REPORT_DRAFT = "reportDraft"
+private const val SAVED_REPORT_IS_OPEN = "isReportOpen"
 
 /**
  * The app's one window. It shows the website full screen in one WebView that lives as long as the
@@ -129,6 +144,11 @@ class MainActivity : ComponentActivity() {
 
     // The list of marks; null while it is closed.
     private var marksVisit by mutableStateOf<MarksVisit?>(null)
+
+    // The report the learner is writing and whether its screen is open
+    // ([REQ-033](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-033)).
+    private var reportDraft by mutableStateOf(ReportDraft())
+    private var isReportOpen by mutableStateOf(false)
 
     // The last page of the website the WebView showed, kept outside it so that it survives the WebView's loss.
     private var lastWebsiteAddress: String? = null
@@ -218,6 +238,7 @@ class MainActivity : ComponentActivity() {
             return
         }
         onBackPressedDispatcher.addCallback(this, backInWebsite)
+        savedInstanceState?.let(::restoreReport)
         // The fixes to register depend on the settings, so the website waits the moment it takes to read them.
         lifecycleScope.launch { store.fixRecord.collect(::showFixRecord) }
         lifecycleScope.launch {
@@ -230,6 +251,7 @@ class MainActivity : ComponentActivity() {
             }
             settingsVisit?.let { SettingsWindow(settings, it.status, ::changeSettings, ::leaveSettings) }
             marksVisit?.let { MarksWindow(fixRecord.marks, it, marksActions, ::answerFromList) }
+            if (isReportOpen) ReportWindow(reportDraft, currentReportFacts(), reportActions)
         }
     }
 
@@ -248,6 +270,20 @@ class MainActivity : ComponentActivity() {
         super.onSaveInstanceState(outState)
         // Without a WebView, after a lost renderer process, the restarted app opens the start page.
         webView?.saveState(outState)
+        // Android may end the app while the learner is on GitHub's page.
+        outState.putString(SAVED_REPORT_DRAFT, Json.encodeToString(ReportDraft.serializer(), reportDraft))
+        outState.putBoolean(SAVED_REPORT_IS_OPEN, isReportOpen)
+    }
+
+    private fun restoreReport(savedState: Bundle) {
+        savedState.getString(SAVED_REPORT_DRAFT)?.let { reportDraft = Json.decodeFromString(ReportDraft.serializer(), it) }
+        isReportOpen = savedState.getBoolean(SAVED_REPORT_IS_OPEN)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // While the list of marks is open, a deletion there can still be taken back, so the old marks wait.
+        if (marksVisit == null) store.deleteOldReports()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -363,7 +399,7 @@ class MainActivity : ComponentActivity() {
     private fun updateWaiting() {
         menuButtonState = menuButtonState.copy(
             markCount = fixRecord.marks.size,
-            hasUnansweredMark = fixRecord.marks.any { it.answer == null },
+            hasWaitingMark = fixRecord.marks.any(Mark::isWaiting),
             newFailures = fixRecord.unseenFailures(settings.skippedScreens, currentTimestamp()),
         )
     }
@@ -594,8 +630,33 @@ class MainActivity : ComponentActivity() {
         onMark = ::markProblem,
         onOpenMarks = { marksVisit = MarksVisit() },
         onOpenFailures = ::openFailures,
+        onReport = { isReportOpen = true },
         onOpenSettings = ::openSettings,
     )
+
+    private val reportActions = ReportActions(
+        onChange = { changed -> reportDraft = changed },
+        onContinue = ::continueOnGitHub,
+        onSubmitted = ::noteReportSubmitted,
+        onLeave = { isReportOpen = false },
+    )
+
+    private fun currentReportFacts(): ReportFacts {
+        val webViewVersion = WebViewCompat.getCurrentWebViewPackage(this)?.versionName ?: UNKNOWN_VERSION
+        val versions = ReportVersions(BuildConfig.VERSION_NAME, Build.VERSION.RELEASE, webViewVersion)
+        return ReportFacts(fixRecord, settings.skippedScreens, versions, currentTimestamp())
+    }
+
+    private fun continueOnGitHub(report: Report) {
+        if (openInDefaultBrowser(Uri.parse(report.address))) reportDraft = reportDraft.afterOpened(report)
+    }
+
+    private fun noteReportSubmitted() {
+        val markTimes = reportDraft.openedMarks.orEmpty().toSet()
+        store.noteReported(markTimes) { isSaved -> if (!isSaved) tellNotSaved() }
+        reportDraft = ReportDraft()
+        isReportOpen = false
+    }
 
     @Composable
     private fun MenuControls() {
@@ -639,13 +700,16 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun openInDefaultBrowser(url: Uri) {
+    /** Returns whether a browser was there to open [url]. */
+    private fun openInDefaultBrowser(url: Uri): Boolean {
         try {
             startActivity(Intent(Intent.ACTION_VIEW, url))
+            return true
         } catch (noBrowser: ActivityNotFoundException) {
             // No app on the phone opens web pages. The learner stays on the current page and is told
             // why nothing opened and what to do.
             Toast.makeText(this, R.string.no_browser, Toast.LENGTH_LONG).show()
+            return false
         }
     }
 }
@@ -696,6 +760,13 @@ private fun MarksWindow(marks: List<Mark>, visit: MarksVisit, actions: MarksActi
             onCancel = actions.onCancelAnswer,
         )
     }
+}
+
+/** The report over the website, as [SettingsWindow]. */
+@Composable
+private fun ReportWindow(draft: ReportDraft, facts: ReportFacts, actions: ReportActions) {
+    val colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
+    MaterialTheme(colorScheme = colorScheme) { ReportScreen(draft, facts, actions) }
 }
 
 /**
