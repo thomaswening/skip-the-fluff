@@ -34,7 +34,7 @@ Updated after each completed slice. As of 31 December 2026:
 | [1: The shell](#phase-1-the-shell) | done | 11 November 2026 |
 | [2: Fix engine and first fix](#phase-2-fix-engine-and-first-fix) | done; [REQ-005](requirements.md#req-005) accepted 5 of 5 | 19 December 2026 |
 | [3: The remaining fixes](#phase-3-the-remaining-fixes) | in progress: see [the fixes](#the-fixes) below | |
-| [4: Menu, settings and reports](#phase-4-menu-settings-and-reports) | in progress: the fix record, the one-tap mark, the menu and the settings | |
+| [4: Menu, settings and reports](#phase-4-menu-settings-and-reports) | in progress: the fix record, the one-tap mark, the menu, the settings, the list of marks and the report | |
 | [5: First release](#phase-5-first-release) | not started | |
 
 Next: acceptance of the streak, daily-quest, chest and monthly-badge fixes, then the fix for the listening-lesson intro and outro ([REQ-010](requirements.md#req-010)). Its [spike](spikes/2026-12-31-listening-lesson.md) is done. The chest on the [learning path](glossary.md#learning-path) comes last.
@@ -122,7 +122,7 @@ A fix is built only after Thomas has seen its screen in the debug app and taken 
 
 ### Phase 4: Menu, settings and reports
 
-The app's own parts around the website: the menu button, with its smaller lesson mode that marks a problem; the settings screen with a switch per screen and the reload after a change; the about screen; the fix status, counted in lessons, and failures recorded by the engine; the report by email or GitHub issue, with the warning about screenshots; the opt-in update check, its first-start dialog and the "Check for updates now" button. At the end of this phase every network request the app makes is checked against [REQ-020](requirements.md#req-020).
+The app's own parts around the website: the menu button, with its smaller lesson mode that marks a problem; the settings screen with a switch per screen and the reload after a change; the about screen; the fix status, counted in lessons, and failures recorded by the engine; the report as a pre-filled GitHub issue, with the note on screenshots; the opt-in update check, its first-start dialog and the "Check for updates now" button. At the end of this phase every network request the app makes is checked against [REQ-020](requirements.md#req-020).
 
 The first slice was brought forward on 22 December 2026, so that accepting the fixes of phase 3 no longer depends on Android's log: the record of what the fixes did, and a button that marks a problem with one tap. Until the menu existed, the button marked outside lessons too ([REQ-035](requirements.md#req-035)). A second slice of the same day lets a debug build take a picture at each mark ([REQ-036](requirements.md#req-036)).
 
@@ -132,12 +132,12 @@ On 25 December 2026 Thomas went through five real cases and cut the rest of the 
 |---|---|---|
 | Menu and settings | the menu with "Mark a problem" and "Settings", a switch per screen with its explanation, the switch for everything, the switch for the flag during lessons ([REQ-018](requirements.md#req-018), [REQ-035](requirements.md#req-035)) | built |
 | Status and waiting marks | the status of each screen's [fixes](glossary.md#fix) and the "possibly broken" flag on the settings screen; the button shows that unanswered marks or failures are waiting; a list of the marks, in which the learner adds or changes an answer and deletes one or all; each mark says what was skipped just before it ([REQ-036](requirements.md#req-036), [REQ-042](requirements.md#req-042)) | built |
-| Report | the pre-filled report, which asks for one sentence on what the learner saw ([REQ-033](requirements.md#req-033)); before it, Thomas decides whether to accept reports by email at all, because each one brings personal data | next |
-| About and update check | the about screen, the update check and its first-start dialog ([REQ-019](requirements.md#req-019), [REQ-040](requirements.md#req-040)) | to build |
+| Report | the report screen with one sentence on what the learner saw and the marks to tick, opened as a pre-filled issue on GitHub; a reported mark is deleted a week later ([REQ-033](requirements.md#req-033), [REQ-036](requirements.md#req-036)). Thomas decided against reports by email for now, because each one brings personal data ([OPEN-J](requirements.md#open-j)) | built |
+| About and update check | the about screen, the update check and its first-start dialog ([REQ-019](requirements.md#req-019), [REQ-040](requirements.md#req-040)) | next |
 
 - Requirements: [REQ-018](requirements.md#req-018), [REQ-019](requirements.md#req-019), [REQ-020](requirements.md#req-020), [REQ-033](requirements.md#req-033), [REQ-035](requirements.md#req-035), [REQ-036](requirements.md#req-036), [REQ-040](requirements.md#req-040), [REQ-042](requirements.md#req-042)
 - Resolves: nothing
-- Needs: [OPEN-J](requirements.md#open-j) (the report address), before the report is built
+- Needs: nothing
 
 ### Phase 5: First release
 
@@ -153,7 +153,7 @@ Thomas merges the [release PR](glossary.md#release-pr) and approves the signing 
 
 - Google, Facebook and Apple sign-in open in the default browser ([REQ-015](requirements.md#req-015)), so learners sign in with email and password.
 - Updates are installed by downloading the APK in the browser, as in the installation guide.
-- Emailed reports are copied into issues by hand.
+- Problems are reported on GitHub only, which needs an account there.
 
 Not yet implemented: Google sign-in ([REQ-017](requirements.md#req-017)), installing updates from the app ([REQ-041](requirements.md#req-041)), emailed reports becoming issues automatically ([REQ-046](requirements.md#req-046)) and distribution through F-Droid ([REQ-028](requirements.md#req-028)).
 
@@ -181,7 +181,7 @@ Each of these is a COULD and starts with its open decision. The phases are numbe
 ### Phase 9: Emailed reports become issues
 
 - Requirements: [REQ-046](requirements.md#req-046)
-- Needs: [OPEN-K](requirements.md#open-k)
+- Needs: [OPEN-J](requirements.md#open-j), then [OPEN-K](requirements.md#open-k)
 
 ## Open decisions by phase
 
@@ -192,9 +192,9 @@ Each of these is a COULD and starts with its open decision. The phases are numbe
 | Testing fixes and the engine ([ADR-0007](adr/0007-testing-fixes.md), decided 11 November 2026) | Phase 2 |
 | [OPEN-A](requirements.md#open-a) | Phase 3, each new fix; collected continuously |
 | [OPEN-L](requirements.md#open-l) (resolved 31 December 2026: end the audio early) | Phase 3, before the fix of [REQ-010](requirements.md#req-010) |
-| [OPEN-J](requirements.md#open-j) | Phase 4 (the report) |
 | The release workflow (ADR to be written) | Phase 5 |
 | [OPEN-B](requirements.md#open-b) | Phase 6 |
 | [OPEN-G](requirements.md#open-g) | Phase 7 |
 | [OPEN-I](requirements.md#open-i) | Phase 8 |
+| [OPEN-J](requirements.md#open-j) | Phase 9 |
 | [OPEN-K](requirements.md#open-k) | Phase 9 |

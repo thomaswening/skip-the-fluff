@@ -90,6 +90,7 @@
         <item quantity="other">Skipping failed for %1$d screens</item>
     </plurals>
     <string name="menu_marks">Marks (%1$d)</string>
+    <string name="menu_report">Report a problem</string>
     <string name="menu_settings">Settings</string>
     <!-- The settings screen (REQ-018). -->
     <string name="settings_title">Settings</string>
@@ -138,4 +139,34 @@
     <string name="day_yesterday">Yesterday</string>
     <!-- A toast, shown only when the phone could not write a change of the settings, e.g. because its storage is full. -->
     <string name="settings_not_saved">This setting could not be saved. Check that the phone has free storage.</string>
+
+    <!-- When a mark was put in a report (REQ-036), in the list of marks and on the report's screen. -->
+    <string name="reported_today">Put in a report today</string>
+    <string name="reported_yesterday">Put in a report yesterday</string>
+    <string name="reported_on_day">Put in a report on %1$s</string>
+
+    <!-- The screen that writes a problem report (REQ-033). The report's own text is in Report.kt. The app cannot see
+         whether the learner submits the issue on GitHub, so it asks when they are back. -->
+    <string name="report_title">Report a problem</string>
+    <string name="report_public">The report is public.</string>
+    <string name="report_public_explanation">It opens on GitHub in your browser, where you can still change it before you submit it. You need a GitHub account.</string>
+    <string name="report_sentence">What did you see?</string>
+    <string name="report_sentence_example">One sentence, e.g. the chest came back after a story</string>
+    <string name="report_sentence_hint">Leave out names, yours and those of others.</string>
+    <string name="report_says_nothing">Write a sentence or tick a mark, so that the report says something.</string>
+    <string name="report_marks">Marks in this report</string>
+    <plurals name="report_marks_left_out">
+        <item quantity="one">The oldest ticked mark does not fit in this report. It stays ticked for the next one.</item>
+        <item quantity="other">The %1$d oldest ticked marks do not fit in this report. They stay ticked for the next one.</item>
+    </plurals>
+    <string name="report_mark_no_answer">No answer</string>
+    <string name="report_other_contents">What else is in it</string>
+    <string name="report_other_contents_explanation">The versions of the app, Android and WebView, and when each screen was last skipped. Nothing from your Duolingo account.</string>
+    <string name="report_show_text">Show the full text</string>
+    <string name="report_hide_text">Hide the full text</string>
+    <string name="report_continue">Continue on GitHub</string>
+    <string name="report_submitted_question">Did you submit the report on GitHub?</string>
+    <string name="report_submitted_explanation">If not, it stays here as you left it.</string>
+    <string name="report_not_submitted">Not yet</string>
+    <string name="report_submitted">Yes, submitted</string>
 </resources>

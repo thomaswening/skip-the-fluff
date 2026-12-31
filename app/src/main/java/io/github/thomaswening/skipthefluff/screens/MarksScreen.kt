@@ -3,6 +3,7 @@ package io.github.thomaswening.skipthefluff.screens
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -114,7 +115,12 @@ private fun MarkRow(mark: Mark, actions: MarksActions) {
     val time = timeText(mark.time)
     ListItem(
         headlineContent = { Text(momentText(mark, time)) },
-        supportingContent = { AnswerLine(mark) },
+        supportingContent = {
+            Column {
+                AnswerLine(mark)
+                mark.reportedAt?.let { Text(reportedText(it)) }
+            }
+        },
         trailingContent = {
             IconButton(onClick = { actions.onDelete(listOf(mark)) }) {
                 Icon(painterResource(R.drawable.ic_close), stringResource(R.string.marks_delete_one, time))

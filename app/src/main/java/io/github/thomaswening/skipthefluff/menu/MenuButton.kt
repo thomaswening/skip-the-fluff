@@ -67,7 +67,7 @@ private enum class ButtonLook(val distanceFromTop: Dp, val diameter: Dp, val ico
  * @property showsFlagInLessons whether the learner wants the button during a lesson.
  * @property isEverythingOff whether the learner has switched off all fixes at once, which the menu then says.
  * @property markCount how many marks the list holds. Without any, the menu has no entry for it.
- * @property hasUnansweredMark whether one of them still has no answer.
+ * @property hasWaitingMark whether one of them has neither an answer nor been in a report.
  * @property newFailures the screens whose fix has failed and that the learner has not looked at since.
  * @property confirmation what the button says was just done, or null. It takes no tap while it says so.
  */
@@ -76,13 +76,13 @@ internal data class MenuButtonState(
     val showsFlagInLessons: Boolean = true,
     val isEverythingOff: Boolean = false,
     val markCount: Int = 0,
-    val hasUnansweredMark: Boolean = false,
+    val hasWaitingMark: Boolean = false,
     val newFailures: Set<SkippableScreen> = emptySet(),
     val confirmation: MarkConfirmation? = null,
 ) {
-    /** Whether something waits for the learner, which a dot on the button says. A mark with an answer does not. */
+    /** Whether something waits for the learner, which a dot on the button says. A mark with an answer or in a report does not. */
     val isSomethingWaiting: Boolean
-        get() = hasUnansweredMark || newFailures.isNotEmpty()
+        get() = hasWaitingMark || newFailures.isNotEmpty()
 
     /** Which button to draw now. */
     val kind: MenuButtonKind
@@ -119,12 +119,14 @@ internal enum class MarkConfirmation(val text: Int) {
  * @property onMark the learner marks a problem, with the flag or from the menu.
  * @property onOpenMarks the learner opens the list of marks.
  * @property onOpenFailures the learner wants to see what has failed.
+ * @property onReport the learner wants to report a problem ([REQ-033](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-033)).
  * @property onOpenSettings the learner opens the settings.
  */
 internal class MenuActions(
     val onMark: () -> Unit,
     val onOpenMarks: () -> Unit,
     val onOpenFailures: () -> Unit,
+    val onReport: () -> Unit,
     val onOpenSettings: () -> Unit,
 )
 
@@ -175,9 +177,10 @@ private fun ButtonWithMenu(look: ButtonLook, state: MenuButtonState, actions: Me
             }
             if (state.markCount > 0) {
                 val text = stringResource(R.string.menu_marks, state.markCount)
-                MenuEntry(text, R.drawable.ic_list, onClick = { closeThen(actions.onOpenMarks) }, hasDot = state.hasUnansweredMark)
+                MenuEntry(text, R.drawable.ic_list, onClick = { closeThen(actions.onOpenMarks) }, hasDot = state.hasWaitingMark)
             }
             MenuEntry(stringResource(R.string.mark_problem), R.drawable.ic_mark_problem, onClick = { closeThen(actions.onMark) })
+            MenuEntry(stringResource(R.string.menu_report), R.drawable.ic_report, onClick = { closeThen(actions.onReport) })
             MenuEntry(stringResource(R.string.menu_settings), R.drawable.ic_settings, onClick = { closeThen(actions.onOpenSettings) })
         }
     }

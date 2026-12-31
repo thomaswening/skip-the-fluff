@@ -136,6 +136,18 @@ internal class LocalStore(context: Context, private val onMarksChanged: (markTim
         storeScope.launch { fixRecord.firstOrNull()?.let(::reportMarks) }
     }
 
+    /** Notes that the learner has submitted a report with the marks taken at [markTimes], then calls [onResult] with whether that was saved. */
+    fun noteReported(markTimes: Set<Timestamp>, onResult: (isSaved: Boolean) -> Unit) {
+        val time = currentTimestamp()
+        storeScope.launch { onResult(updatedFixRecord { it.afterReport(markTimes, time) } != null) }
+    }
+
+    /** Deletes for good the marks reported a week ago or earlier ([REQ-036](https://github.com/thomaswening/skip-the-fluff/blob/main/docs/requirements.md#req-036)). */
+    fun deleteOldReports() {
+        val now = currentTimestamp()
+        storeScope.launch { updatedFixRecord { it.withoutOldReports(now) }?.let(::reportMarks) }
+    }
+
     /** Notes that the learner has seen which fixes have failed. */
     fun noteFailuresSeen() {
         storeScope.launch { updatedFixRecord { it.afterFailuresSeen() } }

@@ -4,6 +4,7 @@ import io.github.thomaswening.skipthefluff.bridge.EngineMessage
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.time.Duration
+import java.time.Period
 
 /** The newest events the record keeps, about three weeks at a hundred a day. Older ones are dropped. */
 internal const val MAX_EVENTS = 2_000
@@ -13,6 +14,9 @@ internal const val MAX_MARKS = 100
 
 /** How long before a mark a screen was skipped "just before it". The counting rule in docs/manual-verification.md uses the same span. */
 private val RECENT = Duration.ofMinutes(2)
+
+/** How long a mark stays after its report, so that the learner can still report it again. */
+private val REPORTED_MARK_LIFETIME = Period.ofDays(7)
 
 /**
  * What the fixes did and what the learner marked, on this phone only
@@ -67,6 +71,14 @@ internal data class FixRecord(
     /** The record once the learner has taken back the deletion of [deletedMarks]: they are where they were. */
     fun afterUndo(deletedMarks: List<Mark>): FixRecord =
         copy(marks = (marks + deletedMarks).distinctBy { it.time }.sortedBy { it.time }.takeLast(MAX_MARKS))
+
+    /** The record once the learner has said at [time] that they submitted a report with the marks taken at [markTimes]. */
+    fun afterReport(markTimes: Set<Timestamp>, time: Timestamp): FixRecord =
+        copy(marks = marks.map { if (it.time in markTimes) it.copy(reportedAt = time) else it })
+
+    /** The record at the time [now], without the marks that were reported a week ago or earlier. */
+    fun withoutOldReports(now: Timestamp): FixRecord =
+        copy(marks = marks.filter { it.reportedAt == null || it.reportedAt.plus(REPORTED_MARK_LIFETIME) > now })
 
     /** The record once the learner has seen on the settings screen which fixes have failed. */
     fun afterFailuresSeen(): FixRecord =
@@ -129,9 +141,19 @@ internal data class FixFailure(val time: Timestamp, val errorKind: String, val i
 /**
  * A moment at which the learner saw something wrong, with the status of the fixes at that time.
  * @property answer what the learner said was wrong, or null if they did not say.
+ * @property reportedAt when the learner said that they had submitted a report with this mark, or null.
  */
 @Serializable
-internal data class Mark(val time: Timestamp, val statuses: Map<String, FixStatus>, val answer: MarkAnswer? = null) {
+internal data class Mark(
+    val time: Timestamp,
+    val statuses: Map<String, FixStatus>,
+    val answer: MarkAnswer? = null,
+    val reportedAt: Timestamp? = null,
+) {
+    /** Whether the mark still needs something from the learner. */
+    val isWaiting: Boolean
+        get() = answer == null && reportedAt == null
+
     /** The screens skipped within the two minutes before the mark, in the order they were skipped. */
     val screensSkippedBefore: List<SkippableScreen>
         get() = statuses.entries
